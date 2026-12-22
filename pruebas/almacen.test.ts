@@ -90,6 +90,20 @@ describe('cierre', () => {
     )
   })
 
+  it.each([{ normalizada: '60' }, { nivel: 'Normal' }])(
+    'nota si la misma suma se leía con otra %o',
+    (antes) => {
+      const evaluacion = guardada({ naturales: DATOS.caso_manual.naturales, elecciones: {} })
+      const totales = fotografiar(calificar(evaluacion))
+      if (!totales) throw new Error('El caso del manual tiene baremo')
+      const cierre = {
+        fecha: '2026-12-22T10:00:00.000Z',
+        totales: { ...totales, DL: { ...totales.DL, ...antes } },
+      }
+      expect(cambiosDesdeElCierre(cierre, calificar(evaluacion))).toEqual(['DL'])
+    },
+  )
+
   it('sin baremo no hay totales que conservar', () => {
     expect(fotografiar(calificar(guardada({ edad: 85 })))).toBeNull()
   })

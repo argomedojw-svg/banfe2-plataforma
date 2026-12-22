@@ -33,8 +33,8 @@ export function crearTienda(base: Base) {
   }
   const oyentes = new Set<() => void>()
   const enVuelo = new Set<string>()
-  const borradas = new Set<string>()
-  let escriturasHechas = 0
+  const enBorrado = new Set<string>()
+  let cambiosEnDisco = 0
 
   function publicar(cambio: Partial<Estado>): void {
     estado = { ...estado, ...cambio }
@@ -77,7 +77,7 @@ export function crearTienda(base: Base) {
         const actual = buscar(id)
         if (!actual) return
         if (revision === null) return marcar(id, 'conflicto')
-        escriturasHechas += 1
+        cambiosEnDisco += 1
         poner({ ...actual, revision })
         if (actual === enviada) return marcar(id, null)
         enviada = buscar(id)
@@ -96,15 +96,15 @@ export function crearTienda(base: Base) {
     let hechas: number
     do {
       // Si algo se escribe durante la lectura, lo leído puede ser anterior.
-      hechas = escriturasHechas
+      hechas = cambiosEnDisco
       ;[leidas, copia] = await Promise.all([base.listar(), base.leerCopia()])
-    } while (hechas !== escriturasHechas)
+    } while (hechas !== cambiosEnDisco)
     const { evaluaciones, escrituras } = estado
     publicar({
       carga: 'lista',
       copia,
       evaluaciones: [
-        ...leidas.filter(({ id }) => !(id in escrituras) && !borradas.has(id)),
+        ...leidas.filter(({ id }) => !(id in escrituras) && !enBorrado.has(id)),
         ...evaluaciones.filter(({ id }) => id in escrituras),
       ],
     })
@@ -136,7 +136,8 @@ export function crearTienda(base: Base) {
       const actual = buscar(id)
       if (!actual) return
       poner({ ...actual, ...cambio, modificada: new Date().toISOString() })
-      // Con un conflicto abierto decide quien edita: escribir borraría la otra versión.
+      // Con un conflicto abierto se espera la decisión: reintentar no guardaría nada y haría
+      // parpadear el aviso.
       if (estado.escrituras[id] !== 'conflicto') void escribir(id)
     },
 
@@ -155,15 +156,18 @@ export function crearTienda(base: Base) {
     async borrar(id: string): Promise<void> {
       const borrada = buscar(id)
       if (!borrada) return
-      // Primero en memoria: así ninguna escritura en cola la vuelve a crear.
-      borradas.add(id)
+      // Primero en memoria: así ninguna escritura en cola la vuelve a crear. Hasta que el
+      // navegador termine, una relectura todavía la encuentra y hay que saltársela.
+      enBorrado.add(id)
       quitar(id)
       try {
         await base.borrar(id)
+        cambiosEnDisco += 1
       } catch (fallo) {
-        borradas.delete(id)
         poner(borrada)
         throw fallo
+      } finally {
+        enBorrado.delete(id)
       }
     },
 
@@ -173,7 +177,6 @@ export function crearTienda(base: Base) {
       copia: { creada: string; contenido: readonly EvaluacionGuardada[] },
     ): Promise<void> {
       await base.imponer(evaluaciones)
-      evaluaciones.forEach(({ id }) => borradas.delete(id))
       await releer()
       const { fecha, copiadas } = estado.copia
       const iguales = copia.contenido.filter(

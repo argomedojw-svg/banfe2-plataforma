@@ -81,6 +81,7 @@ beforeEach(async () => {
 })
 
 const unica = (de: Tienda = tienda) => de.leer().evaluaciones[0]
+const personas = (de: Tienda) => de.leer().evaluaciones.map(({ persona }) => persona)
 
 describe('guardar', () => {
   it('escribe cada cambio y sube la revisión', async () => {
@@ -146,8 +147,9 @@ describe('dos pestañas', () => {
     expect(otra.leer().escrituras[id]).toBe('conflicto')
     expect(unica(otra)?.edad).toBe(32)
 
-    // Seguir editando no borra la otra versión sin querer.
+    // Seguir editando no borra la otra versión sin querer ni quita el aviso.
     otra.cambiar(id, { escolaridad: 9 })
+    expect(otra.leer().escrituras[id]).toBe('conflicto')
     await reposo()
     expect(disco.evaluaciones.get(id)?.edad).toBe(31)
 
@@ -202,6 +204,62 @@ describe('borrar', () => {
     await reposo()
     expect(disco.evaluaciones.size).toBe(0)
     expect(tienda.leer()).toMatchObject({ evaluaciones: [], escrituras: {} })
+  })
+
+  it('mientras se borra, una relectura no la trae de vuelta', async () => {
+    tienda.agregar(nueva('P-001'))
+    await reposo()
+    const otra = await abrirTienda()
+    const soltar = disco.frenar()
+    const borrado = tienda.borrar(unica()?.id ?? '')
+    const enCopia = [nueva('P-002')]
+    await otra.importar(enCopia, { creada: '2026-12-20T00:00:00.000Z', contenido: enCopia })
+    await reposo()
+    expect(personas(tienda)).toEqual(['P-002'])
+    soltar()
+    await borrado
+    await reposo()
+    expect(personas(tienda)).toEqual(['P-002'])
+    expect(disco.evaluaciones.size).toBe(1)
+  })
+
+  it('una lectura empezada antes de borrarla no la deja a la vista', async () => {
+    const base = disco.abrir()
+    let soltar: (() => void) | null = null
+    let lenta = false
+    const una = crearTienda({
+      ...base,
+      async listar() {
+        const leidas = await base.listar()
+        if (lenta) await new Promise<void>((resolver) => (soltar = resolver))
+        return leidas
+      },
+    })
+    await una.iniciar()
+    una.agregar(nueva('P-001'))
+    await reposo()
+
+    lenta = true
+    tienda.agregar(nueva('P-002'))
+    await reposo()
+    lenta = false
+    await una.borrar(una.leer().evaluaciones.find(({ persona }) => persona === 'P-001')?.id ?? '')
+    ;(soltar as (() => void) | null)?.()
+    await reposo()
+    expect(personas(una)).toEqual(['P-002'])
+  })
+
+  it('si otra pestaña la recupera, vuelve a aparecer', async () => {
+    const enCopia = [nueva()]
+    tienda.agregar(enCopia[0] as EvaluacionGuardada)
+    await reposo()
+    const otra = await abrirTienda()
+    await tienda.borrar(unica()?.id ?? '')
+    await reposo()
+    expect(personas(otra)).toEqual([])
+    await otra.importar(enCopia, { creada: '2026-12-20T00:00:00.000Z', contenido: enCopia })
+    await reposo()
+    expect(personas(tienda)).toEqual(['P-001'])
   })
 
   it('si no se puede borrar, sigue en la lista', async () => {
