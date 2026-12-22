@@ -1,0 +1,20 @@
+BANFE-2. Copia local para Windows
+
+ABRIR
+1. Antes de extraer el ZIP: clic derecho, Propiedades, marca «Desbloquear» y acepta.
+   Si no, Windows avisa de que el archivo viene de internet.
+2. Extrae la carpeta completa. No funciona desde dentro del ZIP.
+3. Doble clic en Iniciar-BANFE.bat. El navegador se abre en http://localhost:22633/
+4. Deja abierta la ventana negra mientras uses la aplicación. Para apagarla, ciérrala.
+
+No instala nada y funciona sin internet.
+
+TUS EVALUACIONES
+Se guardan en el navegador, no en esta carpeta, y aparte de las del sitio publicado.
+Usa siempre el mismo navegador.
+Para pasarlas de un lugar a otro: Ajustes, Copia de seguridad.
+
+ACTUALIZAR
+Apaga la aplicación y reemplaza la carpeta por la nueva. Las evaluaciones se conservan.
+
+Contiene material con derechos de autor: no compartas esta carpeta.

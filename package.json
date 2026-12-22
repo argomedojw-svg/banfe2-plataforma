@@ -16,6 +16,7 @@
     "verificar": "npm run tipos && npm run test",
     "build": "vite build",
     "preview": "vite preview",
+    "paquete": "node scripts/empaquetar.mjs",
     "revisar": "node scripts/revisar-antes-de-subir.mjs",
     "acceso": "node scripts/comprobar-acceso.mjs",
     "prepare": "node scripts/activar-revision.mjs"
