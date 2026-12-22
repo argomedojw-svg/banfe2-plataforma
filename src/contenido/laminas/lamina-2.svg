@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2700 960">
+  <rect width="2700" height="960" fill="#e4e8ea"/>
+  <g transform="translate(60 60)">
+    <rect width="600" height="840" fill="#fff"/>
+    <rect x="13" y="13" width="574" height="814" fill="none" stroke="#141414" stroke-width="4"/>
+    <g fill="#a6e1ee" stroke="#141414" stroke-width="4"><polygon points="-77,-77 77,-77 77,77 -77,77" transform="translate(300 420)"/></g>
+  </g>
+  <g transform="translate(720 60)">
+    <rect width="600" height="840" fill="#fff"/>
+    <rect x="13" y="13" width="574" height="814" fill="none" stroke="#141414" stroke-width="4"/>
+    <g fill="#f55a0f" stroke="#141414" stroke-width="4"><polygon points="-37,-88 37,-88 88,-37 88,37 37,88 -37,88 -88,37 -88,-37" transform="translate(181 420)"/><polygon points="-37,-88 37,-88 88,-37 88,37 37,88 -37,88 -88,37 -88,-37" transform="translate(419 420)"/></g>
+  </g>
+  <g transform="translate(1380 60)">
+    <rect width="600" height="840" fill="#fff"/>
+    <rect x="13" y="13" width="574" height="814" fill="none" stroke="#141414" stroke-width="4"/>
+    <g fill="#562e1e" stroke="#141414" stroke-width="4"><polygon points="0,-110 64,0 0,110 -64,0" transform="translate(300 258)"/><polygon points="0,-110 64,0 0,110 -64,0" transform="translate(200 582)"/><polygon points="0,-110 64,0 0,110 -64,0" transform="translate(400 582)"/></g>
+  </g>
+  <g transform="translate(2040 60)">
+    <rect width="600" height="840" fill="#fff"/>
+    <rect x="13" y="13" width="574" height="814" fill="none" stroke="#141414" stroke-width="4"/>
+    <g fill="#306594" stroke="#141414" stroke-width="4"><polygon points="-46,-97 46,-97 92,97 -92,97" transform="translate(177 270)"/><polygon points="-46,-97 46,-97 92,97 -92,97" transform="translate(423 270)"/><polygon points="-46,-97 46,-97 92,97 -92,97" transform="translate(177 570)"/><polygon points="-46,-97 46,-97 92,97 -92,97" transform="translate(423 570)"/></g>
+  </g>
+</svg>

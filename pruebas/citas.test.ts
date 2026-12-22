@@ -1,0 +1,73 @@
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { CITAS, type IdCita } from '../src/contenido/citas'
+import { REGLAS } from '../src/contenido/reglas'
+import { escribirFuente, type Cita, type Fuente } from '../src/contenido/tipos'
+import { igualar, leerParrafos } from './ayudas/word'
+
+const WORD = 'material/BANFE-2_Manual_Corregido.docx'
+/** Huellas de las citas que ya se encontraron en el Word. En Vercel no hay `material/`. */
+const COMPROBADAS = 'pruebas/citas-comprobadas.json'
+
+const citas = Object.entries(CITAS) as [IdCita, Cita][]
+const huella = ({ texto, fuente }: Cita) =>
+  createHash('sha256').update(`${igualar(texto)}\n${escribirFuente(fuente)}`).digest('hex')
+
+/** Dónde empieza y acaba cada sección del manual, por sus títulos. */
+const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
+  '2 Estructura': [/^ESTRUCTURA$/, /^DESCRIPCIÓN DE LAS PRUEBAS/],
+  '2 Descripción de las pruebas Laberintos': [/^■ Laberintos$/, /^■ Juego de cartas$/],
+  '2 Descripción de las pruebas Clasificación de cartas': [
+    /^■ Clasificación de cartas$/,
+    /^Tabla 2-2\./,
+  ],
+  '2 Tabla 2-2': [/^Tabla 2-2\./, /^■ Clasificaciones semánticas$/],
+  '4 Laberintos': [/^1\. Laberintos$/, /^2\. Señalamiento autodirigido$/],
+  '4 Clasificación de cartas': [
+    /^6\. Clasificación de cartas$/,
+    /^7\. Clasificaciones semánticas$/,
+  ],
+  '4 Cálculo de puntuaciones naturales': [
+    /^CÁLCULO DE PUNTUACIONES NATURALES$/,
+    /^CÁLCULO DE PUNTUACIONES NORMALIZADAS$/,
+  ],
+}
+
+function seccionDe(fuente: Fuente): [RegExp, RegExp] {
+  if (fuente.obra !== 'manual') throw new Error('Las citas literales son del manual')
+  const parte = 'parte' in fuente ? fuente.parte : undefined
+  const clave = `${fuente.capitulo} ${fuente.seccion}`
+  const seccion = SECCIONES[`${clave} ${parte}`] ?? SECCIONES[clave]
+  if (!seccion) throw new Error(`Falta decir dónde está la sección «${clave}»`)
+  return seccion
+}
+
+describe('citas literales', () => {
+  it.runIf(existsSync(WORD))('cada una está en el Word, en la sección que dice', () => {
+    const parrafos = leerParrafos(readFileSync(WORD))
+    const perdidas = citas.filter(([, { texto, fuente }]) => {
+      const [desde, hasta] = seccionDe(fuente)
+      const inicio = parrafos.findIndex((parrafo) => desde.test(parrafo))
+      const fin = parrafos.findIndex((parrafo, i) => i > inicio && hasta.test(parrafo))
+      expect(inicio, String(desde)).toBeGreaterThan(-1)
+      expect(fin, String(hasta)).toBeGreaterThan(inicio)
+      return !parrafos.slice(inicio, fin).some((parrafo) => parrafo.includes(igualar(texto)))
+    })
+    expect(perdidas.map(([id]) => id)).toEqual([])
+    // Solo se puede apuntar una cita nueva donde está el Word y después de encontrarla.
+    if (process.env.APUNTAR_CITAS) {
+      const huellas = Object.fromEntries(citas.map(([id, cita]) => [id, huella(cita)]))
+      writeFileSync(COMPROBADAS, `${JSON.stringify(huellas, null, 2)}\n`)
+    }
+  })
+
+  it('todas están comprobadas (si falta alguna: APUNTAR_CITAS=1 npm test, con material/)', () => {
+    const huellas = JSON.parse(readFileSync(COMPROBADAS, 'utf8')) as Record<string, string>
+    expect(Object.fromEntries(citas.map(([id, cita]) => [id, huella(cita)]))).toEqual(huellas)
+  })
+
+  it('no hay citas sueltas: cada regla se apoya en una', () => {
+    for (const { cita } of Object.values(REGLAS)) expect(CITAS[cita]).toBeDefined()
+  })
+})
