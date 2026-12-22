@@ -1,0 +1,113 @@
+{
+  "nota": "Valores posibles que ninguna celda de la tabla A codifica y que no figuran en las erratas de banfe2_datos.json. Se hallaron en la fase 0 al recorrer las tablas. Con «celda» se propone la corrección; sin ella solo se avisa. Decide siempre quien califica.",
+  "erratas": [
+    {
+      "tabla": "A-4",
+      "grupo": "12-13",
+      "variable": "fluidez_aciertos",
+      "impreso": "el código 5 es solo 19; de 20 en adelante no hay código",
+      "propuesto": "código 5 (19 o más)",
+      "tipo": "A_sin_codigo",
+      "motivo": "En los otros diez grupos, el código 5 de esta puntuación no tiene límite superior",
+      "desde": 20,
+      "hasta": null,
+      "celda": { "codigo": 5, "min": 19, "max": null }
+    },
+    {
+      "tabla": "A-7",
+      "grupo": "16-30_esc10-24",
+      "variable": "juego_riesgo_pct",
+      "impreso": "el código 5 empieza en 1; el 0 no tiene código",
+      "propuesto": "código 5 (0 a 31)",
+      "tipo": "A_sin_codigo",
+      "motivo": "En nueve de los otros diez grupos, el código 5 de esta puntuación empieza en 0",
+      "desde": 0,
+      "hasta": 0,
+      "celda": { "codigo": 5, "min": 0, "max": 31 }
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "juego_riesgo_pct",
+      "impreso": "el código 5 empieza en 1; el 0 no tiene código",
+      "propuesto": "código 5 (0 a 34)",
+      "tipo": "A_sin_codigo",
+      "motivo": "En nueve de los otros diez grupos, el código 5 de esta puntuación empieza en 0",
+      "desde": 0,
+      "hasta": 0,
+      "celda": { "codigo": 5, "min": 0, "max": 34 }
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "cartas_perseveraciones",
+      "impreso": "el código 5 empieza en 1; el 0 no tiene código",
+      "propuesto": "código 5 (0 a 7)",
+      "tipo": "A_sin_codigo",
+      "motivo": "En los otros diez grupos, el código 5 de esta puntuación empieza en 0",
+      "desde": 0,
+      "hasta": 0,
+      "celda": { "codigo": 5, "min": 0, "max": 7 }
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "visoespacial_perseveraciones",
+      "impreso": "el código 1 es solo 4; de 5 en adelante no hay código",
+      "propuesto": "código 1 (4 o más)",
+      "tipo": "A_sin_codigo",
+      "motivo": "En los otros nueve grupos que la usan, el código 1 de esta puntuación no tiene límite superior",
+      "desde": 5,
+      "hasta": null,
+      "celda": { "codigo": 1, "min": 4, "max": null }
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "visoespacial_errores_orden",
+      "impreso": "el código 1 es 8 a 9; de 10 en adelante no hay código",
+      "propuesto": "código 1 (8 o más)",
+      "tipo": "A_sin_codigo",
+      "motivo": "En los otros nueve grupos que la usan, el código 1 de esta puntuación no tiene límite superior",
+      "desde": 10,
+      "hasta": null,
+      "celda": { "codigo": 1, "min": 8, "max": null }
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "juego_puntuacion_total",
+      "impreso": "el código 1 está en blanco y el 2 empieza en 1; el 0 no tiene código",
+      "propuesto": null,
+      "tipo": "A_sin_codigo",
+      "motivo": "No se sabe si al 0 le toca el código en blanco o el 2",
+      "desde": 0,
+      "hasta": 0,
+      "celda": null
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "semantica_abstractas",
+      "impreso": "el código 1 está en blanco y el 2 es solo 1; el 0 no tiene código",
+      "propuesto": null,
+      "tipo": "A_sin_codigo",
+      "motivo": "No se sabe si al 0 le toca el código en blanco o el 2",
+      "desde": 0,
+      "hasta": 0,
+      "celda": null
+    },
+    {
+      "tabla": "A-9",
+      "grupo": "66-80_esc10-24",
+      "variable": "semantica_total_categorias",
+      "impreso": "el código 1 está en blanco y el 2 empieza en 1; el 0 no tiene código",
+      "propuesto": null,
+      "tipo": "A_sin_codigo",
+      "motivo": "No se sabe si al 0 le toca el código en blanco o el 2",
+      "desde": 0,
+      "hasta": 0,
+      "celda": null
+    }
+  ]
+}
