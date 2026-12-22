@@ -37,7 +37,7 @@ const AUSENCIAS: Partial<Record<Sumando['estado'], string>> = {
   'sin-valor': 'Decidiste dejarla sin código: el área queda incompleta',
 }
 
-const ORIGENES: Record<Origen, string> = {
+export const NOMBRE_ORIGEN: Record<Origen, string> = {
   impreso: 'lo impreso',
   propuesto: 'lo propuesto',
   'impreso y propuesto': 'lo impreso y lo propuesto',
@@ -55,7 +55,7 @@ function escribirDuda({ impreso, propuesto }: DecisionPendiente): string {
 }
 
 function escribirDecision(decision: DecisionTomada): string {
-  const eleccion = `${escribirEleccion(decision.eleccion)} (${ORIGENES[decision.origen]})`
+  const eleccion = `${escribirEleccion(decision.eleccion)} (${NOMBRE_ORIGEN[decision.origen]})`
   return `Elegiste ${eleccion}. ${escribirDuda(decision)}`
 }
 

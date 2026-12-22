@@ -36,7 +36,20 @@ describe('grupo normativo', () => {
     ['más de 24 de escolaridad', 40, 25, /de 4 a 24 años de escolaridad/],
   ])('sin baremo: %s (%i años, %s)', (_, edad, escolaridad, motivo) => {
     const resultado = calificar({ edad, escolaridad, naturales: { laberintos_atravesar: 1 } })
-    expect(resultado).toEqual({ tipo: 'sin-baremo', motivo: expect.stringMatching(motivo) })
+    expect(resultado).toEqual({
+      tipo: 'sin-baremo',
+      motivo: expect.stringMatching(motivo),
+      avisos: [],
+    })
+  })
+
+  it('sin baremo también revisa lo que se registra', () => {
+    const naturales = { stroopA_aciertos: 90, stroopB_aciertos: 80, stroopB_errores_stroop: 10 }
+    const { avisos } = calificar({ edad: 85, escolaridad: 12, naturales })
+    expect(avisos.map(({ clase, puntuaciones }) => [clase, puntuaciones])).toEqual([
+      ['imposible', ['stroopA_aciertos']],
+      ['incoherencia', ['stroopB_aciertos', 'stroopB_errores_stroop']],
+    ])
   })
 
   it('desde los 16 años pide la escolaridad antes de elegir', () => {

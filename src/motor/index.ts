@@ -1,5 +1,5 @@
 /** Motor de calificación de la BANFE-2. No depende de la interfaz ni del navegador. */
-export { cadenaDe, cadenaDePerfil, type Eslabon } from './cadena'
+export { cadenaDe, cadenaDePerfil, NOMBRE_ORIGEN, type Eslabon } from './cadena'
 export {
   calificar,
   subtotal,
@@ -11,10 +11,11 @@ export {
   type ResultadoConBaremo,
   type ResultadoDeArea,
   type ResultadoDeColumna,
+  type ResultadoSinBaremo,
   type Sumando,
 } from './calificar'
 export { escribirNivelPerfil, escribirNormalizada, type Normalizada } from './clasificar'
-export { comparar, type CambioDeColumna, type Comparacion } from './comparar'
+export { comparar, type CambioDePuntuacion, type Comparacion } from './comparar'
 export {
   DATOS,
   describirGrupo,
@@ -39,6 +40,7 @@ export { edadCumplida, elegirGrupo, type SeleccionDeGrupo } from './grupo'
 export type { Columna, GrupoNormativo, Nivel } from './tipos'
 export {
   esVariable,
+  limiteDeTiempo,
   LISTA_DE_VARIABLES,
   VARIABLES,
   type Area,

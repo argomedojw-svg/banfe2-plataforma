@@ -112,7 +112,12 @@ export interface ResultadoConBaremo {
   cerrable: boolean
 }
 
-export type Resultado = ResultadoConBaremo | Exclude<SeleccionDeGrupo, { tipo: 'con-baremo' }>
+/** Se registra y se revisa lo escrito, pero no se codifica ni se normaliza. */
+export type ResultadoSinBaremo = Exclude<SeleccionDeGrupo, { tipo: 'con-baremo' }> & {
+  avisos: Aviso[]
+}
+
+export type Resultado = ResultadoConBaremo | ResultadoSinBaremo
 
 export interface PuntuacionPedida {
   variable: Variable
@@ -168,6 +173,8 @@ type Leida =
   | { estado: Ausencia; registrado: Natural | null }
   | { estado: 'valida'; registrado: number }
 
+type Leidas = ReadonlyMap<Variable, Leida>
+
 function leer(
   variable: Variable,
   edad: number,
@@ -187,8 +194,27 @@ function leer(
   return { estado: imposible ? 'imposible' : 'valida', registrado }
 }
 
+/** Lee las puntuaciones pedidas y anota lo que no puede ser o no encaja. */
+function leerTodas(
+  variables: readonly Variable[],
+  { edad, naturales }: Evaluacion,
+  hallazgos: Hallazgos,
+): Leidas {
+  const leidas = new Map(
+    variables.map((variable) => [variable, leer(variable, edad, naturales, hallazgos)] as const),
+  )
+  const validas: Naturales = {}
+  for (const [variable, leida] of leidas) {
+    if (leida.estado === 'valida') validas[variable] = leida.registrado
+  }
+  for (const { variables: enDuda, texto, fuente } of revisarCoherencia(validas)) {
+    hallazgos.avisos.push({ clase: 'incoherencia', puntuaciones: enDuda, texto, fuente })
+  }
+  return leidas
+}
+
 function decidirMedios(
-  leidas: ReadonlyMap<Variable, Leida>,
+  leidas: Leidas,
   elecciones: Elecciones,
   hallazgos: Hallazgos,
 ): CriterioMedio | null {
@@ -316,20 +342,21 @@ function calcularFilaDePerfil(
  * Califica una evaluación. No guarda nada y siempre devuelve lo mismo para los mismos
  * datos: el resultado se puede recalcular en cualquier momento.
  */
-export function calificar({
-  edad,
-  escolaridad,
-  naturales,
-  elecciones = {},
-}: Evaluacion): Resultado {
+export function calificar(evaluacion: Evaluacion): Resultado {
+  const { edad, escolaridad, naturales, elecciones = {} } = evaluacion
+  const hallazgos = new Hallazgos()
   const seleccion = elegirGrupo(edad, escolaridad)
-  if (seleccion.tipo !== 'con-baremo') return seleccion
+  if (seleccion.tipo !== 'con-baremo') {
+    leerTodas(LISTA_DE_VARIABLES, evaluacion, hallazgos)
+    return { ...seleccion, avisos: hallazgos.avisos }
+  }
 
   const { grupo } = seleccion
-  const hallazgos = new Hallazgos()
   const pedidas = variablesDelGrupo(grupo)
-  const leidas = new Map(
-    pedidas.map(({ variable }) => [variable, leer(variable, edad, naturales, hallazgos)] as const),
+  const leidas = leerTodas(
+    pedidas.map(({ variable }) => variable),
+    evaluacion,
+    hallazgos,
   )
 
   const sobrantes = Object.keys(naturales)
@@ -345,14 +372,6 @@ export function calificar({
       texto: 'Estas puntuaciones no se piden en este grupo: no se codifican ni se suman',
       fuente: 'Lista de sumandos del grupo en banfe2_datos.json',
     })
-  }
-
-  const validas: Naturales = {}
-  for (const [variable, leida] of leidas) {
-    if (leida.estado === 'valida') validas[variable] = leida.registrado
-  }
-  for (const { variables, texto, fuente } of revisarCoherencia(validas)) {
-    hallazgos.avisos.push({ clase: 'incoherencia', puntuaciones: variables, texto, fuente })
   }
 
   const medio = decidirMedios(leidas, elecciones, hallazgos)
