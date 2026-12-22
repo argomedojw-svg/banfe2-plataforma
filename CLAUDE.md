@@ -13,8 +13,9 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 0. Plan | Aprobada |
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
 | 2. Motor y pruebas | Aprobada |
-| 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | **Por revisar** |
-| 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+| 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
+| 4. Aprender y Practicar, muestra: Laberintos y Cartas | **En curso** |
+| 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
 
