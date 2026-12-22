@@ -37,6 +37,7 @@ export {
 } from './decisiones'
 export { leerNatural, type Natural, type Naturales } from './entrada'
 export { edadCumplida, elegirGrupo, type SeleccionDeGrupo } from './grupo'
+export { redondear, type CriterioMedio } from './redondeo'
 export {
   ACIERTOS_POR_SERIE,
   calificarCartas,
@@ -48,6 +49,7 @@ export {
   TARJETAS,
   type CalificacionCartas,
   type Carta,
+  type ClaseAdmitida,
   type ClaseDeError,
   type Color,
   type Criterio,
