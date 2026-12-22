@@ -17,8 +17,20 @@ npm install
 npm run dev
 ```
 
-Para comprobar el motor de calificación:
+Para comprobar el motor y el almacén:
 
 ```bash
 npm test
+```
+
+Para recorrer la aplicación en un navegador real (en Windows usa Edge):
+
+```bash
+npm run recorridos
+```
+
+Para preparar la copia local de Windows, que funciona sin internet y sin Node.js, en `paquete/BANFE-2/`:
+
+```bash
+npm run paquete
 ```

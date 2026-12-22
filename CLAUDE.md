@@ -13,7 +13,7 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 0. Plan | Aprobada |
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
 | 2. Motor y pruebas | Aprobada |
-| 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | **En curso** |
+| 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | **Por revisar** |
 | 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
@@ -114,10 +114,19 @@ Impide valores imposibles y avisa de los improbables. Los tiempos se aceptan en 
 
 El color dice quién puso el dato: negro, impreso en el manual; azul, anotado por el usuario; recuadro, calculado. El rojo es solo para erratas y correcciones, nunca para calificar a la persona. Una familia tipográfica, Archivo. Detalle en `docs/plan.md`, sección 5.
 
+- Cada pantalla va en `src/pantallas/` y lo que comparten, en `src/ui/`. Los nombres de las subpruebas y sus puntuaciones salen de `src/contenido/subpruebas.ts`, con los rótulos del protocolo.
+- `src/main.tsx` carga los estilos comunes, en orden. Cada pantalla importa después los suyos y puede ajustarlos: no importes un estilo común desde otro sitio, porque cambia ese orden.
+- Los cuatro signos del registro de cartas (`src/ui/Marca.tsx`) significan lo mismo en toda la aplicación.
+- La política de seguridad bloquea `data:`, los `<style>` y los guiones en línea. Los dibujos van como SVG dentro de la página o como archivo.
+- El resultado se imprime en cuatro hojas A4, dos verticales y dos apaisadas, cada una con la marca de borrador y con quién es. Lo comprueba un recorrido.
+
 ## Privacidad
 
 - Las evaluaciones viven solo en el navegador (IndexedDB). El sitio nunca recibe datos de evaluados: ni base de datos, ni analítica, ni recursos remotos. La cabecera `Content-Security-Policy` de `vercel.json` lo impone; no la relajes.
 - La persona evaluada se identifica con un código, nunca con su nombre.
+- **Desde la fase 3 puede haber evaluaciones reales guardadas.** Se guardan las naturales y las decisiones; el resultado se recalcula siempre y al cerrar queda una foto. Si cambia la forma de una evaluación, sube la versión en `src/almacen/base.ts` y en `src/almacen/copia.ts`, y sigue leyendo las anteriores.
+- El estudio y la práctica (fase 4) van en otra base, aparte de `banfe2-evaluaciones`.
+- Cada dirección web tiene su propio almacén. Por eso la copia local usa siempre el puerto 22633: con otro, las evaluaciones parecerían perdidas.
 - Los archivos exportados se llaman `copia-banfe2-…` o `evaluacion-banfe2-…`: así los reconocen `.gitignore` y la revisión previa.
 - No hagas una pantalla de contraseña en el navegador: no protege nada.
 
@@ -135,7 +144,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
   `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
 - Vercel: **Vercel Authentication** con alcance **All Deployments**. *Standard Protection* no basta, porque deja abierta la producción. Sin enlaces compartidos ni excepciones. Si la opción desaparece, detente y avisa.
-- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Desde la fase 3, también con los baremos y una lámina.
+- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Mira la portada y los baremos, que por eso se compilan con nombre fijo en `/datos/baremos.js`. Al publicar la primera lámina, agrégala a `RUTAS` en `scripts/comprobar-acceso.mjs`.
 - Vercel guarda además el código, con los baremos, y lo muestra en `/_src`. Por defecto solo lo abre quien inicia sesión como miembro del equipo. Desde una sesión en la nube no se puede comprobar: lo mira el usuario en una ventana de incógnito.
 - `noindex` en la cabecera y en la página. No uses `robots.txt` para bloquear: impediría que los buscadores lean el `noindex`.
 
@@ -145,6 +154,8 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 |---|---|
 | `npm run dev` | Abre la aplicación mientras se edita |
 | `npm run verificar` | Tipos y pruebas. Vercel lo ejecuta antes de compilar: si falla, no publica |
+| `npm run recorridos` | Compila y recorre la aplicación en un navegador, en computadora y en tableta. Falla si la consola se queja o si algo sale a otra dirección. Vercel no lo ejecuta: hazlo antes de publicar |
 | `npm run build` y `npm run preview` | Compila y sirve con las mismas cabeceras que Vercel |
+| `npm run paquete` | Prepara en `paquete/BANFE-2/` la copia local para Windows, que se entrega en un ZIP. El servidor (`local/servidor.ps1`) tiene que funcionar con el Windows PowerShell 5.1 que trae el sistema |
 | `npm run revisar` | Revisión previa a la subida, a mano |
 | `npm run acceso` | Comprueba sin sesión que lo publicado pide inicio de sesión. En una sesión en la nube, con `NODE_USE_ENV_PROXY=1` delante |
