@@ -37,6 +37,30 @@ export {
 } from './decisiones'
 export { leerNatural, type Natural, type Naturales } from './entrada'
 export { edadCumplida, elegirGrupo, type SeleccionDeGrupo } from './grupo'
+export {
+  ACIERTOS_POR_SERIE,
+  calificarCartas,
+  CARTAS_BASE,
+  coincidencias,
+  contarCartas,
+  LETRAS,
+  SECUENCIA,
+  TARJETAS,
+  type CalificacionCartas,
+  type Carta,
+  type ClaseDeError,
+  type Color,
+  type Criterio,
+  type EnsayoDeCartas,
+  type Forma,
+  type Letra,
+} from './subpruebas/cartas'
+export {
+  calificarLaberintos,
+  pasaDeLaMitad,
+  type CalificacionLaberintos,
+  type FilaDeLaberinto,
+} from './subpruebas/laberintos'
 export type { Columna, GrupoNormativo, Nivel } from './tipos'
 export {
   esVariable,

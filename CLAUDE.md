@@ -42,7 +42,7 @@ Estructura del JSON: `grupos[]` (11) con `edad`, `escolaridad` (null en menores 
 
 ## Motor de calificación
 
-TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Las pantallas importan solo de `src/motor/index.ts`: `calificar()` devuelve el resultado, los avisos y las decisiones pendientes; `cadenaDe()`, de dónde sale cada número. Las reglas del modo detallado van en `src/motor/subpruebas/`, una por subprueba (hechas: señalamiento, restas y suma, juego de cartas y metamemoria).
+TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Las pantallas importan solo de `src/motor/index.ts`: `calificar()` devuelve el resultado, los avisos y las decisiones pendientes; `cadenaDe()`, de dónde sale cada número. Las reglas del modo detallado van en `src/motor/subpruebas/`, una por subprueba (hechas: laberintos, señalamiento, restas y suma, clasificación de cartas, juego de cartas y metamemoria).
 
 1. **Grupo** según edad y, desde los 16 años, escolaridad. La edad se calcula en años cumplidos a la fecha de evaluación.
 2. **Codificar** cada variable de `codificadas` con la tabla A.

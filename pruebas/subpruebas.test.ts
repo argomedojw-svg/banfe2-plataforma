@@ -1,8 +1,57 @@
 import { describe, expect, it } from 'vitest'
+import {
+  calificarCartas,
+  CARTAS_BASE,
+  coincidencias,
+  contarCartas,
+  TARJETAS,
+  type Letra,
+} from '../src/motor/subpruebas/cartas'
 import { calificarJuego } from '../src/motor/subpruebas/juegoDeCartas'
+import { calificarLaberintos, pasaDeLaMitad } from '../src/motor/subpruebas/laberintos'
 import { calificarMetamemoria } from '../src/motor/subpruebas/metamemoria'
 import { calificarSenalamiento, sonContiguas } from '../src/motor/subpruebas/senalamiento'
 import { calificarSerie } from '../src/motor/subpruebas/series'
+
+describe('laberintos', () => {
+  const fila = (atraviesa: number, sinSalida: number, segundos: number | null) => ({
+    toca: 0,
+    atraviesa,
+    sinSalida,
+    segundos,
+  })
+
+  it('suma cada tipo de error y promedia el tiempo', () => {
+    const filas = [fila(1, 0, 20), fila(0, 2, 31), fila(0, 0, 40), fila(2, 1, 52), fila(0, 0, 60)]
+    expect(calificarLaberintos(filas)).toEqual({
+      resueltos: 5,
+      atravesar: 3,
+      sinSalida: 3,
+      tiempo: 40.6,
+    })
+  })
+
+  it('un laberinto sin resolver no cuenta para el tiempo ni para los errores', () => {
+    const filas = [fila(1, 0, 20), fila(0, 1, 30), fila(4, 3, null)]
+    expect(calificarLaberintos(filas)).toEqual({
+      resueltos: 2,
+      atravesar: 1,
+      sinSalida: 1,
+      tiempo: 25,
+    })
+  })
+
+  it('sin ninguno resuelto no hay puntuación: cero errores sería la mejor', () => {
+    expect(calificarLaberintos([fila(3, 2, null)])).toBeNull()
+    expect(calificarLaberintos([])).toBeNull()
+  })
+
+  it('el camino sin salida cuenta solo al pasar de la mitad', () => {
+    expect(pasaDeLaMitad(49, 100)).toBe(false)
+    expect(pasaDeLaMitad(50, 100)).toBe(false)
+    expect(pasaDeLaMitad(51, 100)).toBe(true)
+  })
+})
 
 describe('señalamiento autodirigido', () => {
   // Ejemplo del manual, leído del dibujo: 16 señalamientos en el orden en que se hicieron.
@@ -67,6 +116,120 @@ describe('resta y suma consecutivas', () => {
   it('no registra el número de partida si la persona lo dice', () => {
     expect(calificarSerie('resta40', [40, 37, 34]).respuestas).toHaveLength(2)
     expect(calificarSerie('suma', [1, 6, 11])).toMatchObject({ aciertos: 2, errores: 0 })
+  })
+})
+
+describe('clasificación de cartas', () => {
+  /** Cada ensayo se escribe con sus letras: 'C', 'CF', 'O'. */
+  const leer = (ensayos: string) =>
+    calificarCartas(ensayos.split(' ').map((letras) => [...letras] as Letra[]))
+  const clasesDe = (ensayos: string) =>
+    leer(ensayos).map(({ clases }) => clases.map(({ clase }) => clase).join('+') || 'acierto')
+  const diez = (letra: string) => Array(10).fill(letra).join(' ')
+
+  it('las 64 tarjetas son todas las combinaciones, sin repetir', () => {
+    expect(TARJETAS).toHaveLength(64)
+    expect(new Set(TARJETAS.map((carta) => Object.values(carta).join())).size).toBe(64)
+    expect(TARJETAS[0]).toEqual({ numero: 1, forma: 'cuadrado', color: 'azul' })
+    expect(TARJETAS[63]).toEqual({ numero: 4, forma: 'octágono', color: 'azul' })
+  })
+
+  it('compara la tarjeta con la carta base', () => {
+    const [cuadrado, octagonos, , trapecios] = CARTAS_BASE
+    const unCuadradoAzul = TARJETAS[0]!
+    expect(coincidencias(unCuadradoAzul, cuadrado)).toEqual(['F', 'N'])
+    expect(coincidencias(unCuadradoAzul, trapecios)).toEqual(['C'])
+    expect(coincidencias(unCuadradoAzul, octagonos)).toEqual(['O'])
+  })
+
+  it('ejemplo del manual: tres veces forma son un error y dos perseveraciones', () => {
+    expect(clasesDe('F F F')).toEqual(['error', 'perseveracion', 'perseveracion'])
+  })
+
+  it('ejemplo del manual: forma, número, otro y forma acaban en diferida', () => {
+    expect(clasesDe('F N O F')).toEqual(['error', 'error', 'error', 'diferida'])
+    expect(leer('F N O F')[3]?.clases).toEqual([{ clase: 'diferida', desde: 1 }])
+  })
+
+  it('ejemplo del manual: abandonar color tras cuatro aciertos es de mantenimiento', () => {
+    expect(clasesDe('C C C C F')).toEqual([...Array(4).fill('acierto'), 'mantenimiento'])
+  })
+
+  it('con dos aciertos seguidos todavía no hay error de mantenimiento', () => {
+    expect(clasesDe('C C F').at(-1)).toBe('error')
+    expect(clasesDe('C C C F').at(-1)).toBe('mantenimiento')
+  })
+
+  it('una coincidencia de más se subraya y el ensayo sigue siendo acierto', () => {
+    expect(leer('CF')[0]).toMatchObject({ acierto: 1, subrayadas: ['F'], tachadas: [] })
+  })
+
+  it('dos criterios equivocados se tachan los dos y cuentan como un error', () => {
+    const ensayos = leer('FN')
+    expect(ensayos[0]).toMatchObject({ acierto: null, tachadas: ['F', 'N'] })
+    expect(contarCartas(ensayos)).toMatchObject({ aciertos: 0, errores: 1 })
+  })
+
+  it('la diferida alcanza cuatro ensayos atrás, no cinco', () => {
+    expect(clasesDe('F C O C F').at(-1)).toBe('diferida')
+    expect(clasesDe('F C O C O F').at(-1)).toBe('error')
+  })
+
+  it('«otro» siempre es error, aunque se repita o siga a tres aciertos', () => {
+    expect(clasesDe('O O')).toEqual(['error', 'error'])
+    expect(clasesDe('C C C O').at(-1)).toBe('error')
+  })
+
+  it('cuando coinciden dos clases, espera a que se elija una', () => {
+    const [mantenimientoYDiferida, perseveracionYDiferida] = [leer('F C C C F'), leer('N F FN')]
+    expect(mantenimientoYDiferida.at(-1)?.clases).toEqual([
+      { clase: 'diferida', desde: 1 },
+      { clase: 'mantenimiento', desde: null },
+    ])
+    expect(perseveracionYDiferida.at(-1)?.clases).toEqual([
+      { clase: 'perseveracion', desde: 2 },
+      { clase: 'diferida', desde: 1 },
+    ])
+    expect(contarCartas(mantenimientoYDiferida).porDecidir).toEqual([5])
+    expect(contarCartas(mantenimientoYDiferida, { 5: 'mantenimiento' })).toEqual({
+      aciertos: 3,
+      errores: 1,
+      perseveraciones: 0,
+      diferidas: 0,
+      mantenimiento: 1,
+      porDecidir: [],
+    })
+  })
+
+  it('cambia de criterio al décimo acierto, aunque no sean seguidos', () => {
+    const ensayos = leer(`C C C C C N C C C C C F`)
+    expect(ensayos[10]).toMatchObject({ numero: 11, criterio: 'C', acierto: 10 })
+    expect(ensayos[11]).toMatchObject({ numero: 12, criterio: 'F', abreSerie: true, acierto: 1 })
+    expect(ensayos.filter(({ abreSerie }) => abreSerie)).toHaveLength(2)
+  })
+
+  it('el primer error tras el cambio no se propone como de mantenimiento', () => {
+    const ensayo = leer(`${diez('C')} C`).at(-1)
+    expect(ensayo).toMatchObject({ criterio: 'F', trasElCambio: true })
+    expect(ensayo?.clases).toEqual([{ clase: 'error', desde: null }])
+  })
+
+  it('sigue el orden del manual y, tras la sexta serie, espera que alguien decida', () => {
+    const series = ['C', 'F', 'N', 'F', 'N', 'C'].map(diez).join(' ')
+    const ensayos = leer(`${series} C`)
+    expect(ensayos.filter(({ abreSerie }) => abreSerie).map(({ criterio }) => criterio)).toEqual([
+      'C', 'F', 'N', 'F', 'N', 'C', null,
+    ])
+    expect(contarCartas(ensayos)).toMatchObject({ aciertos: 60, porDecidir: [61] })
+    const letras = ensayos.map((ensayo) => ensayo.letras)
+    expect(calificarCartas(letras, 'C').at(-1)).toMatchObject({ criterio: 'C', acierto: 1 })
+  })
+
+  it('cada carta cuenta en una sola casilla', () => {
+    const ensayos = leer('F F C C C N F O C CF FN F')
+    const { porDecidir, ...cuentas } = contarCartas(ensayos)
+    const suma = Object.values(cuentas).reduce((total, n) => total + n, 0)
+    expect(suma + porDecidir.length).toBe(ensayos.length)
   })
 })
 
