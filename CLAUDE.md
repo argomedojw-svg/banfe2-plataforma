@@ -12,7 +12,7 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 |---|---|
 | 0. Plan | Aprobada |
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
-| 2. Motor y pruebas | **En curso** |
+| 2. Motor y pruebas | **Terminada, pendiente de revisión** |
 | 3. Modo rápido y Resultados · 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
@@ -40,7 +40,7 @@ Estructura del JSON: `grupos[]` (11) con `edad`, `escolaridad` (null en menores 
 
 ## Motor de calificación
 
-TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Devuelve el resultado, la cadena de cada número y las decisiones pendientes.
+TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Las pantallas importan solo de `src/motor/index.ts`: `calificar()` devuelve el resultado, los avisos y las decisiones pendientes; `cadenaDe()`, de dónde sale cada número. Las reglas del modo detallado van en `src/motor/subpruebas/`, una por subprueba (hechas: señalamiento, restas y suma, juego de cartas y metamemoria).
 
 1. **Grupo** según edad y, desde los 16 años, escolaridad. La edad se calcula en años cumplidos a la fecha de evaluación.
 2. **Codificar** cada variable de `codificadas` con la tabla A.
@@ -67,7 +67,17 @@ TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier
   - Con propuesta (código del extremo vecino): Fluidez ≥20 en 12-13 → 5; riesgo 0 % en 16-30 con escolaridad 10-24 y en 66-80 → 5; en 66-80, perseveraciones de cartas 0 → 5, perseveraciones visoespaciales ≥5 → 1 y errores de orden ≥10 → 1.
   - Sin propuesta: en 66-80, un 0 en puntuación del juego, abstractas o total de categorías.
 
+**Decidido al escribir el motor, a la espera de revisión:**
+- Un solo criterio para 0.5 exacto en toda la evaluación: subir en una puntuación y bajar en otra la sesgaría.
+- La elección se guarda con el valor que la provocó. Si la puntuación cambia, se pregunta de nuevo.
+- Una errata que da el mismo resultado con las dos lecturas avisa, pero no pide elegir: total 352 en 12-13 y dorsolateral 136 en 31-55 con escolaridad 10-24.
+- Si una errata del perfil deja el valor en dos celdas, se muestra el intervalo con su aviso.
+- Una lista de ordenamiento no lograda (0) no tiene celda en el perfil, y el manual no indica cómo marcarla: se dice así.
+- Hanoi con menos movimientos de los que imprime la tabla A (7 y 14) no recibe código: decide el usuario.
+
 **Pruebas obligatorias:** los 33 `casos_prueba`; el `caso_manual` (OM 193→85, PFA 18→90, DL 153→58, total 364→57) y su segundo aviso (con 80 aciertos en Stroop B, OM 189→73 y total 360→54); los ejemplos de la sección siguiente; cada caso límite; cada errata de las tablas A y B; cada valor sin código; la huella del JSON.
+
+`docs/caso-del-manual.md` lo escribe una prueba con los números del motor. Si cambia a propósito, regenéralo con `npm test -- -u` y revisa la diferencia. No lo edites a mano.
 
 ## Calificación por subprueba
 
