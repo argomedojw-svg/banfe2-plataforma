@@ -1,0 +1,143 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  padding: 0.875rem var(--margen) 0.75rem;
+  border-bottom: 1.5px solid var(--impreso);
+}
+
+.cabecera .rotulo {
+  font-size: 1.125rem;
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: 0.01em;
+}
+
+.cabecera ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.cabecera nav a,
+.cabecera nav .por-llegar {
+  display: inline-block;
+  padding: 0.375rem 0.25rem;
+  color: var(--impreso);
+  font-size: var(--menor);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.cabecera nav a:hover {
+  color: var(--anotado);
+}
+
+.cabecera nav a[aria-current='page'] {
+  color: var(--anotado);
+  font-weight: 700;
+}
+
+.cabecera nav .por-llegar {
+  color: var(--secundario);
+  font-weight: 400;
+}
+
+.por-llegar small {
+  font-size: 0.6875rem;
+  font-stretch: 88%;
+}
+
+.entorno {
+  padding: 0.5rem var(--margen);
+  border-bottom: 1px solid var(--filete);
+  background: var(--tinte);
+  font-size: var(--menor);
+}
+
+.entorno p {
+  max-width: none;
+}
+
+main {
+  padding: 2rem var(--margen) 5rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.salto {
+  position: absolute;
+  z-index: 10;
+  left: var(--margen);
+  transform: translateY(-200%);
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--anotado);
+  background: var(--casilla);
+}
+
+.salto:focus {
+  transform: translateY(0.5rem);
+}
+
+/* ---------- Página ---------- */
+
+.pagina {
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
+.pagina-lectura {
+  max-width: 60rem;
+}
+
+.pagina-tabla {
+  max-width: 104rem;
+}
+
+.titular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.titular .antetitulo {
+  margin-bottom: 0.25rem;
+  color: var(--secundario);
+  font-size: var(--menor);
+  font-stretch: 94%;
+}
+
+.seccion {
+  margin-top: 3rem;
+}
+
+.seccion > h2 {
+  margin-bottom: 1rem;
+}
+
+/* En el celular solo cabe lo que ya se puede abrir. */
+@media (max-width: 40rem) {
+  .cabecera ul {
+    gap: 0.25rem 1rem;
+  }
+
+  .cabecera li:has(.por-llegar) {
+    display: none;
+  }
+}
+
+@media print {
+  main {
+    padding: 0;
+  }
+
+  .pagina {
+    max-width: none;
+  }
+}

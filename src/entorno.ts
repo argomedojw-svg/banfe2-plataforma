@@ -4,10 +4,12 @@
  */
 export type Entorno = 'produccion' | 'vista-previa' | 'local'
 
+export const DIRECCION_DE_PRODUCCION = 'https://banfe2-plataforma.vercel.app'
+
 export const NOMBRE_ENTORNO: Record<Entorno, string> = {
   produccion: 'Producción',
   'vista-previa': 'Vista previa',
-  local: 'Local',
+  local: 'Copia local',
 }
 
 /** Traduce la variable `VERCEL_ENV`. Fuera de Vercel no existe y el entorno es local. */
@@ -16,3 +18,5 @@ export function leerEntorno(vercelEnv: string): Entorno {
   if (vercelEnv === 'preview') return 'vista-previa'
   return 'local'
 }
+
+export const ENTORNO = leerEntorno(__ENTORNO_VERCEL__)
