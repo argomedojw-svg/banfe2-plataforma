@@ -1,0 +1,104 @@
+.extremos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.recuadro-lleno {
+  background: var(--impreso);
+  color: var(--papel);
+}
+
+.cautelas {
+  max-width: 52rem;
+}
+
+.totales-comparados thead th:nth-child(4) {
+  width: 6rem;
+  padding: 0 0 0.25rem;
+  text-align: end;
+}
+
+.totales-comparados thead th:nth-child(5) {
+  width: 11rem;
+  padding: 0 0 0.25rem 1.5rem;
+}
+
+.totales .total-diferencia {
+  font-weight: 700;
+  text-align: end;
+}
+
+/* Dos valores: el de antes arriba y el de después abajo, a la altura de sus puntos. */
+.apilado > span {
+  display: block;
+  line-height: 2.1875rem;
+}
+
+.apilado > span:first-child:not(:only-child) {
+  color: var(--secundario);
+}
+
+.total-nivel.apilado {
+  padding-left: 1.5rem;
+}
+
+.comparadas {
+  width: 100%;
+  max-width: 50rem;
+}
+
+.comparadas thead th {
+  color: var(--secundario);
+  font-size: var(--nota);
+}
+
+.comparadas :is(td, thead tr:last-child th) {
+  width: 6rem;
+  padding-right: 0;
+  text-align: end;
+}
+
+.comparadas thead tr:first-child th[colspan] {
+  text-align: end;
+}
+
+.comparadas tbody .grupo th {
+  padding-top: 1rem;
+  border-bottom-color: var(--linea);
+  font-weight: 700;
+  text-align: start;
+}
+
+.comparadas tbody th {
+  font-weight: 400;
+}
+
+.comparadas .cambia {
+  font-weight: 700;
+}
+
+@media (max-width: 60rem) {
+  .totales-comparados tr {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+
+  /* En una línea: de antes a después. */
+  .totales-comparados .apilado > span {
+    display: inline;
+    line-height: inherit;
+  }
+
+  .totales-comparados .apilado > span + span::before {
+    content: ' → ';
+  }
+
+  .totales-comparados .total-diferencia::before {
+    content: 'dif. ';
+    color: var(--secundario);
+    font-size: var(--nota);
+    font-weight: 400;
+  }
+}

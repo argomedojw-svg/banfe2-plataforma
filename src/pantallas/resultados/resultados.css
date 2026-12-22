@@ -1,0 +1,666 @@
+.resultado-cuerpo > .seccion:first-child {
+  margin-top: 2rem;
+}
+
+.comparables {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Un número que se puede pulsar ---------- */
+
+.puntaje {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-block: 1rem;
+}
+
+.puntaje:hover {
+  background: var(--tinte);
+}
+
+.puntaje.recuadro {
+  min-width: 2.75rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--impreso);
+  background: var(--casilla);
+  font-size: 1.1875rem;
+}
+
+.puntaje[aria-pressed='true'] {
+  outline: 2.5px solid var(--anotado);
+  outline-offset: 1px;
+}
+
+.puntaje-texto {
+  padding: 0.125rem 0.25rem;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--linea);
+  text-underline-offset: 0.2em;
+}
+
+.suma {
+  font-weight: 700;
+}
+
+/* ---------- Puntuaciones totales sobre la escala ---------- */
+
+.totales {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.totales :is(th, td) {
+  padding: 0;
+  vertical-align: middle;
+}
+
+.totales thead th {
+  padding-bottom: 0.25rem;
+  font-size: var(--nota);
+  vertical-align: bottom;
+}
+
+.totales thead th:nth-child(1) {
+  width: 10.5rem;
+}
+
+.totales thead th:nth-child(2) {
+  width: 4.5rem;
+}
+
+.totales thead th:nth-child(4) {
+  width: 9rem;
+}
+
+.totales tbody tr {
+  border-top: 1px solid var(--linea);
+}
+
+.totales tbody tr:last-child {
+  border-top: 1.5px solid var(--impreso);
+}
+
+.totales :is(.total-natural, thead th:nth-child(2)) {
+  padding-right: 1rem;
+  text-align: end;
+}
+
+.totales :is(.total-nivel, thead th:nth-child(4)) {
+  padding-left: 1.25rem;
+}
+
+.total-nivel {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* ---------- Decisiones y caso del manual ---------- */
+
+.decisiones {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 52rem;
+}
+
+.impreso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+}
+
+.impreso table {
+  flex: 0 1 26rem;
+}
+
+.impreso :is(th, td) {
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  border-bottom: 1px solid var(--filete);
+  font-size: var(--menor);
+}
+
+.impreso thead th {
+  color: var(--secundario);
+  font-size: var(--nota);
+}
+
+.impreso tbody th {
+  font-weight: 500;
+}
+
+.impreso :is(td, thead th:not(:first-child)) {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.impreso ul {
+  display: grid;
+  flex: 1 1 22rem;
+  gap: 0.625rem;
+  align-content: start;
+}
+
+.impreso li {
+  max-width: 62ch;
+}
+
+/* ---------- Hoja de resumen ---------- */
+
+.resumen {
+  width: 100%;
+  max-width: 50rem;
+  border: 1.5px solid var(--impreso);
+}
+
+.resumen :is(th, td) {
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--filete);
+  font-size: var(--menor);
+  line-height: 1.25;
+}
+
+.resumen thead th {
+  height: 2.25rem;
+  border-bottom: 1.5px solid var(--impreso);
+  font-size: var(--nota);
+}
+
+.resumen thead th:nth-child(1) {
+  width: 3.5rem;
+}
+
+.resumen :is(thead th:nth-child(3), thead th:nth-child(4)) {
+  width: 6rem;
+  text-align: center;
+}
+
+.resumen tbody + tbody {
+  border-top: 1.5px solid var(--impreso);
+}
+
+.resumen tbody th {
+  font-weight: 400;
+}
+
+.resumen b {
+  font-weight: 700;
+}
+
+.resumen .area {
+  padding: 0.25rem;
+  background: var(--papel);
+  font-weight: 700;
+  font-stretch: 82%;
+  text-align: center;
+}
+
+.resumen .area span {
+  display: inline-block;
+  max-height: 100%;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+
+.resumen td {
+  padding: 0;
+  background: var(--casilla);
+  text-align: center;
+}
+
+.resumen td.gris {
+  background: var(--gris);
+}
+
+.resumen td .puntaje {
+  width: 100%;
+  min-height: 1.75rem;
+}
+
+.resumen .subtotal > * {
+  border-top: 1px solid var(--impreso);
+  background: var(--papel);
+  font-weight: 700;
+}
+
+/* ---------- Perfil ---------- */
+
+.hoja-perfil {
+  position: relative;
+  container-type: inline-size;
+  overflow-x: auto;
+  margin: 1rem 0 1.75rem;
+}
+
+.perfil {
+  /* Los verdes del perfil impreso; en oscuro, cuatro pasos propios del mismo tono. */
+  --verde-alto: light-dark(#6bbd76, #2b7039);
+  --verde-normal: light-dark(#91ce98, #27602f);
+  --verde-leve: light-dark(#b5deba, #1f4727);
+  --verde-severo: light-dark(#daefdd, #1b3322);
+  /* Las dos hojas comparten el ancho de columna, tengan 30 o 15. */
+  --columna: clamp(2rem, (100cqi - 4.75rem) / 30, 2.75rem);
+  --raya: color-mix(in oklab, var(--impreso) 45%, transparent);
+
+  width: calc(var(--columnas) * var(--columna) + 4.75rem);
+  border: 2px solid var(--impreso);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.perfil .col-banda,
+.perfil .col-nivel {
+  width: 1.5625rem;
+}
+
+.perfil :is(th, td) {
+  height: 1.375rem;
+  padding: 0;
+  border: 0 solid var(--raya);
+  border-top-width: 1px;
+  border-left-width: 1px;
+  font-size: clamp(0.6875rem, var(--columna) * 0.32, 0.8125rem);
+  font-stretch: 62%;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.perfil [data-largo] {
+  font-size: clamp(0.625rem, var(--columna) * 0.29, 0.75rem);
+}
+
+.perfil tr > :first-child {
+  border-left-width: 0;
+}
+
+.perfil thead tr:first-child > * {
+  border-top-width: 0;
+}
+
+.perfil [data-abre] {
+  border-left: 2px solid var(--impreso);
+}
+
+.perfil [data-abre-banda] > * {
+  border-top: 2px solid var(--impreso);
+}
+
+.perfil .vertical {
+  display: inline-block;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+  text-align: start;
+}
+
+.perfil-secciones th {
+  height: 1.875rem;
+  font-size: var(--nota);
+  font-stretch: 100%;
+}
+
+.perfil .perfil-secciones th + th {
+  border-left: 2px solid var(--impreso);
+}
+
+.perfil .perfil-nombres > * {
+  height: 11.25rem;
+  padding: 0.375rem 0;
+  font-size: 0.75rem;
+  font-stretch: 72%;
+  line-height: 1.15;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.perfil-nombres .vertical > span {
+  display: block;
+  color: var(--secundario);
+  font-weight: 400;
+}
+
+.perfil .perfil-naturales > * {
+  height: 2rem;
+  background: var(--casilla);
+}
+
+.perfil .perfil-naturales th {
+  font-size: 0.75rem;
+  font-stretch: 75%;
+}
+
+.perfil .perfil-naturales .puntaje {
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-stretch: 80%;
+  font-weight: 700;
+}
+
+.perfil tr[data-nivel='Normal alto'] > * {
+  background: var(--verde-alto);
+}
+
+.perfil tr[data-nivel='Normal'] > * {
+  background: var(--verde-normal);
+}
+
+.perfil tr[data-nivel='Alteración leve-moderada'] > * {
+  background: var(--verde-leve);
+}
+
+.perfil tr[data-nivel='Alteración severa'] > * {
+  background: var(--verde-severo);
+}
+
+.perfil .perfil-banda {
+  border-left-width: 0;
+  font-size: 0.75rem;
+  font-stretch: 66%;
+  white-space: nowrap;
+}
+
+/* Al desplazar el perfil a lo ancho, la banda y el nivel se quedan a la vista. */
+.perfil :is(.perfil-banda, tr > th:first-child:not([scope='col'])) {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+}
+
+.perfil tbody th.perfil-nivel {
+  position: sticky;
+  z-index: 1;
+  left: 1.5625rem;
+}
+
+.perfil .perfil-nivel {
+  font-size: 0.75rem;
+  font-stretch: 85%;
+  font-weight: 700;
+}
+
+.perfil tbody tr > td:is(:first-of-type, :last-child) {
+  border-left: 2px solid var(--impreso);
+}
+
+.perfil tr > td[data-marca='exacta'] {
+  position: relative;
+  background: var(--casilla);
+  box-shadow: inset 0 0 0 1.5px var(--impreso);
+}
+
+.perfil tr > td[data-marca='posible'] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--impreso) 0 1px,
+    transparent 1px 0.3125rem
+  );
+}
+
+.perfil td[data-marca='exacta'] .puntaje {
+  width: 100%;
+  min-width: 0;
+  height: 1.375rem;
+  min-height: 0;
+  padding: 0;
+  color: var(--impreso);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- ¿De dónde sale este número? ---------- */
+
+.origen-cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.origen h2 {
+  font-size: 1.1875rem;
+}
+
+.origen-nombre {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.origen-cuerpo {
+  display: grid;
+  gap: 1rem 3rem;
+}
+
+.extracto {
+  width: 100%;
+  align-self: start;
+}
+
+.extracto caption {
+  padding-bottom: 0.25rem;
+  text-align: start;
+}
+
+.extracto :is(th, td) {
+  width: 50%;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid var(--filete);
+  background: var(--casilla);
+  font-size: var(--menor);
+  text-align: end;
+}
+
+.extracto th {
+  background: transparent;
+  font-size: var(--nota);
+}
+
+.extracto [data-elegida] > td {
+  border-block: 2px solid var(--impreso);
+  font-weight: 700;
+}
+
+.lista :is(th, td) {
+  padding: 0.375rem 1.5rem 0.375rem 0;
+  border-bottom: 1px solid var(--filete);
+  font-size: var(--menor);
+}
+
+.lista tbody th {
+  font-weight: 500;
+}
+
+.lista :is(th, td):last-child {
+  padding-right: 0;
+  text-align: end;
+}
+
+@media (min-width: 87.5rem) {
+  .resultado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18.5rem;
+    gap: 2.5rem;
+  }
+
+  .origen {
+    position: sticky;
+    top: 1.25rem;
+    align-self: start;
+    max-height: calc(100vh - 2.5rem);
+    overflow-y: auto;
+    margin-top: 2rem;
+    padding: 0.25rem 0.25rem 0.25rem 0;
+  }
+}
+
+/* Sin sitio al lado, el panel sube desde abajo al pulsar un número. */
+@media (max-width: 87.49rem) {
+  .resultado[data-siguiendo] {
+    padding-bottom: 50vh;
+  }
+
+  .puntaje {
+    scroll-margin-bottom: calc(50vh + 1rem);
+  }
+
+  .origen {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    max-height: 50vh;
+    overflow-y: auto;
+    padding: 0.875rem var(--margen) 1.25rem;
+    border-top: 2px solid var(--impreso);
+    background: var(--papel);
+  }
+
+  .origen[data-vacio] {
+    display: none;
+  }
+
+  .origen-cuerpo {
+    grid-template-columns: minmax(0, 1fr) minmax(auto, 18rem);
+  }
+}
+
+@media (max-width: 60rem) {
+  /* La escala baja a una segunda línea y ocupa todo el ancho. */
+  .totales,
+  .totales :is(thead, tbody, tfoot) {
+    display: block;
+  }
+
+  .totales tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 11.75rem);
+    align-items: baseline;
+    column-gap: 0.75rem;
+    padding: 0.5rem 0 0.25rem;
+  }
+
+  .totales :is(thead, tfoot) tr > :not(:nth-child(3)),
+  .totales tfoot tr > :not(:nth-child(2)) {
+    display: none;
+  }
+
+  .totales tfoot tr > :nth-child(2) {
+    display: block;
+  }
+
+  .totales :is(.total-escala, thead th, tfoot td) {
+    grid-column: 1 / -1;
+  }
+
+  .totales .total-escala {
+    order: 4;
+  }
+
+  .totales .total-natural {
+    padding: 0;
+  }
+
+  .totales .total-natural::before {
+    content: 'natural ';
+    color: var(--secundario);
+    font-size: var(--nota);
+  }
+
+  .totales .total-nivel {
+    padding: 0;
+    text-align: end;
+  }
+
+}
+
+@media (max-width: 40rem) {
+  .origen-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .escala-rotulos b,
+  .escala-rotulos small {
+    font-size: 0.6875rem;
+    font-stretch: 62%;
+  }
+
+  .resumen :is(thead th:nth-child(3), thead th:nth-child(4)) {
+    width: 4.25rem;
+  }
+
+  .resumen thead th:nth-child(1) {
+    width: 2.25rem;
+  }
+
+  .resumen .area {
+    font-size: var(--nota);
+  }
+}
+
+@media print {
+  .seccion {
+    margin-top: 1.75rem;
+  }
+
+  .seccion > h2 {
+    break-after: avoid;
+  }
+
+  .opciones,
+  .decision .boton {
+    display: none;
+  }
+
+  :is(.decision, .avisos li, .totales tr, .impreso) {
+    break-inside: avoid;
+  }
+
+  /* La hoja de resumen, entera en una página. */
+  .seccion-resumen {
+    break-before: page;
+    margin-top: 0;
+  }
+
+  .resumen :is(th, td),
+  .resumen td .puntaje {
+    height: 1.375rem;
+    min-height: 0;
+    font-size: 0.8125rem;
+  }
+
+  /* Cada hoja del perfil en una página apaisada, como el original. */
+  @page perfil {
+    size: A4 landscape;
+    margin: 10mm 10mm 14mm;
+  }
+
+  .seccion-perfil {
+    page: perfil;
+    margin-top: 0;
+  }
+
+  .hoja-perfil {
+    overflow: visible;
+    margin: 0.75rem 0;
+    break-inside: avoid;
+  }
+
+  .hoja-perfil + .hoja-perfil {
+    break-before: page;
+  }
+
+  .identificacion {
+    margin-bottom: 0.5rem;
+    max-width: none;
+    font-size: var(--menor);
+    font-weight: 600;
+  }
+}

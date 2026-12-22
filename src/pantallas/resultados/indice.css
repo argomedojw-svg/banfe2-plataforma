@@ -1,0 +1,43 @@
+.desplazable {
+  position: relative;
+  overflow-x: auto;
+}
+
+.indice-resultados {
+  width: 100%;
+  min-width: 46rem;
+}
+
+.indice-resultados :is(th, td) {
+  padding: 0.5rem 1.25rem 0.5rem 0;
+  border-bottom: 1px solid var(--filete);
+  vertical-align: baseline;
+}
+
+.indice-resultados thead th {
+  border-bottom: 1.5px solid var(--impreso);
+  font-size: var(--nota);
+}
+
+.indice-resultados .persona th {
+  padding-top: 1.5rem;
+  border-bottom-color: var(--linea);
+}
+
+.persona th > span {
+  margin-right: 1.5rem;
+  font-size: 1.1875rem;
+  font-stretch: 86%;
+  font-weight: 700;
+}
+
+.persona a {
+  font-size: var(--menor);
+  font-weight: 500;
+}
+
+.indice-resultados .nota {
+  display: block;
+  margin-top: 0.125rem;
+  font-weight: 400;
+}
