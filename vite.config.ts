@@ -27,6 +27,17 @@ export default defineConfig({
     // Sin archivos incrustados como `data:`, que la política de seguridad bloquea.
     assetsInlineLimit: 0,
     sourcemap: false,
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        // Los baremos van en un archivo con nombre fijo: así `npm run acceso` puede comprobar
+        // en cada publicación que ese archivo pide inicio de sesión. Fuera de `assets/`,
+        // donde el nombre cambia con el contenido y el navegador no vuelve a preguntar.
+        codeSplitting: { groups: [{ name: 'baremos', test: /banfe2_datos\.json$/ }] },
+        chunkFileNames: ({ name }) =>
+          name === 'baremos' ? 'datos/baremos.js' : 'assets/[name]-[hash].js',
+      },
+    },
   },
   preview: { headers: cabeceras },
   test: {
