@@ -121,7 +121,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
   `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
 - Vercel: **Vercel Authentication** con alcance **All Deployments**. *Standard Protection* no basta, porque deja abierta la producción. Sin enlaces compartidos ni excepciones. Si la opción desaparece, detente y avisa.
-- En cada publicación comprueba, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Desde la fase 3, también con los baremos y una lámina.
+- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Desde la fase 3, también con los baremos y una lámina.
 - `noindex` en la cabecera y en la página. No uses `robots.txt` para bloquear: impediría que los buscadores lean el `noindex`.
 
 ## Comandos
@@ -132,3 +132,4 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 | `npm run verificar` | Tipos y pruebas. Vercel lo ejecuta antes de compilar: si falla, no publica |
 | `npm run build` y `npm run preview` | Compila y sirve con las mismas cabeceras que Vercel |
 | `npm run revisar` | Revisión previa a la subida, a mano |
+| `npm run acceso` | Comprueba sin sesión que lo publicado pide inicio de sesión |

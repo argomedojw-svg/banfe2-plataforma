@@ -16,6 +16,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "revisar": "node scripts/revisar-antes-de-subir.mjs",
+    "acceso": "node scripts/comprobar-acceso.mjs",
     "prepare": "node scripts/activar-revision.mjs"
   },
   "dependencies": {
