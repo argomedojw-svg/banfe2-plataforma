@@ -25,7 +25,7 @@ const CONTENIDOS = [
     /\b(token|secret|password|contrase(ñ|n)a|api[_-]?key)\b["']?\s*[:=]\s*["'][^"'\s]{12,}["']/i,
     'parece una clave escrita en el código',
   ],
-  [/"formato"\s*:\s*"banfe2-copia"/, 'contiene una copia de seguridad'],
+  [/"formato"\s*:\s*"copia-banfe2"/, 'contiene una copia de seguridad'],
   [/\bDNI\b\D{0,12}\d{8}\b/i, 'parece un DNI'],
 ]
 

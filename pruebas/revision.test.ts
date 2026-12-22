@@ -33,7 +33,7 @@ describe('contenido que nunca se sube', () => {
     ['clave de API', falsa('sk', '-', 'abcd1234'.repeat(4))],
     ['clave privada', falsa('-----BEGIN ', 'PRIVATE KEY-----')],
     ['clave en el código', falsa('const token', ' = "', 'x9'.repeat(10), '"')],
-    ['copia de seguridad', falsa('{ "formato"', ': "banfe2-copia" }')],
+    ['copia de seguridad', falsa('{ "formato"', ': "copia-banfe2" }')],
     ['DNI', falsa('DNI', ': ', '1234', '5678')],
     ['correo', falsa('persona', '@', 'correo.pe')],
   ])('bloquea: %s', (_, texto) => {
