@@ -12,8 +12,9 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 |---|---|
 | 0. Plan | Aprobada |
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
-| 2. Motor y pruebas | **Terminada, pendiente de revisión** |
-| 3. Modo rápido y Resultados · 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+| 2. Motor y pruebas | Aprobada |
+| 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | **En curso** |
+| 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
 
@@ -67,7 +68,7 @@ TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier
   - Con propuesta (código del extremo vecino): Fluidez ≥20 en 12-13 → 5; riesgo 0 % en 16-30 con escolaridad 10-24 y en 66-80 → 5; en 66-80, perseveraciones de cartas 0 → 5, perseveraciones visoespaciales ≥5 → 1 y errores de orden ≥10 → 1.
   - Sin propuesta: en 66-80, un 0 en puntuación del juego, abstractas o total de categorías.
 
-**Decidido al escribir el motor, a la espera de revisión:**
+**Decidido al escribir el motor y aprobado con la fase 2:**
 - Un solo criterio para 0.5 exacto en toda la evaluación: subir en una puntuación y bajar en otra la sesgaría.
 - La elección se guarda con el valor que la provocó. Si la puntuación cambia, se pregunta de nuevo.
 - Una errata que da el mismo resultado con las dos lecturas avisa, pero no pide elegir: total 352 en 12-13 y dorsolateral 136 en 31-55 con escolaridad 10-24.
