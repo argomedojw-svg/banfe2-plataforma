@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+  --papel: light-dark(#f6f8f8, #14181b);
+  --casilla: light-dark(#ffffff, #1c2226);
+  --impreso: light-dark(#1a1e21, #e9edee);
+  --anotado: light-dark(#1f3fa8, #a9bcff);
+  --secundario: light-dark(#536067, #a7b2b7);
+  --linea: light-dark(#7b878c, #75828a);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--impreso);
+  font: 1.0625rem/1.55 system-ui, sans-serif;
+}
+
+main {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.aviso {
+  font-weight: 650;
+}
+
+dl {
+  margin: 2rem 0 0;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  padding: 0.6rem 0.9rem;
+}
+
+dl > div + div {
+  border-top: 1px solid var(--linea);
+}
+
+dt {
+  color: var(--secundario);
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--anotado);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--anotado);
+  outline-offset: 3px;
+}

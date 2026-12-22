@@ -1,0 +1,24 @@
+# Originales protegidos por derechos de autor: nunca se suben
+material/
+
+# Datos de personas: copias de seguridad y evaluaciones exportadas
+copia-banfe2-*
+evaluacion-banfe2-*
+
+# Claves
+.env
+.env.*
+*.pem
+*.key
+
+# Generado
+node_modules/
+dist/
+.vercel/
+coverage/
+playwright-report/
+test-results/
+*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

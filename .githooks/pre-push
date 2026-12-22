@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bloquea el push si encuentra claves, datos de personas o material original.
+exec node scripts/revisar-antes-de-subir.mjs --destino "$2"

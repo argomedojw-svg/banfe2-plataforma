@@ -1,0 +1,34 @@
+{
+  "name": "banfe2-plataforma",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma personal de estudio. Uso privado.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "tipos": "tsc --noEmit",
+    "test": "vitest run",
+    "verificar": "npm run tipos && npm run test",
+    "build": "vite build",
+    "preview": "vite preview",
+    "revisar": "node scripts/revisar-antes-de-subir.mjs",
+    "prepare": "node scripts/activar-revision.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

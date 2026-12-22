@@ -1,0 +1,133 @@
+# CLAUDE.md
+
+Plataforma web privada para que una sola persona aprenda a aplicar, practicar, calificar e interpretar la BANFE-2. Todo en español: interfaz, código, comentarios y commits.
+
+- `docs/especificacion.md`: el encargo original, completo. Léelo antes de empezar cada fase.
+- `docs/plan.md`: el plan aprobado, con las dudas, las contradicciones y las fuentes.
+- Si algo choca, manda este archivo: recoge las decisiones posteriores.
+
+## Estado
+
+| Fase | Estado |
+|---|---|
+| 0. Plan | Aprobada |
+| 1. Repositorio privado y Vercel protegido, con página vacía | **En curso** |
+| 2. Motor y pruebas · 3. Modo rápido y Resultados · 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+
+Actualiza esta tabla al cerrar cada fase.
+
+## Cómo trabajar
+
+- Quien usa la aplicación estudia psicología y es también profesional del diseño gráfico y técnico en informática. Usa Windows. Explicaciones técnicas breves y correcciones francas si pide algo que está mal.
+- Una fase a la vez. Al terminarla: ejecuta las pruebas, explica cómo verla funcionando y **detente** hasta recibir su revisión. Aprobar una fase no aprueba la siguiente.
+- **Nunca inventes** un baremo, una regla, una consigna ni una interpretación. Si el material no lo dice, escribe «el manual no lo indica» y pregunta.
+- Una fase está terminada cuando sus pruebas pasan, la abriste en el navegador, la consola no tiene errores, está publicada con la protección comprobada (desde la fase 3) y dijiste con claridad qué falta o qué no pudiste comprobar.
+- No agregues dependencias fuera de las del plan sin preguntar.
+
+## Materiales
+
+La carpeta `material/` guarda los originales. No está en git: si falta y la necesitas, pide que la adjunten de nuevo. No modifiques sus archivos.
+
+- `banfe2_datos.json` es la **única fuente para los cálculos**. No vuelvas a extraer baremos de los Word ni los reproduzcas de memoria o desde internet. Huella SHA-256: `c179ec9c57dac2c7b1334095a30e1c7253a9caef2964b57cc112cc22e11d1c74`.
+- El manual es la fuente de la teoría, las consignas y las reglas; incluye sus comentarios al margen. El protocolo es el modelo de los formularios. Los perfiles son el modelo visual del perfil.
+
+Estructura del JSON: `grupos[]` (11) con `edad`, `escolaridad` (null en menores de 16), `sumandos`, `tablaA`, `tablaB` y `perfil`.
+- `sumandos.OM | PFA | DL`: `codificadas` (pasan por la tabla A) y `naturales_directas` (se suman tal cual).
+- `tablaA[variable]`: rangos para los códigos 1 a 5. `null` = ese código no existe. `max: null` = sin límite superior.
+- `tablaB.OM | PFA | DL | TOTAL`: pares `[natural, normalizada]`. `perfil[variable]`: normalizada (1 a 19) → rango natural.
+- `erratas[]`, `juego_cartas`, `caso_manual` y `casos_prueba` (33).
+
+## Motor de calificación
+
+TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Devuelve el resultado, la cadena de cada número y las decisiones pendientes.
+
+1. **Grupo** según edad y, desde los 16 años, escolaridad. La edad se calcula en años cumplidos a la fecha de evaluación.
+2. **Codificar** cada variable de `codificadas` con la tabla A.
+3. **Sumar por área:** códigos + naturales directas.
+4. **Total** = OM + PFA + DL, en puntuación natural.
+5. **Normalizar** los cuatro totales con la tabla B (media 100, DE 15). El total no es el promedio de las áreas.
+6. **Clasificar:** ≥116 normal alto · 85-115 normal · 70-84 alteración leve-moderada · ≤69 alteración severa.
+7. **Perfil** (media 10, DE 3): 14-19 normal alto · 7-13 normal · 4-6 leve-moderada · 1-3 severa. Si el valor cae en más de una celda, muestra el intervalo.
+
+**Casos límite**
+- Sin baremo: menores de 6 o mayores de 80 años; de 16 a 55 con menos de 4 años de escolaridad; de 56 en adelante con menos de 10; más de 24 de escolaridad. Se registra, no se normaliza y se explica el motivo. Nunca se usa el grupo más cercano.
+- Subprueba que no corresponde al grupo: ni se pide ni se suma. Manda la lista de `sumandos`.
+- Subprueba que corresponde pero falta: el área queda «incompleta», sin normalizada ni total. No hay prorrateo. «No aplicada» y cero son cosas distintas; el 999 del manual se guarda como «no aplicada».
+- Ordenamiento no logrado en cinco ensayos: natural 0 y código 0.
+- Total fuera de la tabla B: «por debajo de X» o «por encima de X», sin extrapolar.
+- Puntuación negativa en el juego de cartas: válida, pero sin código. Decide el usuario.
+- Redondeo: menor de 0.5 baja, mayor sube. Con 0.5 exacto decide el usuario (refranes, tiempo de laberintos, promedio de animales y % de riesgo).
+- Hanoi: con 3 discos el mínimo es 7; con 4, 15 (2⁴−1), aunque el manual diga 14. Avisa si se ingresa 14.
+- Tiempo por encima del límite de aplicación: avisa, no bloquea. En 11 celdas de la tabla A el código 1 empieza después del límite.
+
+**Decisiones pendientes.** Erratas, valores sin código, negativos, 0.5 exacto y todo lo que «el manual no indica» usan el mismo mecanismo: valor impreso, propuesta si existe, motivo y elección del usuario. Sin elección, el resultado no se cierra. La elección se guarda en la evaluación y aparece en el informe.
+- Nunca corrijas en silencio. Si `propuesto` es null, no sugieras ninguno.
+- Nueve valores posibles sin código no están en `erratas`. Van en `src/datos/erratas-adicionales.json`:
+  - Con propuesta (código del extremo vecino): Fluidez ≥20 en 12-13 → 5; riesgo 0 % en 16-30 con escolaridad 10-24 y en 66-80 → 5; en 66-80, perseveraciones de cartas 0 → 5, perseveraciones visoespaciales ≥5 → 1 y errores de orden ≥10 → 1.
+  - Sin propuesta: en 66-80, un 0 en puntuación del juego, abstractas o total de categorías.
+
+**Pruebas obligatorias:** los 33 `casos_prueba`; el `caso_manual` (OM 193→85, PFA 18→90, DL 153→58, total 364→57) y su segundo aviso (con 80 aciertos en Stroop B, OM 189→73 y total 360→54); los ejemplos de la sección siguiente; cada caso límite; cada errata de las tablas A y B; cada valor sin código; la huella del JSON.
+
+## Calificación por subprueba
+
+Modo **rápido** (se escriben las naturales) y **detallado** (se registran las respuestas y la aplicación calcula). El detallado permite corregir a mano y deja constancia. La regla completa está en el capítulo 4 del manual.
+
+1. **Laberintos.** Los errores se suman y el tiempo se promedia. Solo cuentan los laberintos resueltos, también para los errores.
+2. **Señalamiento autodirigido.** Cuadrícula 5×5 de la lámina 1. Un señalamiento contiguo al anterior (también en diagonal) no es acierto hasta que haya 12 señalamientos; desde el 13, sí. Repetir figura es perseveración; la primera vez que se señaló sigue contando. *Prueba:* el ejemplo del manual, con 16 señalamientos, da 13 aciertos, 2 perseveraciones y 11 omisiones.
+3. **Ordenamiento alfabético.** Puntúa el número de ensayo en que se logra cada lista. No se aplica con 6-7 años. Con 8-9, y con 31-55 de escolaridad 4-9, solo las listas 1 y 2.
+4. **Resta consecutiva.** Cada respuesta se compara con la anterior dada, no con la serie ideal. *Prueba:* 93 86 79 72 65 58 51 45 37 30 23 16 9 2 → 12 aciertos y 2 errores. Máximos: 13 (40−3) y 14 (100−7).
+5. **Suma consecutiva.** Mismo criterio. Máximo 20.
+6. **Clasificación de cartas.** 64 ensayos. Criterios: Color, Forma, Número, Forma, Número, Color; cambia a los 10 aciertos, seguidos o no. En cada ensayo se marca C, F, N u O, una o varias. La aplicación cuenta, avisa del cambio y **propone** el tipo de error; confirma el usuario, porque si coinciden varios el manual pide elegir uno. El primer error tras un cambio de criterio no se propone como «de mantenimiento» (lectura derivada, se rotula así).
+7. **Clasificaciones semánticas.** Concreta 1, funcional 2, abstracta 3 (máximo 36). Con menos de 2 figuras no cuenta; las repetidas se fusionan.
+8. **Stroop A** y 15, **Stroop B.** Máximo 84 aciertos. Aciertos + errores no pasa de 84.
+9. **Fluidez verbal.** Un minuto. De 6 a 9 años se aceptan verbos en contexto o conjugados. Desde los 10 el manual no indica qué hacer con los conjugados.
+10. **Juego de cartas.** El castigo sale de `juego_cartas` y se puede corregir a mano. La carta dudosa (bloque 4, posición 18) es configurable y vale 0 por defecto. *Prueba*, con los conteos del manual: 6, 3, 2, 7 y 7 cartas con 1, 1, 1, 2 y 3 castigos → 81 − 62 = 19 puntos y 56 % de riesgo.
+11. **Refranes.** Correcta 1, cercana 0.5, según las tablas del manual. El refrán 5 admite dos correctas.
+12. **Torre de Hanoi.** Movimientos, tiempo y errores tipo 1 y 2. La de 4 discos, desde los 10 años.
+13. **Metamemoria.** Predicción − recordadas, en cinco ensayos. Positivos y negativos se suman por separado, sin signo. *Prueba:* 8−6 = 2 positivo; 5−8 = 3 negativo.
+14. **Memoria visoespacial.** Usa la **lámina 1**; el manual dice «lámina 3» por error. Secuencia máxima de 0 a 4.
+
+Impide valores imposibles y avisa de los improbables. Los tiempos se aceptan en segundos o en mm:ss.
+
+## Contenido
+
+- Cada afirmación teórica o interpretativa lleva su fuente: capítulo y sección del manual.
+- Lo que no venga del manual se marca como «nota didáctica» y nunca se mezcla con él.
+- Sin bibliografía externa salvo aprobación previa, y entonces con referencia real y verificable.
+- El manual se contradice en algunas cifras. Usa DE 15 y «69 o menos», y muestra la contradicción en Aprender. Entre el capítulo 2 y el 4 manda el 4, que coincide con el material.
+- Interpretación: «el rendimiento es compatible con…», nunca «tiene daño en…». Sin diagnósticos ni recomendaciones de tratamiento.
+- El Cuestionario MP100-3 se deja fuera por decisión del usuario, aunque está entre los originales. Reserva su espacio y no lo recrees.
+
+## Diseño: dirección A, «Protocolo»
+
+El color dice quién puso el dato: negro, impreso en el manual; azul, anotado por el usuario; recuadro, calculado. El rojo es solo para erratas y correcciones, nunca para calificar a la persona. Una familia tipográfica, Archivo. Detalle en `docs/plan.md`, sección 5.
+
+## Privacidad
+
+- Las evaluaciones viven solo en el navegador (IndexedDB). El sitio nunca recibe datos de evaluados: ni base de datos, ni analítica, ni recursos remotos. La cabecera `Content-Security-Policy` de `vercel.json` lo impone; no la relajes.
+- La persona evaluada se identifica con un código, nunca con su nombre.
+- Los archivos exportados se llaman `copia-banfe2-…` o `evaluacion-banfe2-…`: así los reconocen `.gitignore` y la revisión previa.
+- No hagas una pantalla de contraseña en el navegador: no protege nada.
+
+## GitHub y Vercel
+
+**Todo se sube, pero nada queda abierto al público.** El manual, las láminas y los baremos tienen derechos de autor, y difundirlos resta validez a la prueba.
+
+- El repositorio es privado. Nunca lo hagas público, ni el sitio, aunque simplifique algo. No copies nada de aquí a otro repositorio.
+- `material/`, copias, evaluaciones exportadas, `.env*` y la compilación quedan fuera de git. Lo que la aplicación necesita va en `src/`.
+- Un commit claro por avance. Una rama por fase; a `main` se fusiona tras la revisión del usuario.
+- Autor de los commits: el usuario, con su correo noreply, porque Vercel gratuito solo publica repositorios privados si el autor es el dueño de la cuenta. En cada clon nuevo:
+  `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
+- Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
+- Vercel: **Vercel Authentication** con alcance **All Deployments**. *Standard Protection* no basta, porque deja abierta la producción. Sin enlaces compartidos ni excepciones. Si la opción desaparece, detente y avisa.
+- En cada publicación comprueba, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Desde la fase 3, también con los baremos y una lámina.
+- `noindex` en la cabecera y en la página. No uses `robots.txt` para bloquear: impediría que los buscadores lean el `noindex`.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Abre la aplicación mientras se edita |
+| `npm run verificar` | Tipos y pruebas. Vercel lo ejecuta antes de compilar: si falla, no publica |
+| `npm run build` y `npm run preview` | Compila y sirve con las mismas cabeceras que Vercel |
+| `npm run revisar` | Revisión previa a la subida, a mano |

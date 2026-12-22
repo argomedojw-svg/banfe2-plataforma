@@ -1,0 +1,2 @@
+Archivo interno de prueba.
+Si lees esto sin haber iniciado sesión en Vercel, la protección NO está activa.
