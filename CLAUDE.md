@@ -115,7 +115,8 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 
 - El repositorio es privado. Nunca lo hagas público, ni el sitio, aunque simplifique algo. No copies nada de aquí a otro repositorio.
 - `material/`, copias, evaluaciones exportadas, `.env*` y la compilación quedan fuera de git. Lo que la aplicación necesita va en `src/`.
-- Un commit claro por avance. Una rama por fase; a `main` se fusiona tras la revisión del usuario.
+- Un commit claro por avance. El trabajo de cada fase va a la rama `vista-previa` y pasa a `main` tras la revisión del usuario. La rama se llama siempre igual para que su dirección web no cambie.
+- Producción: `https://banfe2-plataforma.vercel.app`. Las evaluaciones se guardan ahí, nunca en la vista previa.
 - Autor de los commits: el usuario, con su correo noreply, porque Vercel gratuito solo publica repositorios privados si el autor es el dueño de la cuenta. En cada clon nuevo:
   `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
