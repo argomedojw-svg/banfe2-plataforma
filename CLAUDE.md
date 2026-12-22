@@ -135,6 +135,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
 - Vercel: **Vercel Authentication** con alcance **All Deployments**. *Standard Protection* no basta, porque deja abierta la producción. Sin enlaces compartidos ni excepciones. Si la opción desaparece, detente y avisa.
 - En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Desde la fase 3, también con los baremos y una lámina.
+- Vercel guarda además el código, con los baremos, y lo muestra en `/_src`. Por defecto solo lo abre quien inicia sesión como miembro del equipo. Desde una sesión en la nube no se puede comprobar: lo mira el usuario en una ventana de incógnito.
 - `noindex` en la cabecera y en la página. No uses `robots.txt` para bloquear: impediría que los buscadores lean el `noindex`.
 
 ## Comandos
