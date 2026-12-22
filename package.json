@@ -12,6 +12,7 @@
     "dev": "vite",
     "tipos": "tsc --noEmit",
     "test": "vitest run",
+    "recorridos": "playwright test",
     "verificar": "npm run tipos && npm run test",
     "build": "vite build",
     "preview": "vite preview",

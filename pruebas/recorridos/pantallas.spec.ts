@@ -1,0 +1,111 @@
+import { CASO, crear, expect, guardado, rellenar, test } from './ayudas'
+
+const PANTALLAS = [
+  ['/', 'Inicio'],
+  ['/evaluaciones', 'Evaluaciones'],
+  ['/evaluaciones/nueva', 'Nueva evaluación'],
+  ['/evaluaciones/caso-del-manual', 'Caso del manual'],
+  ['/resultados', 'Resultados'],
+  ['/resultados/caso-del-manual', 'Caso del manual'],
+  ['/ajustes', 'Ajustes'],
+  ['/evaluaciones/no-esta', 'No encuentro esa evaluación'],
+  ['/no-existe', 'Esta pantalla no existe'],
+] as const
+
+test('cada pantalla se abre con su título y cabe a lo ancho, también en un celular', async ({
+  page,
+}) => {
+  const ancho = page.viewportSize()?.width ?? 0
+  for (const [ruta, titulo] of PANTALLAS) {
+    await page.goto(`/#${ruta}`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo)
+    await expect(page).toHaveTitle(`${titulo} · BANFE-2`)
+    for (const width of [ancho, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(sobra, `${ruta} a ${width} px`).toBeLessThanOrEqual(0)
+    }
+    await page.setViewportSize({ width: ancho, height: 900 })
+  }
+})
+
+test('se llega a todo con el teclado y el foco sigue a la pantalla', async ({ page }) => {
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Saltar al contenido' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Nueva evaluación' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Nueva evaluación' })).toBeFocused()
+})
+
+test('en el registro, Entrar y las flechas pasan de casilla', async ({ page }) => {
+  await page.goto('/#/evaluaciones/caso-del-manual')
+  const casillas = page.locator('input[data-variable]')
+  await casillas.nth(0).focus()
+  await page.keyboard.press('Enter')
+  await expect(casillas.nth(1)).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(casillas.nth(2)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(casillas.nth(1)).toBeFocused()
+  await page.getByRole('button', { name: /^15 Efecto Stroop, forma B/ }).click()
+  await expect(page.locator('input[data-variable^="stroopB"]').first()).toBeFocused()
+})
+
+test('el caso del manual se puede cambiar, no se guarda y se restablece', async ({ page }) => {
+  await page.goto('/#/evaluaciones/caso-del-manual')
+  const aciertos = page.locator('input[data-variable="stroopB_aciertos"]')
+  await aciertos.fill('80')
+  const total = page.getByRole('row', { name: 'Total' })
+  // La segunda nota de los datos: con 80 aciertos el total baja a 360 → 54.
+  await expect(total).toContainText(/360\s*54/)
+  await page.getByRole('link', { name: 'Ver resultados' }).click()
+  await expect(page.getByText('esto ya no es el caso impreso en el manual')).toBeVisible()
+  await page.goBack()
+  await page.getByRole('button', { name: 'Restablecer el caso' }).click()
+  await expect(aciertos).toHaveValue('84')
+  await aciertos.fill('80')
+  await page.reload()
+  await expect(aciertos).toHaveValue('84')
+  await page.goto('/#/evaluaciones')
+  await expect(page.getByText('Todavía no hay evaluaciones')).toBeVisible()
+})
+
+test('la apariencia elegida se conserva', async ({ page }) => {
+  const papel = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  await page.goto('/#/ajustes')
+  await page.getByLabel('Claro').check()
+  const claro = await papel()
+  await page.getByLabel('Oscuro').check()
+  const oscuro = await papel()
+  expect(claro).not.toBe(oscuro)
+  await page.reload()
+  await expect(page.getByLabel('Oscuro')).toBeChecked()
+  expect(await papel()).toBe(oscuro)
+})
+
+test('el resultado se imprime en cuatro hojas A4: dos verticales y dos apaisadas', async ({
+  page,
+}) => {
+  await crear(page, { persona: 'P-001', edad: 55, escolaridad: 17, fecha: '2026-03-04' })
+  await rellenar(page, CASO.naturales)
+  await guardado(page)
+  await page.getByRole('link', { name: 'Ver resultados' }).click()
+  await expect(page.getByRole('heading', { name: 'Hoja de resumen' })).toBeVisible()
+  await expect(page.getByText('Borrador de estudio')).toBeHidden()
+
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
+  const hojas = [...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(
+    ([, ancho, alto]) => `${Math.round(Number(ancho))}×${Math.round(Number(alto))}`,
+  )
+  expect(hojas).toEqual(['595×842', '595×842', '842×595', '842×595'])
+
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByText('Borrador de estudio')).toBeVisible()
+  await expect(page.getByText('P-001 · 4 de marzo de 2026 · 31 a 55 años').first()).toBeVisible()
+  await expect(page.getByRole('navigation')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Imprimir' })).toBeHidden()
+})
