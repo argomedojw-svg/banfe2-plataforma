@@ -87,6 +87,22 @@ test('la apariencia elegida se conserva', async ({ page }) => {
   expect(await papel()).toBe(oscuro)
 })
 
+test('si el navegador bloquea los datos del sitio, lo explica en vez de quedar en blanco', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const negar = () => {
+      throw new DOMException('Acceso denegado', 'SecurityError')
+    }
+    Object.defineProperty(window, 'localStorage', { get: negar })
+    IDBFactory.prototype.open = negar
+  })
+  await page.goto('/')
+  await expect(page.getByRole('alert')).toContainText('No puedo leer las evaluaciones')
+  await page.goto('/#/resultados/caso-del-manual')
+  await expect(page.getByRole('heading', { name: 'Puntuaciones totales' })).toBeVisible()
+})
+
 test('el resultado se imprime en cuatro hojas A4: dos verticales y dos apaisadas', async ({
   page,
 }) => {
