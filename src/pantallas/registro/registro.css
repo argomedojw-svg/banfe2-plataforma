@@ -1,0 +1,378 @@
+.registro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.registro .aviso {
+  margin-bottom: 1rem;
+}
+
+/* ---------- La hoja ---------- */
+
+.hoja {
+  --columnas: minmax(0, 1fr) 7.5rem 4rem minmax(6.5rem, 9.5rem);
+  min-width: 0;
+}
+
+.hoja[data-con-baremo='false'] {
+  --columnas: minmax(0, 1fr) 7.5rem;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: var(--columnas);
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.1875rem 0;
+  border-bottom: 1px solid var(--filete);
+}
+
+.encabezados {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1.5px solid var(--impreso);
+  background: var(--papel);
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-weight: 600;
+}
+
+.hoja section {
+  padding-top: 1.625rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.hoja section > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.hoja h2 {
+  font-size: 1.1875rem;
+}
+
+.numero-subprueba {
+  display: inline-block;
+  min-width: 1.5rem;
+  color: var(--secundario);
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.nombre-tarea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.625rem;
+}
+
+.nombre-tarea h3 {
+  color: var(--secundario);
+  font-size: var(--menor);
+}
+
+.no-se-aplico {
+  border-color: transparent;
+  color: var(--secundario);
+  font-weight: 500;
+}
+
+.no-se-aplico:hover {
+  border-color: var(--linea);
+}
+
+.no-se-aplico[aria-pressed='true'] {
+  border-color: var(--anotado);
+  background: var(--tinte);
+  color: var(--anotado);
+}
+
+.fila label {
+  padding: 0.375rem 0 0.375rem 1.5rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.pista {
+  color: var(--secundario);
+  font-size: var(--nota);
+  white-space: nowrap;
+}
+
+.natural {
+  position: relative;
+  display: block;
+}
+
+.natural .entrada {
+  min-height: 2.25rem;
+  text-align: end;
+}
+
+/* Debajo del número, sin mover la fila al aparecer. */
+.equivalencia {
+  position: absolute;
+  bottom: 0.0625rem;
+  left: 0.25rem;
+  color: var(--secundario);
+  font-size: 0.6875rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sin-codigo {
+  display: inline-block;
+  width: 2.25rem;
+  height: 1.6875rem;
+  border: 1.5px dashed var(--linea);
+  vertical-align: middle;
+}
+
+.casilla-gris {
+  display: inline-block;
+  width: 2.25rem;
+  height: 1.6875rem;
+  background: var(--gris);
+}
+
+.celda {
+  color: var(--secundario);
+  font-size: var(--nota);
+  line-height: 1.25;
+}
+
+.mensajes {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.5rem 0 0.75rem 1.5rem;
+}
+
+.ausentes {
+  margin-top: 1.5rem;
+}
+
+/* ---------- Índice de subpruebas ---------- */
+
+.indice {
+  position: static;
+}
+
+.indice ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+}
+
+.indice button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+
+.indice button:hover .indice-nombre {
+  color: var(--anotado);
+}
+
+.indice-numero {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  font-weight: 600;
+  font-stretch: 90%;
+  font-variant-numeric: tabular-nums;
+}
+
+.indice-nombre {
+  font-size: var(--menor);
+  font-stretch: 92%;
+  line-height: 1.2;
+}
+
+/* ---------- Panel ---------- */
+
+.panel-registro {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+}
+
+.panel-registro h2 {
+  margin-bottom: 0.375rem;
+  font-size: 1.0625rem;
+}
+
+.panel-puntuacion {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.celdas {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  table-layout: fixed;
+}
+
+.celdas caption {
+  padding-bottom: 0.25rem;
+  text-align: start;
+}
+
+.celdas th,
+.celdas td {
+  padding: 0.25rem 0.125rem;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+  font-size: var(--nota);
+  font-stretch: 78%;
+  text-align: center;
+}
+
+.celdas th {
+  background: transparent;
+  font-weight: 700;
+}
+
+.celdas [data-elegida] {
+  outline: 2.5px solid var(--impreso);
+  outline-offset: -1px;
+  font-weight: 700;
+}
+
+.sumas {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.sumas th,
+.sumas td {
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--filete);
+  font-size: var(--menor);
+}
+
+.sumas thead th {
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-weight: 500;
+}
+
+.sumas tbody th {
+  font-weight: 500;
+}
+
+.sumas :is(th, td):not(:first-child) {
+  text-align: end;
+}
+
+.sumas tbody tr:last-child > * {
+  border-top: 1.5px solid var(--impreso);
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+/* ---------- Tableta y computadora ---------- */
+
+@media (max-width: 63.99rem) {
+  /* El índice y la suma quedan a mano mientras se baja por la hoja. */
+  .panel-registro {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 0 calc(-1 * var(--margen));
+    padding: 0.75rem var(--margen) 1rem;
+    border-top: 1.5px solid var(--impreso);
+    background: var(--papel);
+  }
+
+  .panel-registro .sumas :is(th, td) {
+    padding: 0.125rem 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hoja {
+    --columnas: minmax(0, 1fr) 6.25rem 3rem;
+  }
+
+  .fila .celda,
+  .encabezados > :nth-child(4) {
+    display: none;
+  }
+
+  .fila label,
+  .mensajes {
+    padding-left: 0;
+  }
+
+  .panel-registro {
+    position: static;
+  }
+}
+
+@media (min-width: 64rem) {
+  .registro {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 18.5rem;
+    gap: 2.25rem;
+  }
+
+  .indice,
+  .panel-registro {
+    position: sticky;
+    top: 1.25rem;
+    align-self: start;
+    max-height: calc(100vh - 2.5rem);
+    overflow-y: auto;
+    /* Aire para que los signos no se corten contra el borde. */
+    margin: -0.375rem;
+    padding: 0.375rem;
+  }
+
+  .indice ol {
+    display: grid;
+    gap: 0.125rem;
+  }
+}
+
+@media (min-width: 84rem) {
+  .registro {
+    grid-template-columns: 14rem minmax(0, 1fr) 20rem;
+    gap: 3rem;
+  }
+}
+
+/* Sin sitio para los nombres quedan los números, pero un lector de pantalla los sigue leyendo. */
+@media (max-width: 83.99rem) {
+  .indice button {
+    position: relative;
+  }
+
+  .indice-nombre {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
