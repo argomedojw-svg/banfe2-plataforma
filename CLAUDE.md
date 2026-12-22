@@ -11,7 +11,7 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | Fase | Estado |
 |---|---|
 | 0. Plan | Aprobada |
-| 1. Repositorio privado y Vercel protegido, con página vacía | **En curso** |
+| 1. Repositorio privado y Vercel protegido, con página vacía | Terminada el 22 de diciembre de 2026. **Falta la revisión del usuario** |
 | 2. Motor y pruebas · 3. Modo rápido y Resultados · 4. Laberintos y Cartas · 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
@@ -117,6 +117,8 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - `material/`, copias, evaluaciones exportadas, `.env*` y la compilación quedan fuera de git. Lo que la aplicación necesita va en `src/`.
 - Un commit claro por avance. El trabajo de cada fase va a la rama `vista-previa` y pasa a `main` tras la revisión del usuario. La rama se llama siempre igual para que su dirección web no cambie.
 - Producción: `https://banfe2-plataforma.vercel.app`. Las evaluaciones se guardan ahí, nunca en la vista previa.
+- Vista previa: `https://banfe2-plataforma-git-vista-previa-brunoargomedo.vercel.app`.
+- No toques otros repositorios ni proyectos de Vercel del usuario: siguen públicos por decisión suya.
 - Autor de los commits: el usuario, con su correo noreply, porque Vercel gratuito solo publica repositorios privados si el autor es el dueño de la cuenta. En cada clon nuevo:
   `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
@@ -132,4 +134,4 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 | `npm run verificar` | Tipos y pruebas. Vercel lo ejecuta antes de compilar: si falla, no publica |
 | `npm run build` y `npm run preview` | Compila y sirve con las mismas cabeceras que Vercel |
 | `npm run revisar` | Revisión previa a la subida, a mano |
-| `npm run acceso` | Comprueba sin sesión que lo publicado pide inicio de sesión |
+| `npm run acceso` | Comprueba sin sesión que lo publicado pide inicio de sesión. En una sesión en la nube, con `NODE_USE_ENV_PROXY=1` delante |
