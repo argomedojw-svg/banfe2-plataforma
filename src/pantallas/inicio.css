@@ -1,0 +1,27 @@
+.abiertas {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--filete);
+}
+
+.abiertas li {
+  display: grid;
+  grid-template-columns: 9rem 14rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 1.5rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--filete);
+}
+
+.abiertas a {
+  font-weight: 600;
+}
+
+@media (max-width: 48rem) {
+  .abiertas li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .abiertas li > :last-child {
+    grid-column: 1 / -1;
+  }
+}
