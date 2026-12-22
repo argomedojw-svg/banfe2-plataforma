@@ -1,0 +1,123 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import type { IdRegla } from '../contenido/reglas'
+import type { IdSilencio, IdSubprueba } from '../contenido/tipos'
+import type { Nivel } from '../practica/tipos'
+
+/** Una vez que se practicó un caso en un nivel. */
+export interface Intento {
+  id: string
+  subprueba: IdSubprueba
+  caso: string
+  nivel: Nivel
+  /** Momento en que se empezó, en ISO. */
+  fecha: string
+  /** `false` si se dejó a medias: sus errores cuentan, pero no da el nivel por hecho. */
+  terminado: boolean
+  /** Reglas que se pusieron a prueba y cuántas veces salió bien y mal cada una. */
+  reglas: Partial<Record<IdRegla, { bien: number; mal: number }>>
+}
+
+export interface Estudio {
+  /** `subprueba/pantalla` → cuándo se dio por leída. */
+  vistas: Readonly<Record<string, string>>
+  intentos: readonly Intento[]
+  /** Huecos del manual para los que se quiere una nota didáctica. */
+  pedidas: readonly IdSilencio[]
+}
+
+export const SIN_ESTUDIAR: Estudio = { vistas: {}, intentos: [], pedidas: [] }
+
+/** Lo que la tienda de estudio necesita para guardar. Las pruebas usan una en memoria. */
+export interface BaseDeEstudio {
+  leer(): Promise<Estudio>
+  marcarVista(pantalla: string, fecha: string): Promise<void>
+  guardarIntento(intento: Intento): Promise<void>
+  pedir(silencio: IdSilencio, quiere: boolean): Promise<void>
+  vaciar(): Promise<void>
+  alCambiar(avisar: () => void): void
+}
+
+/** Aparte de `banfe2-evaluaciones`: la práctica nunca se mezcla con las evaluaciones. */
+const NOMBRE = 'banfe2-estudio'
+
+interface Esquema extends DBSchema {
+  vistas: { key: string; value: string }
+  intentos: { key: string; value: Intento }
+  pedidas: { key: IdSilencio; value: true }
+}
+
+const ALMACENES = ['vistas', 'intentos', 'pedidas'] as const
+
+let conexion: Promise<IDBPDatabase<Esquema>> | null = null
+
+function soltar(): void {
+  void conexion?.then((base) => base.close()).catch(() => undefined)
+  conexion = null
+}
+
+function abrir(): Promise<IDBPDatabase<Esquema>> {
+  conexion ??= openDB<Esquema>(NOMBRE, 1, {
+    upgrade(base) {
+      base.createObjectStore('vistas')
+      base.createObjectStore('intentos', { keyPath: 'id' })
+      base.createObjectStore('pedidas')
+    },
+    blocking: soltar,
+    terminated: soltar,
+  }).catch((fallo: unknown) => {
+    conexion = null
+    throw fallo
+  })
+  return conexion
+}
+
+export function abrirBaseDeEstudio(): BaseDeEstudio {
+  const canal = new BroadcastChannel(NOMBRE)
+  const anunciar = () => canal.postMessage('cambio')
+  return {
+    async leer() {
+      const lectura = (await abrir()).transaction(ALMACENES)
+      const vistas = lectura.objectStore('vistas')
+      const [pantallas, fechas, intentos, pedidas] = await Promise.all([
+        vistas.getAllKeys(),
+        vistas.getAll(),
+        lectura.objectStore('intentos').getAll(),
+        lectura.objectStore('pedidas').getAllKeys(),
+      ])
+      return {
+        vistas: Object.fromEntries(pantallas.map((pantalla, i) => [pantalla, fechas[i]!])),
+        intentos,
+        pedidas,
+      }
+    },
+
+    async marcarVista(pantalla, fecha) {
+      await (await abrir()).put('vistas', fecha, pantalla)
+      anunciar()
+    },
+
+    async guardarIntento(intento) {
+      await (await abrir()).put('intentos', intento)
+      anunciar()
+    },
+
+    async pedir(silencio, quiere) {
+      const base = await abrir()
+      await (quiere ? base.put('pedidas', true, silencio) : base.delete('pedidas', silencio))
+      anunciar()
+    },
+
+    async vaciar() {
+      const escritura = (await abrir()).transaction(ALMACENES, 'readwrite')
+      await Promise.all([
+        ...ALMACENES.map((almacen) => escritura.objectStore(almacen).clear()),
+        escritura.done,
+      ])
+      anunciar()
+    },
+
+    alCambiar(avisar) {
+      canal.addEventListener('message', avisar)
+    },
+  }
+}

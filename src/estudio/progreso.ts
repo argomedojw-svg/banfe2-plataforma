@@ -1,0 +1,130 @@
+import { CON_FICHA, FICHAS, NOMBRE_DE_PARTE } from '../contenido/fichas'
+import { REGLAS, type IdRegla } from '../contenido/reglas'
+import type { IdSubprueba, Pantalla, Parte } from '../contenido/tipos'
+import { NIVELES, type Comparacion, type Nivel } from '../practica/tipos'
+import type { Estudio, Intento } from './base'
+
+export interface Avance {
+  hechas: number
+  total: number
+}
+
+export interface Progreso extends Record<Parte, Avance> {
+  practica: Avance
+}
+
+export const PARTES: readonly Parte[] = ['teoria', 'consigna', 'calificacion']
+
+export const NOMBRE_DE_NIVEL: Record<Nivel, string> = {
+  demostracion: 'Demostración',
+  guiada: 'Práctica guiada',
+  reto: 'Reto',
+}
+
+export const claveDePantalla = (subprueba: IdSubprueba, pantalla: string) =>
+  `${subprueba}/${pantalla}`
+
+export function nivelesHechos(estudio: Estudio, subprueba: IdSubprueba, caso?: string): Nivel[] {
+  return NIVELES.filter((nivel) =>
+    estudio.intentos.some(
+      (intento) =>
+        intento.terminado &&
+        intento.subprueba === subprueba &&
+        intento.nivel === nivel &&
+        (caso === undefined || intento.caso === caso),
+    ),
+  )
+}
+
+/** Teoría, consigna y calificación se dan por hechas al leerlas; la práctica, por niveles. */
+export function progresoDe(estudio: Estudio, subprueba: IdSubprueba): Progreso {
+  const { pantallas } = FICHAS[subprueba]
+  const avance = (parte: Parte): Avance => {
+    const suyas = pantallas.filter((pantalla) => pantalla.parte === parte)
+    const leidas = suyas.filter(({ id }) => estudio.vistas[claveDePantalla(subprueba, id)])
+    return { hechas: leidas.length, total: suyas.length }
+  }
+  return {
+    teoria: avance('teoria'),
+    consigna: avance('consigna'),
+    calificacion: avance('calificacion'),
+    practica: { hechas: nivelesHechos(estudio, subprueba).length, total: NIVELES.length },
+  }
+}
+
+export interface PorRepetir {
+  regla: IdRegla
+  /** Fallos en total, para poner primero lo que más se repite. */
+  fallos: number
+  aciertos: number
+  /** El último intento en que falló: es el que se propone repetir. */
+  intento: Intento
+}
+
+/**
+ * Reglas que conviene volver a practicar: las que salieron mal la última vez que se pusieron
+ * a prueba. Al resolverlas bien, salen de la lista.
+ */
+export function porRepetir({ intentos }: Estudio): PorRepetir[] {
+  const enOrden = [...intentos].sort((a, b) => a.fecha.localeCompare(b.fecha))
+  return (Object.keys(REGLAS) as IdRegla[])
+    .flatMap((regla) => {
+      const suyos = enOrden.filter(({ reglas }) => reglas[regla])
+      const ultimo = suyos.at(-1)
+      if (!ultimo?.reglas[regla]?.mal) return []
+      const { fallos, aciertos } = historialDe({ intentos }, regla)
+      return [{ regla, fallos, aciertos, intento: ultimo }]
+    })
+    .sort((a, b) => b.fallos - a.fallos || b.intento.fecha.localeCompare(a.intento.fecha))
+}
+
+export function historialDe(
+  { intentos }: Pick<Estudio, 'intentos'>,
+  regla: IdRegla,
+): { fallos: number; aciertos: number } {
+  return intentos.reduce(
+    ({ fallos, aciertos }, { reglas }) => ({
+      fallos: fallos + (reglas[regla]?.mal ?? 0),
+      aciertos: aciertos + (reglas[regla]?.bien ?? 0),
+    }),
+    { fallos: 0, aciertos: 0 },
+  )
+}
+
+/** Lo que deja un reto en el registro de errores. */
+export function reglasDeComparacion({ diferencias, aciertos }: Comparacion): Intento['reglas'] {
+  const reglas: Intento['reglas'] = {}
+  for (const regla of Object.keys(aciertos) as IdRegla[]) {
+    reglas[regla] = { bien: aciertos[regla] ?? 0, mal: 0 }
+  }
+  for (const { regla } of diferencias) {
+    const { bien, mal } = reglas[regla] ?? { bien: 0, mal: 0 }
+    reglas[regla] = { bien, mal: mal + 1 }
+  }
+  return reglas
+}
+
+export type SiguientePaso =
+  | { tipo: 'leer'; subprueba: IdSubprueba; pantalla: Pantalla; parte: string }
+  | { tipo: 'practicar'; subprueba: IdSubprueba; nivel: Nivel }
+  | { tipo: 'repetir'; repetir: PorRepetir }
+
+/**
+ * Ruta sugerida: la ficha en orden, después los tres niveles, y luego la subprueba siguiente.
+ * Al final, lo que haya por repetir.
+ */
+export function siguientePaso(estudio: Estudio): SiguientePaso | null {
+  for (const subprueba of CON_FICHA) {
+    const pantalla = FICHAS[subprueba].pantallas.find(
+      ({ id }) => !estudio.vistas[claveDePantalla(subprueba, id)],
+    )
+    if (pantalla) {
+      return { tipo: 'leer', subprueba, pantalla, parte: NOMBRE_DE_PARTE[pantalla.parte] }
+    }
+    const hechos = nivelesHechos(estudio, subprueba)
+    const nivel = NIVELES.find((uno) => !hechos.includes(uno))
+    if (nivel) return { tipo: 'practicar', subprueba, nivel }
+  }
+  const [repetir] = porRepetir(estudio)
+  return repetir ? { tipo: 'repetir', repetir } : null
+}
