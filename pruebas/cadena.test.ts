@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { cadenaDe, type Variable } from '../src/motor'
+import { cadenaDe, cadenaDePerfil, type Seccion, type Variable } from '../src/motor'
 import { ID_REDONDEO } from '../src/motor/decisiones'
 import type { Columna } from '../src/motor/tipos'
 import { casoDelManual, conBaremo, evaluacionQueSuma } from './ayudas/evaluaciones'
 
 const textos = (
   evaluacion: Parameters<typeof conBaremo>[0],
-  puntuacion: Variable | Columna,
+  puntuacion: Variable | Seccion | Columna,
 ): string[] => cadenaDe(conBaremo(evaluacion), puntuacion).map(({ texto }) => texto)
+
+const enPerfil = (evaluacion: Parameters<typeof conBaremo>[0], variable: Variable): string[] =>
+  cadenaDePerfil(conBaremo(evaluacion), variable).map(({ texto }) => texto)
 
 describe('¿de dónde sale este número?', () => {
   it('una puntuación codificada: natural, celda, código, suma, normalizada y nivel', () => {
@@ -115,6 +118,82 @@ describe('¿de dónde sale este número?', () => {
     expect(textos(evaluacion, 'stroopB_tiempo')).toEqual([
       'No aplicada: el área queda incompleta. No es un cero',
       'Faltan puntuaciones. El manual no da una regla de prorrateo: no se normaliza',
+    ])
+  })
+})
+
+describe('los dos subtotales del área dorsolateral', () => {
+  it('una puntuación pasa por su subtotal antes de llegar al área', () => {
+    expect(textos(casoDelManual(), 'hanoi4_tiempo').slice(2, 4)).toEqual([
+      'Funciones ejecutivas: 46 de los códigos + 19 de las naturales directas = 65',
+      'Dorsolateral: 88 de memoria de trabajo + 65 de funciones ejecutivas = 153',
+    ])
+  })
+
+  it('cada subtotal cuenta solo sus sumandos', () => {
+    expect(textos(casoDelManual(), 'MT').slice(0, 2)).toEqual([
+      'Memoria de trabajo: 25 de los códigos + 63 de las naturales directas = 88',
+      'Dorsolateral: 88 de memoria de trabajo + 65 de funciones ejecutivas = 153',
+    ])
+  })
+
+  it('si falta algo en uno, el otro sí se suma, pero el área no', () => {
+    const evaluacion = casoDelManual({ suma_tiempo: 'no-aplicada' })
+    expect(textos(evaluacion, 'MT')).toEqual([
+      'Faltan puntuaciones. El manual no da una regla de prorrateo: no se normaliza',
+    ])
+    expect(textos(evaluacion, 'FE')[0]).toMatch(/^Funciones ejecutivas: .* = 65$/)
+  })
+})
+
+describe('de dónde sale una casilla del perfil', () => {
+  it('natural, celda impresa, nivel y clasificación', () => {
+    expect(cadenaDePerfil(conBaremo(casoDelManual()), 'cartas_aciertos')).toEqual([
+      { texto: 'Puntuación natural: 19', fuente: 'Registro de la evaluación' },
+      {
+        texto: '19 está en la celda «17-19» (nivel 2)',
+        fuente: 'Tabla del perfil (31 a 55 años, escolaridad 10 a 24)',
+      },
+      {
+        texto: 'Nivel del perfil 2: Alteración severa (1 a 3)',
+        fuente: 'Manual, cap. 4, «Perfil general de ejecución»',
+      },
+    ])
+  })
+
+  it('una lista no lograda no tiene celda, y se dice', () => {
+    expect(enPerfil(casoDelManual(), 'ordenamiento_2')[1]).toMatch(/no tiene celda/)
+  })
+
+  it('una no aplicada no se ubica', () => {
+    expect(enPerfil(casoDelManual({ suma_tiempo: 'no-aplicada' }), 'suma_tiempo')).toEqual([
+      'No aplicada: no se ubica en el perfil',
+    ])
+  })
+
+  it('con 0.5 sin decidir, espera', () => {
+    const evaluacion = casoDelManual({ refranes_aciertos: 3.5 })
+    expect(enPerfil(evaluacion, 'refranes_aciertos')[0]).toMatch(/^Falta tu decisión\. El manual/)
+  })
+
+  it('explica una errata del perfil antes y después de decidir', () => {
+    // En 6-7 años la celda impresa es «19.21»: el 20 no está en ninguna.
+    const evaluacion = { edad: 7, escolaridad: null, naturales: { juego_puntuacion_total: 20 } }
+    const [, duda] = enPerfil(evaluacion, 'juego_puntuacion_total')
+    expect(duda).toMatch(/^Falta tu decisión\. Impreso: 19\.21\. Propuesto: 19-21\./)
+
+    const elecciones = { 'perfil:6-7:juego_puntuacion_total:20': 10 }
+    const decidida = enPerfil({ ...evaluacion, elecciones }, 'juego_puntuacion_total')
+    expect(decidida.slice(1)).toEqual([
+      'Elegiste 10 (lo propuesto). Impreso: 19.21. Propuesto: 19-21',
+      'Nivel del perfil 10: Normal (7 a 13)',
+    ])
+  })
+
+  it('una que no se pide en el grupo no se ubica', () => {
+    const evaluacion = { ...casoDelManual(), edad: 7 }
+    expect(enPerfil(evaluacion, 'suma_tiempo')).toEqual([
+      'Esta puntuación no se pide en este grupo: no se ubica',
     ])
   })
 })

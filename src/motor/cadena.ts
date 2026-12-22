@@ -1,6 +1,12 @@
-import type { ResultadoConBaremo, ResultadoDeColumna, Sumando } from './calificar'
-import { escribirNormalizada } from './clasificar'
-import { citarTabla, DATOS, escribirRango, NOMBRE_COLUMNA, tablaA } from './datos'
+import {
+  subtotal,
+  type FilaDePerfil,
+  type ResultadoConBaremo,
+  type ResultadoDeColumna,
+  type Sumando,
+} from './calificar'
+import { escribirNivelPerfil, escribirNormalizada } from './clasificar'
+import { citarTabla, DATOS, escribirRango, NOMBRE_COLUMNA, NOMBRE_SECCION, tablaA } from './datos'
 import {
   ID_REDONDEO,
   type DecisionPendiente,
@@ -8,8 +14,8 @@ import {
   type Eleccion,
   type Origen,
 } from './decisiones'
-import type { Columna, Escalon } from './tipos'
-import { esVariable, type Variable } from './variables'
+import type { Columna, Escalon, Nivel } from './tipos'
+import { esVariable, VARIABLES, type Seccion, type Variable } from './variables'
 
 /** Un paso de «¿De dónde sale este número?», con la fuente que lo respalda. */
 export interface Eslabon {
@@ -21,6 +27,8 @@ const REGISTRO = 'Registro de la evaluación'
 const HOJA = 'Protocolo, hoja de resumen'
 const NATURALES = 'Manual, cap. 4, «Cálculo de puntuaciones naturales»'
 const NORMALIZADAS = 'Manual, cap. 4, «Cálculo de puntuaciones normalizadas»'
+const PERFIL = 'Manual, cap. 4, «Perfil general de ejecución»'
+const LISTA_DEL_GRUPO = 'Lista de sumandos del grupo en banfe2_datos.json'
 
 const AUSENCIAS: Partial<Record<Sumando['estado'], string>> = {
   'sin-registrar': 'Falta registrarla: el área queda incompleta',
@@ -124,6 +132,15 @@ function escribirEscalon({ min, max }: Escalon): string {
   return max === null ? `${min} o más` : `${min} a ${max}`
 }
 
+function escribirNiveles(niveles: readonly Nivel[], escala: readonly Escalon[]): string {
+  return niveles
+    .map((nombre) => {
+      const escalon = escala.find((candidato) => candidato.nivel === nombre)
+      return escalon ? `${nombre} (${escribirEscalon(escalon)})` : nombre
+    })
+    .join(' o ')
+}
+
 function cadenaDeNorma(
   resultado: ResultadoConBaremo,
   { columna, estado, natural, normalizada, niveles, tabla, decision }: ResultadoDeColumna,
@@ -139,23 +156,39 @@ function cadenaDeNorma(
     if (estado !== 'sin-valor') return pendienteDe(resultado, columna)
     return [{ texto: 'Decidiste dejarla sin puntuación normalizada', fuente: tabla }]
   }
-  const nivel = niveles
-    .map((nombre) => {
-      const escalon = DATOS.clasificacion_totales.find((candidato) => candidato.nivel === nombre)
-      return escalon ? `${nombre} (${escribirEscalon(escalon)})` : nombre
-    })
-    .join(' o ')
   return [
     ...(decision ? [{ texto: escribirDecision(decision), fuente: tabla }] : []),
     {
       texto: `${natural} en la columna «${NOMBRE_COLUMNA[columna]}»: ${escribirNormalizada(normalizada)}`,
       fuente: tabla,
     },
-    { texto: `Nivel: ${nivel}`, fuente: NORMALIZADAS },
+    {
+      texto: `Nivel: ${escribirNiveles(niveles, DATOS.clasificacion_totales)}`,
+      fuente: NORMALIZADAS,
+    },
   ]
 }
 
-function cadenaDeColumna(resultado: ResultadoConBaremo, columna: Columna): Eslabon[] {
+/** Suma de una sección de la hoja de resumen. Vacío si falta algún sumando. */
+function cadenaDeSeccion(sumandos: readonly Sumando[], seccion: Seccion): Eslabon[] {
+  const propios = sumandos.filter(({ variable }) => VARIABLES[variable].seccion === seccion)
+  if (propios.some(({ aporta }) => aporta === null)) return []
+  const sumarVia = (via: Sumando['via']) =>
+    propios.reduce((suma, sumando) => suma + (sumando.via === via ? (sumando.aporta ?? 0) : 0), 0)
+  const codigos = sumarVia('codigo')
+  const directas = sumarVia('directa')
+  const cuenta = propios.some(({ via }) => via === 'directa')
+    ? `${codigos} de los códigos + ${directas} de las naturales directas = ${codigos + directas}`
+    : `${codigos}, la suma de sus códigos`
+  return [{ texto: `${NOMBRE_SECCION[seccion]}: ${cuenta}`, fuente: HOJA }]
+}
+
+/** De la suma del área a su nivel. `seccion` es la que se quiere ver sumada. */
+function cadenaDeColumna(
+  resultado: ResultadoConBaremo,
+  columna: Columna,
+  seccion: Seccion | null,
+): Eslabon[] {
   const { areas, total } = resultado
   if (columna === 'TOTAL') {
     const suma =
@@ -170,36 +203,91 @@ function cadenaDeColumna(resultado: ResultadoConBaremo, columna: Columna): Eslab
     return [...suma, ...cadenaDeNorma(resultado, total)]
   }
   const area = areas[columna]
-  const sumarVia = (via: Sumando['via']) =>
-    area.sumandos.reduce((suma, sumando) => suma + (sumando.via === via ? sumando.aporta ?? 0 : 0), 0)
-  const suma =
-    area.natural === null
-      ? []
-      : [
-          {
-            texto: `${NOMBRE_COLUMNA[columna]}: ${sumarVia('codigo')} de los códigos + ${sumarVia('directa')} de las naturales directas = ${area.natural}`,
-            fuente: HOJA,
-          },
-        ]
+  const suma = seccion ? cadenaDeSeccion(area.sumandos, seccion) : []
+  // La hoja de resumen parte el área dorsolateral en dos subtotales.
+  if (columna === 'DL' && area.natural !== null) {
+    suma.push({
+      texto: `Dorsolateral: ${subtotal(area, 'MT')} de memoria de trabajo + ${subtotal(area, 'FE')} de funciones ejecutivas = ${area.natural}`,
+      fuente: HOJA,
+    })
+  }
   return [...suma, ...cadenaDeNorma(resultado, area)]
 }
 
 /** Cadena completa de una puntuación: natural, celda, código, suma, normalizada y nivel. */
 export function cadenaDe(
   resultado: ResultadoConBaremo,
-  puntuacion: Variable | Columna,
+  puntuacion: Variable | Seccion | Columna,
 ): Eslabon[] {
-  if (!esVariable(puntuacion)) return cadenaDeColumna(resultado, puntuacion)
+  if (!esVariable(puntuacion)) {
+    if (puntuacion === 'MT' || puntuacion === 'FE') {
+      return cadenaDeColumna(resultado, 'DL', puntuacion)
+    }
+    const seccion = puntuacion === 'OM' || puntuacion === 'PFA' ? puntuacion : null
+    return cadenaDeColumna(resultado, puntuacion, seccion)
+  }
   for (const area of ['OM', 'PFA', 'DL'] as const) {
     const sumando = resultado.areas[area].sumandos.find(({ variable }) => variable === puntuacion)
     if (sumando) {
-      return [...cadenaDeSumando(resultado, sumando), ...cadenaDeColumna(resultado, area)]
+      const { seccion } = VARIABLES[puntuacion]
+      return [
+        ...cadenaDeSumando(resultado, sumando),
+        ...cadenaDeColumna(resultado, area, seccion),
+      ]
     }
   }
   return [
+    { texto: 'Esta puntuación no se pide en este grupo: no se suma', fuente: LISTA_DEL_GRUPO },
+  ]
+}
+
+const AUSENCIAS_DEL_PERFIL: Partial<Record<FilaDePerfil['estado'], string>> = {
+  'sin-registrar': 'Falta registrarla: todavía no se ubica',
+  'no-aplicada': 'No aplicada: no se ubica en el perfil',
+  imposible: 'El valor escrito no es posible: no se ubica',
+  'sin-valor': 'Decidiste no ubicarla en el perfil',
+}
+
+/** Cadena de una puntuación en el perfil: natural, celda, nivel de 1 a 19 y clasificación. */
+export function cadenaDePerfil(resultado: ResultadoConBaremo, variable: Variable): Eslabon[] {
+  const fila = resultado.perfil.find((candidata) => candidata.variable === variable)
+  if (!fila) {
+    return [
+      { texto: 'Esta puntuación no se pide en este grupo: no se ubica', fuente: LISTA_DEL_GRUPO },
+    ]
+  }
+  const { estado, natural, nivel, niveles, celdas, motivo } = fila
+  const tabla = citarTabla('del perfil', resultado.grupo)
+  const registro =
+    natural === null ? [] : [{ texto: `Puntuación natural: ${natural}`, fuente: REGISTRO }]
+  const ausencia = AUSENCIAS_DEL_PERFIL[estado]
+  if (ausencia) return [...registro, { texto: ausencia, fuente: REGISTRO }]
+  if (estado === 'sin-celda') return [...registro, { texto: motivo ?? '', fuente: tabla }]
+
+  const deEsta = ({ clase, puntuaciones }: DecisionPendiente) =>
+    puntuaciones.includes(variable) && clase === (natural === null ? 'redondeo' : 'perfil')
+  if (!nivel) {
+    return [
+      ...registro,
+      ...resultado.pendientes
+        .filter(deEsta)
+        .map((decision) => ({ texto: escribirPendiente(decision), fuente: decision.tabla ?? NATURALES })),
+    ]
+  }
+
+  const decision = resultado.tomadas.find(deEsta)
+  const listadas = celdas.map(({ nivel: suyo, impreso }) => `«${impreso}» (nivel ${suyo})`)
+  const ubicacion = decision
+    ? escribirDecision(decision)
+    : listadas.length === 0
+      ? `${natural} queda más allá de la última celda impresa`
+      : `${natural} está en ${listadas.length > 1 ? 'dos celdas: ' : 'la celda '}${listadas.join(' y ')}`
+  return [
+    ...registro,
+    { texto: ubicacion, fuente: tabla },
     {
-      texto: 'Esta puntuación no se pide en este grupo: no se suma',
-      fuente: 'Lista de sumandos del grupo en banfe2_datos.json',
+      texto: `Nivel del perfil ${escribirNivelPerfil(nivel)}: ${escribirNiveles(niveles, DATOS.clasificacion_perfil)}`,
+      fuente: PERFIL,
     },
   ]
 }

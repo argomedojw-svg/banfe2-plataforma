@@ -1,5 +1,6 @@
 import crudos from '../datos/banfe2_datos.json'
-import type { Columna, DatosBanfe, GrupoNormativo, IdGrupo, Rango } from './tipos'
+import type { Codigo, Columna, DatosBanfe, GrupoNormativo, IdGrupo, Rango } from './tipos'
+import type { Seccion, Variable } from './variables'
 
 /** Lo impreso, sin corregir. Las correcciones viven aparte, en `erratas.ts`. */
 export const DATOS = crudos as unknown as DatosBanfe
@@ -9,6 +10,13 @@ export const NOMBRE_COLUMNA: Record<Columna, string> = {
   PFA: 'Prefrontal anterior',
   DL: 'Dorsolateral',
   TOTAL: 'Total de la batería',
+}
+
+export const NOMBRE_SECCION: Record<Seccion, string> = {
+  OM: 'Orbitomedial',
+  PFA: 'Prefrontal anterior',
+  MT: 'Memoria de trabajo',
+  FE: 'Funciones ejecutivas',
 }
 
 /**
@@ -56,4 +64,43 @@ export function enRango(valor: number, rango: Rango): boolean {
 export function escribirRango({ min, max }: Rango): string {
   if (max === null) return `${min} o más`
   return min === max ? `${min}` : `${min} a ${max}`
+}
+
+export interface CeldaDeCodigo {
+  codigo: Codigo
+  /** `null`: la celda está en blanco en el manual. */
+  rango: Rango | null
+}
+
+/** Las cinco celdas impresas de una fila de la tabla A. `null` si se suma sin codificar. */
+export function filaDeTablaA(grupo: GrupoNormativo, variable: Variable): CeldaDeCodigo[] | null {
+  const fila = grupo.tablaA[variable]
+  if (!fila) return null
+  return ([1, 2, 3, 4, 5] as const).map((codigo) => ({ codigo, rango: fila[codigo - 1] ?? null }))
+}
+
+export interface FilaCercana {
+  natural: number
+  normalizada: number | null
+  esLaBuscada: boolean
+}
+
+/**
+ * Las filas impresas de la tabla B alrededor de un natural: enseñan cuánto mueve el
+ * resultado un solo punto. Lo impreso va tal cual, también si tiene una errata.
+ */
+export function filasCercanas(
+  grupo: GrupoNormativo,
+  columna: Columna,
+  natural: number,
+  margen = 2,
+): FilaCercana[] {
+  const filas = grupo.tablaB[columna]
+  const siguiente = filas.findIndex(([valor]) => valor > natural)
+  const fin = siguiente < 0 ? filas.length : siguiente
+  // Puede no haber ninguna, si el natural no está impreso, o haber dos con el mismo.
+  const iguales = filas.filter(([valor]) => valor === natural).length
+  return filas
+    .slice(Math.max(0, fin - iguales - margen), fin + margen)
+    .map(([valor, normalizada]) => ({ natural: valor, normalizada, esLaBuscada: valor === natural }))
 }
