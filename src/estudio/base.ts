@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb'
 import type { IdRegla } from '../contenido/reglas'
 import type { IdSilencio, IdSubprueba } from '../contenido/tipos'
 import type { RegistroDelReto as RegistroDeCartas } from '../practica/cartas/comparar'
@@ -61,6 +61,8 @@ interface Esquema extends DBSchema {
 
 const ALMACENES = ['vistas', 'intentos', 'pedidas'] as const
 
+type Escritura = IDBPTransaction<Esquema, typeof ALMACENES, 'readwrite'>
+
 let conexion: Promise<IDBPDatabase<Esquema>> | null = null
 
 function soltar(): void {
@@ -86,7 +88,18 @@ function abrir(): Promise<IDBPDatabase<Esquema>> {
 
 export function abrirBaseDeEstudio(): BaseDeEstudio {
   const canal = new BroadcastChannel(NOMBRE)
-  const anunciar = () => canal.postMessage('cambio')
+
+  /** Confirma sin esperar respuesta: así se guarda aunque la pestaña se cierre enseguida. */
+  async function escribir(
+    hacer: (almacen: Escritura['objectStore']) => Promise<unknown>,
+  ): Promise<void> {
+    const escritura = (await abrir()).transaction(ALMACENES, 'readwrite')
+    const hecho = hacer((nombre) => escritura.objectStore(nombre))
+    escritura.commit()
+    await Promise.all([hecho, escritura.done])
+    canal.postMessage('cambio')
+  }
+
   return {
     async leer() {
       const lectura = (await abrir()).transaction(ALMACENES)
@@ -104,30 +117,18 @@ export function abrirBaseDeEstudio(): BaseDeEstudio {
       }
     },
 
-    async marcarVista(pantalla, fecha) {
-      await (await abrir()).put('vistas', fecha, pantalla)
-      anunciar()
-    },
+    marcarVista: (pantalla, fecha) =>
+      escribir((almacen) => almacen('vistas').put(fecha, pantalla)),
 
-    async guardarIntento(intento) {
-      await (await abrir()).put('intentos', intento)
-      anunciar()
-    },
+    guardarIntento: (intento) => escribir((almacen) => almacen('intentos').put(intento)),
 
-    async pedir(silencio, quiere) {
-      const base = await abrir()
-      await (quiere ? base.put('pedidas', true, silencio) : base.delete('pedidas', silencio))
-      anunciar()
-    },
+    pedir: (silencio, quiere) =>
+      escribir((almacen) =>
+        quiere ? almacen('pedidas').put(true, silencio) : almacen('pedidas').delete(silencio),
+      ),
 
-    async vaciar() {
-      const escritura = (await abrir()).transaction(ALMACENES, 'readwrite')
-      await Promise.all([
-        ...ALMACENES.map((almacen) => escritura.objectStore(almacen).clear()),
-        escritura.done,
-      ])
-      anunciar()
-    },
+    vaciar: () =>
+      escribir((almacen) => Promise.all(ALMACENES.map((nombre) => almacen(nombre).clear()))),
 
     alCambiar(avisar) {
       canal.addEventListener('message', avisar)

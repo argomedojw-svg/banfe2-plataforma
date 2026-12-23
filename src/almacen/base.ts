@@ -74,8 +74,10 @@ export function abrirBaseDelNavegador(): Base {
         return null
       }
       const revision = evaluacion.revision + 1
-      await escritura.store.put({ ...evaluacion, revision })
-      await escritura.done
+      const puesta = escritura.store.put({ ...evaluacion, revision })
+      // Sin esperar respuesta: se guarda aunque la pestaña se cierre enseguida.
+      escritura.commit()
+      await Promise.all([puesta, escritura.done])
       anunciar()
       return revision
     },
