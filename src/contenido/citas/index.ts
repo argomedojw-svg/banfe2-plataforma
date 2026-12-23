@@ -1,7 +1,10 @@
 import { CITAS_DE_CARTAS } from './cartas'
 import { CITAS_DE_FLUIDEZ } from './fluidez'
 import { CITAS_GENERALES } from './generales'
+import { CITAS_DE_HANOI } from './hanoi'
+import { CITAS_DE_JUEGO } from './juego'
 import { CITAS_DE_LABERINTOS } from './laberintos'
+import { CITAS_DE_METAMEMORIA } from './metamemoria'
 import { CITAS_DE_ORDENAMIENTO } from './ordenamiento'
 import { CITAS_DE_REFRANES } from './refranes'
 import { CITAS_DE_RESTA } from './resta'
@@ -26,7 +29,10 @@ export const CITAS = {
   ...CITAS_DE_SEMANTICAS,
   ...CITAS_DE_STROOP_A,
   ...CITAS_DE_FLUIDEZ,
+  ...CITAS_DE_JUEGO,
   ...CITAS_DE_REFRANES,
+  ...CITAS_DE_HANOI,
+  ...CITAS_DE_METAMEMORIA,
   ...CITAS_DE_VISOESPACIAL,
   ...CITAS_DE_STROOP_B,
 }

@@ -2,7 +2,10 @@ import type { IdSubprueba } from '../contenido/tipos'
 import { PRACTICA_DE_CARTAS } from './cartas'
 import { practicaDe, type Practica } from './definicion'
 import { FLUIDEZ } from './fluidez'
+import { HANOI } from './hanoi'
+import { JUEGO } from './juego'
 import { PRACTICA_DE_LABERINTOS } from './laberintos'
+import { METAMEMORIA } from './metamemoria'
 import { ORDENAMIENTO } from './ordenamiento'
 import { REFRANES_EN_PRACTICA } from './refranes'
 import { RESTA } from './resta'
@@ -23,7 +26,10 @@ export const PRACTICAS: Record<IdSubprueba, Practica> = {
   semanticas: practicaDe(SEMANTICAS),
   'stroop-a': practicaDe(STROOP_A),
   fluidez: practicaDe(FLUIDEZ),
+  juego: practicaDe(JUEGO),
   refranes: practicaDe(REFRANES_EN_PRACTICA),
+  hanoi: practicaDe(HANOI),
+  metamemoria: practicaDe(METAMEMORIA),
   visoespacial: practicaDe(VISOESPACIAL),
   'stroop-b': practicaDe(STROOP_B),
 }

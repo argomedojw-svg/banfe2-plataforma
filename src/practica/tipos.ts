@@ -68,17 +68,25 @@ export interface Trampa {
   regla?: IdRegla
 }
 
+/** Lo que admite una casilla de número, además de la cifra exacta. */
+export interface ComoSeEscribe {
+  /** Puede ser negativa. Se marca siempre que pueda serlo, para no adelantar que lo es. */
+  conSigno?: true
+  /** Otras formas correctas de escribirla: un porcentaje ya redondeado. */
+  tambien?: readonly number[]
+}
+
 /** Lo que hay que resolver en la práctica guiada antes de ver el paso completo. */
 export type Decision =
   | { tipo: 'opcion'; regla: IdRegla; pregunta: string; opciones: readonly Opcion[] }
-  | {
+  | ({
       tipo: 'numero'
       regla: IdRegla
       pregunta: string
       correcto: number
       porque: string
       trampas: readonly Trampa[]
-    }
+    } & ComoSeEscribe)
   /** Marcar la fila de una carta y responder a la persona. */
   | { tipo: 'marcas'; ensayo: number }
 
@@ -95,7 +103,8 @@ export interface Paso<Escena> {
   /** «Laberinto 3», «Carta 12». */
   donde: string
   titulo: string
-  dice: Dicho | null
+  /** Varias frases seguidas pueden tener orígenes distintos: unas literales y otras no. */
+  dice: Dicho | readonly Dicho[] | null
   hace: string | null
   anota: string | null
   razones: readonly Razon[]
@@ -108,6 +117,8 @@ export interface Paso<Escena> {
   empieza: 'persona' | 'evaluador'
   /** Cómo quedan la mesa y la hoja al terminar el paso. */
   escena: Escena
+  /** Milisegundos que tarda la mesa en mostrarlo. La reproducción lo espera. */
+  dura?: number
   /** Se resuelven en orden. Vacío: el paso solo se mira. */
   decisiones: readonly Decision[]
 }

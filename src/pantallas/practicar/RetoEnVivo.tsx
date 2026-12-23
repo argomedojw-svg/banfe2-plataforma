@@ -17,7 +17,7 @@ import type { Piezas } from '../subpruebas/piezas'
 import { Escenario } from './Escenario'
 import { FinDelReto, useReto } from './FinDelReto'
 import { Cronometro, DE_MAS, TOLERANCIA, useCronometro, Velocidad } from './Instrumentos'
-import { leerNumero } from './numeros'
+import { leerNumero, tecladoPara } from './numeros'
 import { useRelojSimulado } from './reloj'
 
 /** Lo que comparten las tres pantallas del reto: el caso, la hoja y cómo escribir en ella. */
@@ -215,7 +215,7 @@ function EnVivo<C extends DatosDelCaso, M, H extends HojaConTotales>({
 /** Los totales, sin ayuda. Lo que se escribe se ve en la hoja. */
 function Calificar<C extends DatosDelCaso, M, H extends HojaConTotales>({
   definicion: { reto },
-  piezas: { Mesa, Hoja },
+  piezas: { Mesa, Hoja, seCierra },
   caso,
   indice,
   hoja,
@@ -228,10 +228,11 @@ function Calificar<C extends DatosDelCaso, M, H extends HojaConTotales>({
 }) {
   const [textos, setTextos] = useState<Readonly<Record<string, string>>>({})
   const casillas = [
-    ...reto.totales(caso, hoja).map(({ clave, rotulo }) => ({ clave, rotulo })),
+    ...reto.totales(caso, hoja).map(({ clave, rotulo, conSigno }) => ({ clave, rotulo, conSigno })),
     ...medidas.map(({ casilla, donde }) => ({
       clave: casilla,
       rotulo: medidas.length > 1 ? `Tiempo en segundos: ${donde}` : 'Tiempo en segundos',
+      conSigno: undefined,
     })),
   ]
   const totales = Object.fromEntries(
@@ -257,17 +258,21 @@ function Calificar<C extends DatosDelCaso, M, H extends HojaConTotales>({
           }}
         >
           <h2>Califica tu registro</h2>
-          <p>Con lo que anotaste arriba, que todavía puedes corregir.</p>
+          <p>
+            {seCierra
+              ? 'Con lo que anotaste arriba.'
+              : 'Con lo que anotaste arriba, que todavía puedes corregir.'}
+          </p>
           {medidas.length > 0 && (
             <ul className="anotado">
               {medidas.map(({ donde, marca }) => (
                 <li key={donde}>
-                  {medidas.length > 1 && `${donde}: `}
+                  {medidas.length > 1 ? `${donde}: tu cronómetro ` : 'Tu cronómetro '}
                   {marca === null ? (
-                    'no mediste el tiempo'
+                    'no midió el tiempo'
                   ) : (
                     <>
-                      tu cronómetro marcó <strong>{escribirReloj(marca)}</strong>
+                      marcó <strong>{escribirReloj(marca)}</strong>
                     </>
                   )}
                 </li>
@@ -275,12 +280,12 @@ function Calificar<C extends DatosDelCaso, M, H extends HojaConTotales>({
             </ul>
           )}
           <div className="casillas">
-            {casillas.map(({ clave, rotulo }) => (
+            {casillas.map(({ clave, rotulo, conSigno }) => (
               <label key={clave} className="campo">
                 <span>{rotulo}</span>
                 <input
                   className="entrada"
-                  inputMode="decimal"
+                  inputMode={tecladoPara(conSigno)}
                   autoComplete="off"
                   value={textos[clave] ?? ''}
                   onChange={(evento) => setTextos({ ...textos, [clave]: evento.target.value })}

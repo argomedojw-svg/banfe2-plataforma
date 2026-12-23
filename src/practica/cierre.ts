@@ -1,6 +1,6 @@
 import type { IdRegla } from '../contenido/reglas'
 import { redondear } from '../motor'
-import { codigoDe, grupoDe, nombrarGrupo, seSumaTalCual } from './codigos'
+import { grupoDe, nombrarCodigos, nombrarGrupo, seSumaTalCual } from './codigos'
 import { no, NO_LO_INDICA, pedirCifra, si, type Guion } from './guion'
 import type { HojaConTotales, Total } from './reto'
 import type { Decision, Persona, Puntuacion, Razon } from './tipos'
@@ -32,7 +32,14 @@ export function contarTotales<M, H extends HojaConTotales>(
       anota: `${escribirNumero(valor)} en «${rotulo}».`,
       razones: [{ texto: porque, regla }, ...razones],
       empieza: 'evaluador',
-      decision: pedirCifra(regla, `¿Cuánto escribes en «${rotulo}»?`, valor, porque, trampas),
+      decision: pedirCifra(
+        regla,
+        `¿Cuánto escribes en «${rotulo}»?`,
+        valor,
+        porque,
+        trampas,
+        total,
+      ),
     })
   }
   if (enCero.length > 1) {
@@ -105,9 +112,10 @@ export function escribirCodigos(persona: Persona, puntuaciones: readonly Puntuac
   const grupo = grupoDe(persona)
   return puntuaciones
     .map(({ variable, rotulo, valores }) => {
-      if (seSumaTalCual(grupo, variable)) return `${rotulo} ${valores.join(' o ')}: pasa tal cual.`
-      const codigos = valores.map((valor) => codigoDe(grupo, variable, valor) ?? 'sin código')
-      return `${rotulo} ${valores.join(' o ')} → código ${codigos.join(' o ')}.`
+      const natural = `${rotulo} ${valores.map(escribirNumero).join(' o ')}`
+      return seSumaTalCual(grupo, variable)
+        ? `${natural}: pasa tal cual.`
+        : `${natural} → ${nombrarCodigos(grupo, variable, valores)}.`
     })
     .join(' ')
 }

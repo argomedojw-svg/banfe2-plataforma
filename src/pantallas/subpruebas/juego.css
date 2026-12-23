@@ -1,0 +1,364 @@
+/*
+ * Juego de cartas. La mesa se ve desde el lado de la persona: los puntos, abajo; los castigos,
+ * arriba. Lo suyo va en grafito y lo del evaluador, en azul.
+ */
+
+.mesa-de-juego {
+  --carta: clamp(1.625rem, 8cqi, 2.625rem);
+
+  display: grid;
+  gap: 0.375rem;
+}
+
+/* Un elemento no responde a su propio contenedor: lo es el lienzo o la figura que lo envuelve. */
+.lienzo:has(> .mesa-de-juego),
+.figura-de-juego {
+  container-type: inline-size;
+}
+
+.lado-de-la-mesa {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: none;
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.lado-de-la-mesa strong {
+  color: var(--impreso);
+  font-size: var(--menor);
+  text-align: end;
+}
+
+.bloques-de-juego {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.columna-de-juego {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: var(--usadas, 4.5rem) auto calc(var(--carta) * 1.4 + 0.75rem) auto var(--usadas, 4.5rem);
+  gap: 0.375rem;
+}
+
+.mazo,
+.carta-de-juego {
+  display: grid;
+  place-items: center;
+  width: var(--carta);
+  height: calc(var(--carta) * 1.4);
+  border: 1px solid #7b878c;
+  background: #ffffff;
+  color: #1a1e21;
+  font-size: calc(var(--carta) * 0.55);
+  font-weight: 700;
+  font-stretch: 82%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El grueso del mazo dice cuántas quedan. */
+.mazo {
+  position: relative;
+  margin-bottom: 0.5625rem;
+}
+
+.mazo::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: -1px;
+  left: -1px;
+  height: calc(var(--quedan) * 0.5px);
+  background: repeating-linear-gradient(#ffffff 0 1px, #7b878c 1px 2px);
+}
+
+.mazo[data-boca-abajo] {
+  background: repeating-linear-gradient(135deg, #a7b2b7 0 1px, #dfe5e7 1px 5px);
+}
+
+.mazo[data-vacio] {
+  border: 1px dashed var(--linea);
+  background: none;
+}
+
+.jugada-en-curso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.jugada-en-curso > .carta-de-juego {
+  border: 0.1875rem solid #56616a;
+}
+
+.jugada-en-curso > [data-de='evaluador'] {
+  border-color: #1f3fa8;
+  color: #1f3fa8;
+}
+
+.cartas-usadas {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 100%;
+}
+
+/* Las del evaluador se van alejando hacia su lado. */
+.cartas-usadas:first-child {
+  align-content: flex-end;
+}
+
+.cartas-usadas > span {
+  min-width: 1.125rem;
+  padding: 0 0.125rem;
+  border: 1px solid #7b878c;
+  background: #ffffff;
+  color: #1a1e21;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 76%;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9375rem;
+  text-align: center;
+}
+
+/* Con una pregunta debajo, más pequeña: tienen que caber las respuestas. */
+.escenario[data-decide] .mesa-de-juego {
+  --carta: clamp(1.625rem, 8cqi, 1.875rem);
+  --usadas: 3.375rem;
+}
+
+@container (max-width: 26rem) {
+  .mesa-de-juego {
+    --usadas: 6.5rem;
+  }
+
+  .bloques-de-juego {
+    gap: 0.25rem;
+  }
+}
+
+/* En la ficha se enseña el montaje, sin ninguna carta tomada: el hueco del medio basta. */
+.figura-de-juego .mesa-de-juego {
+  --usadas: 0rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jugada-en-curso > .carta-de-juego {
+    animation: aparecer 160ms ease-out;
+  }
+}
+
+/* ---------- La tabla del protocolo ---------- */
+
+.hoja-juego,
+.tabla-de-juego {
+  container-type: inline-size;
+}
+
+.tabla-de-juego > div {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tabla-de-juego > [data-por-tira='14'] {
+  display: none;
+}
+
+@container (max-width: 30rem) {
+  .tabla-de-juego > [data-por-tira='27'] {
+    display: none;
+  }
+
+  .tabla-de-juego > [data-por-tira='14'] {
+    display: grid;
+  }
+}
+
+.tira-de-juego {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tira-de-juego .fondo {
+  fill: var(--casilla);
+}
+
+.tira-de-juego .elegida {
+  fill: var(--tinte);
+}
+
+.tira-de-juego path {
+  fill: none;
+  stroke: var(--linea);
+  stroke-width: 0.8;
+}
+
+.tira-de-juego .separa-la-c {
+  stroke: var(--impreso);
+  stroke-width: 1.4;
+}
+
+.tira-de-juego text {
+  fill: var(--impreso);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.tira-de-juego .numero-de-casilla {
+  fill: var(--secundario);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.tira-de-juego circle {
+  fill: var(--anotado);
+}
+
+.anotar-jugada {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.anotar-jugada > :first-child {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.anotar-jugada > :first-child > button {
+  height: 3rem;
+  border: 1.5px solid var(--linea);
+  background: var(--casilla);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.anotar-jugada > :first-child > button:enabled:hover {
+  border-color: var(--anotado);
+}
+
+.anotar-jugada > :first-child > :last-child {
+  border-color: var(--impreso);
+}
+
+.anotar-jugada > :first-child > [aria-pressed='true'] {
+  border-color: var(--anotado);
+  background: var(--tinte);
+  color: var(--anotado);
+}
+
+.anotar-jugada > :first-child > :disabled {
+  color: var(--secundario);
+  cursor: default;
+}
+
+.anotar-jugada > :last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.anotar-jugada > :last-child > .numero {
+  min-width: 5.25rem;
+  text-align: center;
+}
+
+.debajo-de-la-tabla {
+  display: grid;
+  gap: 0.75rem 2rem;
+}
+
+.cuentas-de-juego {
+  width: 100%;
+  background: var(--casilla);
+  table-layout: fixed;
+}
+
+.cuentas-de-juego :is(th, td) {
+  height: 1.625rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--linea);
+  font-size: var(--menor);
+  text-align: end;
+}
+
+.cuentas-de-juego thead :is(th, td) {
+  font-size: var(--nota);
+  font-stretch: 84%;
+}
+
+/* La primera fila fija los anchos. */
+.cuentas-de-juego thead td {
+  width: 3.75rem;
+}
+
+.cuentas-de-juego :is(tbody, tfoot) th {
+  text-align: center;
+}
+
+.cuentas-de-juego td.anotado {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cuentas-de-juego tfoot > tr {
+  border-top: 1.5px solid var(--impreso);
+}
+
+.cuentas-de-juego tfoot td.anotado {
+  font-weight: 700;
+}
+
+.respuestas-de-juego {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+
+.respuestas-de-juego > li {
+  padding-bottom: 0.3125rem;
+  border-bottom: 1px solid var(--linea);
+  font-size: var(--menor);
+  line-height: 1.35;
+}
+
+.respuestas-de-juego .anotado {
+  font-weight: 600;
+}
+
+/* Con todo el ancho, las dos tiras quedan en fila y las cuentas, debajo. */
+@container (min-width: 60rem) {
+  .hoja-juego .tabla-de-juego > [data-por-tira='27'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .debajo-de-la-tabla {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+@container (max-width: 26rem) {
+  .cuentas-de-juego :is(th, td) {
+    padding: 0 0.25rem;
+    font-size: var(--nota);
+    font-stretch: 80%;
+  }
+
+  .cuentas-de-juego thead td {
+    width: 2.5rem;
+  }
+}

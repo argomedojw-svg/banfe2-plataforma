@@ -1,6 +1,6 @@
 import type { IdCita } from '../contenido/citas'
 import type { IdRegla } from '../contenido/reglas'
-import type { Decision, Dicho, Opcion, Paso, Trampa } from './tipos'
+import type { ComoSeEscribe, Decision, Dicho, Opcion, Paso, Trampa } from './tipos'
 
 /** Lo que se ve al terminar un paso: la mesa, la hoja y el cronómetro. */
 export interface Escena<M, H> {
@@ -9,16 +9,25 @@ export interface Escena<M, H> {
   hoja: H
   /** `null` si no hay ningún reloj en marcha. */
   segundo: number | null
+  /** La mesa mientras se decide, si verla ya puesta daría la respuesta. */
+  mesaAntes?: M
 }
 
-type PasoNuevo = Pick<Paso<unknown>, 'donde' | 'titulo' | 'razones'> &
-  Partial<Pick<Paso<unknown>, 'dice' | 'hace' | 'anota' | 'clave' | 'empieza'>> & {
+type PasoNuevo<M> = Pick<Paso<unknown>, 'donde' | 'titulo' | 'razones'> &
+  Partial<Pick<Paso<unknown>, 'dice' | 'hace' | 'anota' | 'clave' | 'empieza' | 'dura'>> &
+  Pick<Escena<M, unknown>, 'mesaAntes'> & {
     decision?: Decision | readonly Decision[] | undefined
   }
 
-/** Escribe un guion paso a paso. Lo que no cambia de la escena se arrastra del paso anterior. */
+/**
+ * Escribe un guion paso a paso. Lo que no cambia de la escena se arrastra del paso anterior.
+ *
+ * Si empieza el evaluador, mientras se decide se sigue viendo la mesa del paso anterior. Donde la
+ * pregunta necesite otra, se dice con `mesaAntes`.
+ */
 export function abrirGuion<M, H>(inicial: Escena<M, H>) {
   let escena = inicial
+  let mesaPrevia = inicial.mesa
   const pasos: Paso<Escena<M, H>>[] = []
   return {
     pasos,
@@ -28,8 +37,11 @@ export function abrirGuion<M, H>(inicial: Escena<M, H>) {
     poner(cambio: Partial<Escena<M, H>>) {
       escena = { ...escena, ...cambio }
     },
-    paso({ decision = [], ...datos }: PasoNuevo) {
+    paso({ decision = [], mesaAntes, ...datos }: PasoNuevo<M>) {
       const decisiones = [decision].flat()
+      const delata =
+        decisiones.length > 0 && datos.empieza === 'evaluador' && escena.mesa !== mesaPrevia
+      const antes = mesaAntes ?? (delata && escena.mesa ? mesaPrevia : null)
       pasos.push({
         dice: null,
         hace: null,
@@ -37,9 +49,10 @@ export function abrirGuion<M, H>(inicial: Escena<M, H>) {
         clave: decisiones.length > 0,
         empieza: 'persona',
         ...datos,
-        escena,
+        escena: antes ? { ...escena, mesaAntes: antes } : escena,
         decisiones,
       })
+      mesaPrevia = escena.mesa
     },
   }
 }
@@ -95,10 +108,20 @@ export function pedirCifra(
   correcto: number,
   porque: string,
   trampas: readonly Trampa[] = [],
+  { conSigno, tambien }: ComoSeEscribe = {},
 ): Decision {
   const utiles = trampas.filter(
     ({ valor }, i) =>
       valor !== correcto && trampas.findIndex((otra) => otra.valor === valor) === i,
   )
-  return { tipo: 'numero', regla, pregunta, correcto, porque, trampas: utiles }
+  return {
+    tipo: 'numero',
+    regla,
+    pregunta,
+    correcto,
+    porque,
+    trampas: utiles,
+    ...(conSigno && { conSigno }),
+    ...(tambien && { tambien }),
+  }
 }

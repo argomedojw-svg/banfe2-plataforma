@@ -30,6 +30,7 @@ export function listaDelProtocolo(lista: NumeroDeLista, totales?: Totales): Grup
 
 export const TALLER_DE_ORDENAMIENTO = crearTaller(ORDENAMIENTO, {
   Mesa: LoQueSeOye,
+  seCierra: true,
   Hoja: ({ hoja, alAnotar, mesa }) => (
     <TablasDeEnsayos
       grupos={([1, 2, 3] as const).map((lista) => listaDelProtocolo(lista, hoja.totales))}

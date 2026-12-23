@@ -4,8 +4,7 @@ import { escribirFuente } from '../../contenido/tipos'
 import type { Dicho, Paso, Razon } from '../../practica/tipos'
 import { CitaPlegada, Literal, NotaDelHueco } from '../estudio/Citas'
 
-function LoQueDice({ dicho }: { dicho: Dicho | null }) {
-  if (!dicho) return <p className="secundario">–</p>
+function LoQueDice({ dicho }: { dicho: Dicho }) {
   switch (dicho.clase) {
     case 'silencio':
       return <p className="secundario">No dice nada.</p>
@@ -54,12 +53,16 @@ export function Porque({ razon }: { razon: Razon }) {
 /** Un paso del guion: lo que se dice, lo que se hace, lo que se anota y por qué. */
 export function Carriles({ paso, callado = false }: { paso: Paso<unknown>; callado?: boolean }) {
   const { dice, hace, anota, razones } = paso
+  const dichos = [dice ?? []].flat()
   return (
     <dl className="carriles" aria-live={callado ? 'off' : 'polite'}>
       <div>
         <dt>Dice el evaluador</dt>
         <dd>
-          <LoQueDice dicho={dice} />
+          {dichos.length === 0 && <p className="secundario">–</p>}
+          {dichos.map((dicho, i) => (
+            <LoQueDice key={i} dicho={dicho} />
+          ))}
         </dd>
       </div>
       <div>

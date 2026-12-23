@@ -60,7 +60,7 @@ export async function aprender(page: Page, ruta: string): Promise<Aprendido> {
         throw new Error(`Ninguna respuesta vale en ${clave}`)
       }
       const paso = parseInt(texto('.mandos p.numero')) - 1
-      const escritas = [...anotado[paso]!.matchAll(/\d+([.,]\d+)?/g)].map(([una]) => una)
+      const escritas = [...anotado[paso]!.matchAll(/−?\d+([.,]\d+)?/g)].map(([una]) => una)
       const pocas = Array.from({ length: 30 }, (_, i) => `${i}`)
       for (const numero of [...escritas, ...pocas]) {
         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(cifra, numero)

@@ -46,6 +46,12 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^■ Clasificaciones semánticas$/,
     /^■ /,
   ],
+  '2 Descripción de las pruebas Juego de cartas': [/^■ Juego de cartas$/, /^■ /],
+  '2 Descripción de las pruebas Torre de Hanoi': [/^■ Torre de Hanoi$/, /^■ /],
+  '2 Descripción de las pruebas Metamemoria': [
+    /^■ Metamemoria$/,
+    /^CUESTIONARIO NEUROPSICOLÓGICO DE DAÑO FRONTAL$/,
+  ],
   '4 Laberintos': [/^1\. Laberintos$/, /^2\. Señalamiento autodirigido$/],
   '4 Señalamiento autodirigido': [
     /^2\. Señalamiento autodirigido$/,
@@ -75,7 +81,10 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^8\. Efecto Stroop Forma A$/,
   ],
   '4 Fluidez verbal': [/^9\. Fluidez verbal$/, /^10\. /],
+  '4 Juego de cartas': [/^10\. Juego de cartas$/, /^11\. /],
   '4 Selección de refranes': [/^11\. Selección de refranes$/, /^12\. /],
+  '4 Torre de Hanoi': [/^12\. Torre de Hanoi$/, /^13\. /],
+  '4 Metamemoria': [/^13\. Metamemoria$/, /^14\. /],
   '4 Cálculo de puntuaciones naturales': [
     /^CÁLCULO DE PUNTUACIONES NATURALES$/,
     /^CÁLCULO DE PUNTUACIONES NORMALIZADAS$/,

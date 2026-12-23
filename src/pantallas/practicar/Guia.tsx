@@ -16,6 +16,7 @@ import type { Montaje } from '../estudio/montaje'
 import { Carriles } from './Carriles'
 import { Escenario } from './Escenario'
 import { Marcador } from './Marcador'
+import { leerNumero, tecladoPara } from './numeros'
 import { ReglaDePasos } from './ReglaDePasos'
 
 /** Un paso que se resuelve, con las decisiones que se preguntan en él. */
@@ -105,26 +106,27 @@ function Opciones({
 
 function Cifra({
   resuelta,
+  conSigno,
   alComprobar,
 }: {
   resuelta: boolean
+  conSigno: boolean | undefined
   alComprobar: (valor: number | null) => void
 }) {
   const [texto, setTexto] = useState('')
-  const valor = Number(texto.trim().replace(',', '.'))
   return (
     <form
       className="cifra"
       onSubmit={(evento) => {
         evento.preventDefault()
-        if (!resuelta) alComprobar(texto.trim() === '' || Number.isNaN(valor) ? null : valor)
+        if (!resuelta) alComprobar(leerNumero(texto))
       }}
     >
       <label className="campo">
         <span className="solo-lector">Tu respuesta</span>
         <input
           className="entrada"
-          inputMode="decimal"
+          inputMode={tecladoPara(conSigno)}
           autoComplete="off"
           value={texto}
           readOnly={resuelta}
@@ -175,11 +177,13 @@ function Corregido({ correccion: { bien, puntos } }: { correccion: Correccion })
 
 
 function corregirCifra(
-  { correcto, porque, trampas, regla }: Extract<Decision, { tipo: 'numero' }>,
+  { correcto, tambien = [], porque, trampas, regla }: Extract<Decision, { tipo: 'numero' }>,
   valor: number | null,
 ): Correccion {
   if (valor === null) return { bien: false, puntos: [{ regla: null, texto: 'Escribe un número.' }] }
-  if (esLaMismaCifra(valor, correcto)) return { bien: true, puntos: [{ regla, texto: porque }] }
+  if ([correcto, ...tambien].some((una) => esLaMismaCifra(valor, una))) {
+    return { bien: true, puntos: [{ regla, texto: porque }] }
+  }
   const trampa = trampas.find((una) => esLaMismaCifra(valor, una.valor))
   const texto = trampa?.porque ?? 'Ese no es el resultado. Revisa la hoja y prueba otra vez.'
   return { bien: false, puntos: [{ regla: trampa?.regla ?? regla, texto }] }
@@ -342,6 +346,7 @@ export function Guia({
                 <Cifra
                   key={`${tramo}-${turno}`}
                   resuelta={correccion?.bien ?? false}
+                  conSigno={decision.conSigno}
                   alComprobar={comprobar}
                 />
               )}

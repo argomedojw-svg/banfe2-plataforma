@@ -1,0 +1,81 @@
+import type { Regla } from '../tipos'
+
+export const REGLAS_DE_HANOI = {
+  'hanoi.material': {
+    nombre: 'Material',
+    hacer: 'La torre con sus cuatro discos, lápiz, cronómetro y protocolo.',
+    fallo: 'Dejar a la vista el cuarto disco durante la primera tarea.',
+    cita: 'hanoi.material',
+    pantalla: 'mesa',
+  },
+  'hanoi.colocacion': {
+    nombre: 'La torre, a la izquierda de la persona',
+    hacer: 'Poner los discos en el poste de la izquierda visto desde la persona, el mayor abajo.',
+    fallo: 'Ponerlos a tu izquierda: para quien está enfrente es la derecha.',
+    cita: 'hanoi.colocacion',
+    pantalla: 'mesa',
+  },
+  'hanoi.edad': {
+    nombre: 'Tres discos o cuatro',
+    hacer: 'Con tres discos, desde los 6 años. Con cuatro, desde los 10.',
+    fallo: 'Aplicar la tarea de cuatro discos a quien tiene 8 o 9 años.',
+    cita: 'hanoi.edad',
+    pantalla: 'quien',
+  },
+  'hanoi.limite': {
+    nombre: 'Límite por edad',
+    hacer: 'Detener a los cinco minutos con 6 y 7 años, y a los cuatro desde los 8, en cada tarea.',
+    fallo: 'Dejar que termine porque ya le falta poco.',
+    cita: 'hanoi.limite',
+    pantalla: 'quien',
+  },
+  'hanoi.consigna': {
+    nombre: 'Consigna literal',
+    hacer: 'Decir la meta y las tres restricciones, señalando los postes.',
+    fallo: 'Añadir que lo haga en pocos movimientos o dar una pista del primero.',
+    cita: 'hanoi.consigna',
+    pantalla: 'consigna',
+  },
+  'hanoi.consigna-4': {
+    nombre: 'La frase de los cuatro discos',
+    hacer: 'Colocar la torre de cuatro y decir que hará lo mismo.',
+    fallo: 'Repetir toda la consigna o explicar cómo se resuelve.',
+    cita: 'hanoi.consigna-4',
+    pantalla: 'consigna',
+  },
+  'hanoi.movimientos': {
+    nombre: 'Todos los movimientos cuentan',
+    hacer: 'Contar cada paso de un poste a otro hasta llegar a la meta, también los que regresan.',
+    fallo: 'Descontar los que deshacen o los que rompen una regla.',
+    cita: 'hanoi.movimientos',
+    pantalla: 'registro',
+  },
+  'hanoi.tipo-1': {
+    nombre: 'Error tipo 1',
+    hacer: 'Contar uno cada vez que mueva más de un disco a la vez.',
+    fallo: 'Contar un error por cada disco que llevaba.',
+    cita: 'hanoi.tipo-1',
+    pantalla: 'registro',
+  },
+  'hanoi.tipo-2': {
+    nombre: 'Error tipo 2',
+    hacer: 'Contar uno cada vez que ponga un disco encima de otro más pequeño.',
+    fallo: 'Confundirlo con el tipo 1, o no contarlo si lo corrige enseguida.',
+    cita: 'hanoi.tipo-2',
+    pantalla: 'registro',
+  },
+  'hanoi.tiempo': {
+    nombre: 'Tiempo de cada tarea',
+    hacer: 'Medir cada tarea por separado y anotarla en segundos.',
+    fallo: 'Sumar los dos tiempos o anotar los minutos como si fueran cientos.',
+    cita: 'hanoi.tiempo',
+    pantalla: 'calificacion',
+  },
+  'hanoi.minimo': {
+    nombre: 'El mínimo: 7 y 15',
+    hacer: 'Leer los movimientos junto al mínimo. Con cuatro discos es 15, aunque esté impreso 14.',
+    fallo: 'Pensar que 15 movimientos tienen uno de más.',
+    cita: 'hanoi.minimo',
+    pantalla: 'calificacion',
+  },
+} as const satisfies Record<`hanoi.${string}`, Regla>

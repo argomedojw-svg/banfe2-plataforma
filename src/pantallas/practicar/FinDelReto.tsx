@@ -5,10 +5,10 @@ import type { IdSubprueba } from '../../contenido/tipos'
 import { estudio, useEstudio, type RetoHecho } from '../../estudio'
 import { reglasDeComparacion } from '../../estudio/progreso'
 import { describirGrupo, tablaA, type Variable } from '../../motor'
-import { codigoDe, grupoDe, seSumaTalCual } from '../../practica/codigos'
+import { grupoDe, nombrarCodigos, seSumaTalCual } from '../../practica/codigos'
 import type { Comparacion, DatosDelCaso, Diferencia } from '../../practica/tipos'
 import { Marca } from '../../ui/Marca'
-import { contar } from '../../ui/textos'
+import { contar, escribirNumero } from '../../ui/textos'
 import { CitaPlegada } from '../estudio/Citas'
 import { rutaDeRepaso } from '../estudio/rutas'
 
@@ -69,9 +69,10 @@ function Consecuencias({
   const grupo = grupoDe(caso.persona)
   const escribir = (variable: Variable, valores: readonly number[]) => {
     if (valores.length === 0) return 'en blanco'
-    if (seSumaTalCual(grupo, variable)) return `${valores.join(' o ')}, se suma tal cual`
-    const codigos = valores.map((valor) => codigoDe(grupo, variable, valor) ?? 'ninguno')
-    return `${valores.join(' o ')} → código ${codigos.join(' o ')}`
+    const natural = valores.map(escribirNumero).join(' o ')
+    return seSumaTalCual(grupo, variable)
+      ? `${natural}, se suma tal cual`
+      : `${natural} → ${nombrarCodigos(grupo, variable, valores)}`
   }
   return (
     <table className="consecuencias">

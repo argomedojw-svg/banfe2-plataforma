@@ -82,6 +82,14 @@ export type IdFigura =
   | 'fluidez-edades'
   | 'refranes-hoja'
   | 'refranes-puntos'
+  | 'juego-mesa'
+  | 'juego-registro'
+  | 'juego-calificacion'
+  | 'hanoi-inicio-fin'
+  | 'hanoi-minimo'
+  | 'hanoi-errores'
+  | 'metamemoria-hoja'
+  | 'metamemoria-errores'
 
 /** Situaciones que el manual no resuelve. */
 export type IdSilencio = keyof typeof import('./silencios').SILENCIOS
@@ -129,7 +137,10 @@ export type IdSubprueba =
   | 'semanticas'
   | 'stroop-a'
   | 'fluidez'
+  | 'juego'
   | 'refranes'
+  | 'hanoi'
+  | 'metamemoria'
   | 'visoespacial'
   | 'stroop-b'
 

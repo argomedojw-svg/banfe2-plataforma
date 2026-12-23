@@ -220,6 +220,7 @@
 /* La raya con la que se cruza en el papel lo que no se aplica. */
 .lista-tachada {
   display: flex;
+  max-width: none;
   align-items: center;
   gap: 0.75rem;
   color: var(--anotado);
@@ -1280,6 +1281,75 @@
 
 .opcion-que-vale + .opcion-que-vale {
   margin-top: 0.5rem;
+}
+
+/* ---------- Metamemoria: la predicción encima; el total y el error, debajo ---------- */
+
+.tabla-de-ensayos [data-cifras] > :is(th, td) {
+  font-weight: 700;
+}
+
+.tabla-de-ensayos [data-cifras] > th {
+  padding-inline: 0.625rem;
+  text-align: start;
+}
+
+.tabla-de-ensayos :not([data-cifras]) + [data-cifras],
+.tabla-de-ensayos [data-cifras] + :not([data-cifras]) {
+  border-top: 1.5px solid var(--impreso);
+}
+
+.tabla-de-ensayos input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  text-align: center;
+}
+
+/* Nueve palabras y tres filas de cifras: algo más bajas que las listas de siete. */
+.hoja-metamemoria .tabla-de-ensayos tbody :is(th, td) {
+  height: 1.75rem;
+}
+
+.hoja-metamemoria .tabla-de-ensayos:has(button) tbody :is(th, td) {
+  height: 2.125rem;
+}
+
+.predicho-y-recordado {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.predicho-y-recordado p {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 1.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.predicho-y-recordado .resta-de-prediccion {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.cuadros {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.1875rem;
+}
+
+.cuadros > span {
+  height: 1rem;
+  border: 1px solid var(--linea);
+}
+
+.cuadros > [data-llena] {
+  border-color: var(--impreso);
+  background: var(--impreso);
 }
 
 /* ---------- Lo que se oye ---------- */

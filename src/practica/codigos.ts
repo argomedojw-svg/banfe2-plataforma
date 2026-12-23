@@ -32,6 +32,16 @@ export function codigoDe(grupo: GrupoNormativo, variable: Variable, valor: numbe
   return celda?.codigo ?? null
 }
 
+/** «código 4», «código 4 o 5», o «sin código» si la tabla no tiene celda para ese valor. */
+export function nombrarCodigos(
+  grupo: GrupoNormativo,
+  variable: Variable,
+  valores: readonly number[],
+): string {
+  const codigos = valores.map((valor) => codigoDe(grupo, variable, valor))
+  return codigos.includes(null) ? 'sin código' : `código ${codigos.join(' o ')}`
+}
+
 export function nombrarGrupo(persona: Persona): string {
   return describirGrupo(grupoDe(persona))
 }

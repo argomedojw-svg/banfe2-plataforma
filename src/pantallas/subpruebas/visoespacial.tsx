@@ -23,6 +23,7 @@ export const nivelDelProtocolo = (nivel: NivelVisoespacial): GrupoDeEnsayos => (
 
 export const TALLER_DE_VISOESPACIAL = crearTaller(VISOESPACIAL, {
   Mesa: LaminaSenalada,
+  seCierra: true,
   Hoja: ({ hoja, alAnotar, mesa }) => (
     <div className="hoja hoja-visoespacial">
       <TablasDeEnsayos

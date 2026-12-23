@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { FICHAS } from '../src/contenido/fichas'
 import {
   calificarCartas,
   CARTAS_BASE,
@@ -8,9 +9,27 @@ import {
   type Letra,
 } from '../src/motor/subpruebas/cartas'
 import { clasificarFluidez, contarFluidez } from '../src/motor/subpruebas/fluidez'
-import { calificarJuego } from '../src/motor/subpruebas/juegoDeCartas'
+import {
+  calificarHanoi,
+  minimoDeHanoi,
+  moverDiscos,
+  POSTES,
+  torreInicial,
+  type DiscosDeHanoi,
+  type MovimientoDeHanoi,
+  type Poste,
+  type Torres,
+} from '../src/motor/subpruebas/hanoi'
+import {
+  BLOQUES,
+  calificarJuego,
+  CARTAS_POR_BLOQUE,
+  contarJugadas,
+  jugar,
+  type BloqueDePuntos,
+} from '../src/motor/subpruebas/juegoDeCartas'
 import { calificarLaberintos, pasaDeLaMitad } from '../src/motor/subpruebas/laberintos'
-import { calificarMetamemoria } from '../src/motor/subpruebas/metamemoria'
+import { calificarMetamemoria, calificarRecuerdo } from '../src/motor/subpruebas/metamemoria'
 import { calificarRefranes, puntosDeRefran, REFRANES } from '../src/motor/subpruebas/refranes'
 import { calificarSemanticas, LAMINA_3 } from '../src/motor/subpruebas/semanticas'
 import { calificarSenalamiento, sonContiguas } from '../src/motor/subpruebas/senalamiento'
@@ -265,6 +284,130 @@ describe('juego de cartas', () => {
     expect(() => calificarJuego([1, 0, 0, 0, 0], [2, 0, 0, 0, 0])).toThrow(/Bloque 1/)
     expect(calificarJuego([0, 0, 0, 0, 0], [0, 0, 0, 0, 0]).porcentajeDeRiesgo).toBeNull()
   })
+
+  const entero = (bloque: BloqueDePuntos) => Array.from({ length: CARTAS_POR_BLOQUE }, () => bloque)
+
+  it('el castigo sale de la posición: la primera de cada bloque es un 0', () => {
+    expect(jugar([1, 2, 3, 4, 5]).map(({ castigo }) => castigo)).toEqual([0, 0, 0, 0, 0])
+    expect(jugar([5, 3, 5, 4, 5, 4])).toEqual([
+      { bloque: 5, posicion: 1, castigo: 0 },
+      { bloque: 3, posicion: 1, castigo: 0 },
+      { bloque: 5, posicion: 2, castigo: 12 },
+      { bloque: 4, posicion: 1, castigo: 0 },
+      { bloque: 5, posicion: 3, castigo: 0 },
+      { bloque: 4, posicion: 2, castigo: 8 },
+    ])
+  })
+
+  it('a mayor valor, castigos mayores y más frecuentes, como dice el manual', () => {
+    const castigos = BLOQUES.map((bloque) => contarJugadas(jugar(entero(bloque))).castigos)
+    expect(castigos.map((uno, i) => uno[i])).toEqual([2, 4, 6, 8, 10])
+  })
+
+  it('agotar un bloque deja los puntos que dice la ficha', () => {
+    const saldos = BLOQUES.map((bloque) => {
+      const { cartas, castigos } = contarJugadas(jugar(entero(bloque)))
+      return calificarJuego(cartas, castigos).puntuacionTotal
+    })
+    expect(saldos).toEqual([14, 24, 24, 8, -30])
+    expect(JSON.stringify(FICHAS.juego)).toContain('+14, +24, +24, +8 y −30 puntos')
+  })
+
+  it('la última carta del bloque 4 es dudosa: vale 0 o quita 8', () => {
+    expect(jugar(entero(4)).at(-1)!.castigo).toBe(0)
+    expect(jugar(entero(4), { ultimaDelCuatro: 8 }).at(-1)!.castigo).toBe(8)
+  })
+
+  it('un bloque no tiene más de 18 cartas', () => {
+    expect(() => jugar([...entero(5), 5])).toThrow(/Bloque 5/)
+  })
+
+  it('cuenta los puntos de la tabla que trae el manual como ejemplo', () => {
+    const tabla: [BloqueDePuntos, boolean][] = [
+      [1, false],
+      [2, false],
+      [5, false],
+      [3, true],
+      [4, false],
+      [1, false],
+      [1, false],
+      [2, false],
+      [3, true],
+      [4, false],
+      [4, true],
+    ]
+    expect(contarJugadas(tabla.map(([bloque, castigo]) => ({ bloque, castigo })))).toEqual({
+      cartas: [3, 2, 2, 3, 1],
+      castigos: [0, 0, 2, 1, 0],
+    })
+  })
+})
+
+describe('torre de Hanoi', () => {
+  /** «AC AB»: el disco de arriba, de un poste a otro. */
+  const leer = (texto: string): MovimientoDeHanoi[] =>
+    texto.split(' ').map((uno) => ({ de: uno[0] as Poste, a: uno[1] as Poste, discos: 1 }))
+
+  /** Los movimientos permitidos más cortos hasta el poste C, buscándolos todos. */
+  function masCorta(discos: DiscosDeHanoi): number {
+    const inicio = torreInicial(discos)
+    const vistas = new Set([JSON.stringify(inicio)])
+    let frente: Torres[] = [inicio]
+    for (let pasos = 0; frente.length > 0; pasos++) {
+      if (frente.some(({ C }) => C.length === discos)) return pasos
+      frente = frente.flatMap((torres) =>
+        POSTES.flatMap((de) => POSTES.map((a) => ({ de, a, discos: 1 })))
+          .filter(({ de, a }) => de !== a && torres[de].length > 0)
+          .map((movimiento) => moverDiscos(torres, movimiento))
+          .filter(({ tipo2, quedan }) => {
+            const clave = JSON.stringify(quedan)
+            if (tipo2 || vistas.has(clave)) return false
+            vistas.add(clave)
+            return true
+          })
+          .map(({ quedan }) => quedan),
+      )
+    }
+    return Infinity
+  }
+
+  it.each([
+    [3, 7, 'AC AB CB AC BA BC AC'],
+    [4, 15, 'AB AC BC AB CA CB AB AC BC BA CA BC AB AC BC'],
+  ] as const)('con %i discos, el mínimo son %i movimientos y no menos', (discos, minimo, solucion) => {
+    expect(minimoDeHanoi(discos)).toBe(minimo)
+    expect(masCorta(discos)).toBe(minimo)
+    expect(calificarHanoi(discos, leer(solucion))).toMatchObject({
+      movimientos: minimo,
+      tipo1: 0,
+      tipo2: 0,
+      completa: true,
+    })
+  })
+
+  it('mover dos discos a la vez es un error de tipo 1, y un solo movimiento', () => {
+    const { movimientos, tipo1, tipo2, hechos } = calificarHanoi(3, [{ de: 'A', a: 'C', discos: 2 }])
+    expect({ movimientos, tipo1, tipo2 }).toEqual({ movimientos: 1, tipo1: 1, tipo2: 0 })
+    expect(hechos[0]!.quedan).toMatchObject({ A: [3], C: [2, 1] })
+  })
+
+  it('poner uno grande sobre uno pequeño es un error de tipo 2', () => {
+    const { tipo1, tipo2, completa } = calificarHanoi(3, leer('AC AC'))
+    expect({ tipo1, tipo2, completa }).toEqual({ tipo1: 0, tipo2: 1, completa: false })
+  })
+
+  it('mover uno con otro en la mano se cuenta aparte: el manual no dice de qué tipo es', () => {
+    const enLaMano = calificarHanoi(3, [
+      { de: 'A', a: 'mano', discos: 1 },
+      { de: 'A', a: 'B', discos: 1 },
+      { de: 'mano', a: 'C', discos: 1 },
+    ])
+    expect(enLaMano).toMatchObject({ movimientos: 2, tipo1: 0, tipo2: 0, conOtroEnLaMano: 1 })
+  })
+
+  it('no se puede llevar lo que no hay', () => {
+    expect(() => calificarHanoi(3, leer('BC'))).toThrow(/de B a C/)
+  })
 })
 
 describe('metamemoria', () => {
@@ -284,6 +427,21 @@ describe('metamemoria', () => {
       diferencias: [-1, -1, 1, 2, 2],
       positivos: 5,
       negativos: 2,
+    })
+  })
+
+  it('solo suman las palabras de la lista, una vez cada una', () => {
+    const [primero, segundo, tercero] = calificarRecuerdo([
+      ['Pera', 'Perro', 'Tubo'],
+      ['Perro', 'Pera', 'Tubo', 'Vaca'],
+      ['Vaca', 'Mano', 'Vaca'],
+    ])
+    expect(primero).toEqual({ tipos: ['de la lista', 'intrusión', 'de la lista'], recordadas: 2 })
+    expect(segundo).toMatchObject({ recordadas: 3 })
+    expect(segundo!.tipos[0]).toBe('perseveración')
+    expect(tercero).toEqual({
+      tipos: ['de la lista', 'de la lista', 'perseveración'],
+      recordadas: 2,
     })
   })
 })

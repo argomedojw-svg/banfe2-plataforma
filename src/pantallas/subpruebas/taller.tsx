@@ -32,11 +32,13 @@ export function crearTaller<C extends DatosDelCaso, M, H extends HojaConTotales>
         puntuaciones: puntuacionesDe(caso.persona, resumen, pasos.at(-1)!.escena.hoja.totales),
         ...(mesaEnFicha && { mesaEnFicha }),
         dibujar({ paso, anotado }) {
-          const { mesa, hoja, segundo } = pasos[paso]!.escena
+          const { mesa, mesaAntes, hoja, segundo } = pasos[paso]!.escena
+          const resuelto = anotado === 'todo'
           const antes = pasos[paso - 1]?.escena.hoja ?? enBlanco(caso)
+          const enLaMesa = resuelto ? mesa : (mesaAntes ?? mesa)
           return {
-            mesa: mesa && <Mesa caso={caso} mesa={mesa} />,
-            hoja: <Hoja caso={caso} hoja={anotado === 'todo' ? hoja : antes} />,
+            mesa: enLaMesa && <Mesa caso={caso} mesa={enLaMesa} />,
+            hoja: <Hoja caso={caso} hoja={resuelto ? hoja : antes} />,
             segundo,
           }
         },

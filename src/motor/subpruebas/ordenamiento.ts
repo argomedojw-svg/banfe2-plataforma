@@ -1,3 +1,5 @@
+import { clasificarPalabras, type TipoDePalabra } from './palabras'
+
 /** Una lista del protocolo: sus palabras en el orden en que se leen. */
 export type ListaDePalabras = readonly string[]
 
@@ -13,7 +15,7 @@ export const ENSAYOS_POR_LISTA = 5
 
 export interface PalabraDicha {
   palabra: string
-  tipo: 'de la lista' | 'intrusión' | 'perseveración'
+  tipo: TipoDePalabra
   /** Empieza por una letra anterior a la de la palabra de la lista que dijo antes. */
   desordenada: boolean
 }
@@ -47,22 +49,16 @@ export function calificarLista(
   ensayos: readonly (readonly string[])[],
 ): CalificacionDeLista {
   const correcta = ordenar(lista)
-  const intrusas = new Set<string>()
-  const calificados = ensayos.map((dichas) => {
-    const enEsteEnsayo = new Set<string>()
-    const deAntes = new Set(intrusas)
+  const clases = clasificarPalabras(lista, ensayos)
+  const calificados = ensayos.map((dichas, i) => {
     let anterior: string | null = null
-    const palabras = dichas.map((palabra): PalabraDicha => {
-      const esDeLaLista = lista.includes(palabra)
-      const repetida = enEsteEnsayo.has(palabra) || deAntes.has(palabra)
-      enEsteEnsayo.add(palabra)
-      if (!esDeLaLista) intrusas.add(palabra)
-      if (repetida) return { palabra, tipo: 'perseveración', desordenada: false }
-      if (!esDeLaLista) return { palabra, tipo: 'intrusión', desordenada: false }
+    const palabras = dichas.map((palabra, j): PalabraDicha => {
+      const tipo = clases[i]![j]!
+      if (tipo !== 'de la lista') return { palabra, tipo, desordenada: false }
       const desordenada =
         anterior !== null && alfabeto.compare(inicial(palabra), inicial(anterior)) < 0
       anterior = palabra
-      return { palabra, tipo: 'de la lista', desordenada }
+      return { palabra, tipo, desordenada }
     })
     const lograda =
       dichas.length === correcta.length && dichas.every((palabra, i) => palabra === correcta[i])

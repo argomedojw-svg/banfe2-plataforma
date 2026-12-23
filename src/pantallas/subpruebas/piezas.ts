@@ -22,4 +22,6 @@ export interface Piezas<C, M, H> {
   Hoja: ComponentType<PropsDeHoja<C, M, H>>
   /** Si en la ficha el ejemplo se entiende mejor viendo también la mesa. */
   mesaEnFicha?: true
+  /** Si al calificar ya no se puede corregir lo anotado: cada ensayo se cerró al terminarlo. */
+  seCierra?: true
 }

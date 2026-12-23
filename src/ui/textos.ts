@@ -45,7 +45,7 @@ export function escribirReloj(segundos: number): string {
   return `${Math.floor(enteros / 60)}:${String(enteros % 60).padStart(2, '0')}`
 }
 
-/** Con punto decimal, como el manual, y dos decimales como mucho. */
+/** Con punto decimal, como el manual, dos decimales como mucho y su signo menos: «−12». */
 export function escribirNumero(valor: number): string {
-  return String(Math.round(valor * 100) / 100)
+  return String(Math.round(valor * 100) / 100).replace('-', '−')
 }

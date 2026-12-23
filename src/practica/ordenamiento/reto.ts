@@ -46,7 +46,10 @@ export const RETO_DE_ORDENAMIENTO: Reto<CasoDeOrdenamiento, MesaDeVoz, HojaDeEns
     const hecho = ensayoDe(caso, momento)
     if (!hecho) return null
     const { lista, dichas, aparte } = hecho
-    if (segundo === null) return { ...SILENCIO, lee: LISTAS[lista] }
+    if (segundo === null) {
+      // Al decidir, nadie habla: verte leer la lista otra vez daría la respuesta.
+      return momento % 2 === 1 ? { ...SILENCIO, lee: LISTAS[lista] } : SILENCIO
+    }
     const cuantas = Math.floor((segundo - ANTES) / PASO) + 1
     return {
       ...SILENCIO,

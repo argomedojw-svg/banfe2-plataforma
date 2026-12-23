@@ -2,12 +2,24 @@ import type { ReactNode } from 'react'
 import { anotarEnsayo, claveDe, leerClave, type HojaDeEnsayos } from '../../practica/ensayos'
 import { QuitarElUltimo } from './Lamina1'
 
+/** Una fila con un número por ensayo: «Predicción», «Total». */
+export interface FilaDeCifras {
+  nombre: string
+  cifras: Readonly<Record<string, number | null | undefined>>
+  /** Si en el ensayo abierto la escribe quien evalúa. */
+  alEscribir?: ((clave: string, cifra: number | null) => void) | undefined
+}
+
 /** Lo impreso en el protocolo para una lista o un nivel. */
 export interface GrupoDeEnsayos {
   numero: number
-  titulo: string
-  filas: readonly { nombre: string; impreso: number }[]
+  titulo: ReactNode
+  /** `impreso`, el número que el protocolo trae junto al nombre. */
+  filas: readonly { nombre: string; impreso?: number }[]
   ensayos: number
+  /** Encima y debajo de los nombres. */
+  arriba?: readonly FilaDeCifras[]
+  abajo?: readonly FilaDeCifras[]
   pie?: ReactNode
 }
 
@@ -15,9 +27,33 @@ export interface GrupoDeEnsayos {
 const lugaresDe = (dicho: readonly string[], nombre: string) =>
   dicho.flatMap((uno, i) => (uno === nombre ? [i + 1] : [])).join(', ')
 
+/** Se escribe mientras la persona contesta: solo cifras, sin nada que comprobar después. */
+function CasillaDeCifra({
+  rotulo,
+  cifra,
+  alEscribir,
+}: {
+  rotulo: string
+  cifra: number | null | undefined
+  alEscribir: (cifra: number | null) => void
+}) {
+  return (
+    <input
+      aria-label={rotulo}
+      inputMode="numeric"
+      autoComplete="off"
+      value={cifra ?? ''}
+      onChange={(evento) => {
+        const cifras = evento.target.value.replace(/\D/g, '').slice(0, 2)
+        alEscribir(cifras === '' ? null : Number(cifras))
+      }}
+    />
+  )
+}
+
 /** Una lista del protocolo: sus palabras, el número impreso y una columna por ensayo. */
 function Tabla({
-  grupo: { numero, titulo, filas, ensayos, pie },
+  grupo: { numero, titulo, filas, ensayos, arriba = [], abajo = [], pie },
   hoja,
   alAnotar,
 }: {
@@ -31,11 +67,32 @@ function Tabla({
   const ajenas = new Set(
     columnas.flatMap((clave) => hoja.ensayos[clave] ?? []).filter((una) => !impresas.includes(una)),
   )
-  const fila = (nombre: string, impreso: number | null) => (
+  const deCifras = ({ nombre, cifras, alEscribir }: FilaDeCifras) => (
+    <tr key={nombre} data-cifras>
+      <th scope="row">{nombre}</th>
+      {columnas.map((clave, i) => {
+        const abierta = clave === hoja.abierto
+        return (
+          <td key={clave} className="anotado" data-abierta={abierta || undefined}>
+            {abierta && alEscribir ? (
+              <CasillaDeCifra
+                rotulo={`${nombre}, ensayo ${i + 1}`}
+                cifra={cifras[clave]}
+                alEscribir={(cifra) => alEscribir(clave, cifra)}
+              />
+            ) : (
+              cifras[clave]
+            )}
+          </td>
+        )
+      })}
+    </tr>
+  )
+  const fila = (nombre: string, impreso?: number, ajena = false) => (
     <tr key={nombre}>
-      <th scope="row" className={impreso === null ? 'anotado' : undefined}>
+      <th scope="row" className={ajena ? 'anotado' : undefined}>
         <span>
-          {nombre} {impreso !== null && <small>({impreso})</small>}
+          {nombre} {impreso !== undefined && <small>({impreso})</small>}
         </span>
       </th>
       {columnas.map((clave) => {
@@ -75,8 +132,10 @@ function Tabla({
           </tr>
         </thead>
         <tbody>
+          {arriba.map(deCifras)}
           {filas.map(({ nombre, impreso }) => fila(nombre, impreso))}
-          {[...ajenas].map((nombre) => fila(nombre, null))}
+          {[...ajenas].map((nombre) => fila(nombre, undefined, true))}
+          {abajo.map(deCifras)}
         </tbody>
       </table>
       {pie}

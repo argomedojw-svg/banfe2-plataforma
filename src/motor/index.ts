@@ -68,11 +68,49 @@ export {
   type PalabraDeFluidez,
 } from './subpruebas/fluidez'
 export {
+  calificarHanoi,
+  EDAD_DE_CUATRO_DISCOS,
+  minimoDeHanoi,
+  moverDiscos,
+  POSTES,
+  torreInicial,
+  type CalificacionHanoi,
+  type DiscosDeHanoi,
+  type Lugar,
+  type MovimientoDeHanoi,
+  type MovimientoHecho,
+  type Poste,
+  type Torres,
+} from './subpruebas/hanoi'
+export {
+  BLOQUES,
+  calificarJuego,
+  CARTAS_POR_BLOQUE,
+  CASILLAS_DEL_JUEGO,
+  castigoDeBloque,
+  contarJugadas,
+  jugar,
+  LIMITE_DEL_JUEGO,
+  type BloqueDePuntos,
+  type CalificacionJuego,
+  type Jugada,
+  type PorBloque,
+} from './subpruebas/juegoDeCartas'
+export {
   calificarLaberintos,
   pasaDeLaMitad,
   type CalificacionLaberintos,
   type FilaDeLaberinto,
 } from './subpruebas/laberintos'
+export {
+  calificarMetamemoria,
+  calificarRecuerdo,
+  ENSAYOS_DE_METAMEMORIA,
+  PALABRAS_DE_METAMEMORIA,
+  type CalificacionMetamemoria,
+  type EnsayoDeMetamemoria,
+  type RecuerdoCalificado,
+} from './subpruebas/metamemoria'
 export {
   calificarLista,
   ENSAYOS_POR_LISTA,
@@ -82,6 +120,7 @@ export {
   type NumeroDeLista,
   type PalabraDicha,
 } from './subpruebas/ordenamiento'
+export type { TipoDePalabra } from './subpruebas/palabras'
 export {
   calificarRefranes,
   LIMITE_DE_REFRANES,

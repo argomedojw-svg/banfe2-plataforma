@@ -11,7 +11,7 @@ const VELOCIDADES = [0.5, 1, 2] as const
 
 /** Tiempo para leer un paso. Las cartas de rutina pasan más deprisa. */
 function tiempoDeLectura({ hace, anota, razones, dice, clave }: Paso<unknown>): number {
-  const literal = dice?.clase === 'literal' ? 1 : 0
+  const literal = [dice ?? []].flat().some(({ clase }) => clase === 'literal')
   const texto = [hace, anota, ...razones.map((razon) => razon.texto)].join(' ')
   const palabras = texto.split(/\s+/).length
   return clave || literal ? 1500 + palabras * 260 : 1000 + palabras * 60
@@ -58,7 +58,10 @@ export function Demostracion({ montaje }: { montaje: Montaje }) {
   const avanzar = useEffectEvent(() => irA(indice + 1))
   useEffect(() => {
     if (!reproduciendo) return
-    const espera = setTimeout(avanzar, tiempoDeLectura(paso) / velocidad)
+    const espera = setTimeout(
+      avanzar,
+      Math.max(tiempoDeLectura(paso) / velocidad, paso.dura ?? 0),
+    )
     return () => clearTimeout(espera)
   }, [reproduciendo, paso, velocidad])
 

@@ -1,7 +1,10 @@
 import type { IdSubprueba } from '../tipos'
 import { REGLAS_DE_CARTAS } from './cartas'
 import { REGLAS_DE_FLUIDEZ } from './fluidez'
+import { REGLAS_DE_HANOI } from './hanoi'
+import { REGLAS_DE_JUEGO } from './juego'
 import { REGLAS_DE_LABERINTOS } from './laberintos'
+import { REGLAS_DE_METAMEMORIA } from './metamemoria'
 import { REGLAS_DE_ORDENAMIENTO } from './ordenamiento'
 import { REGLAS_DE_REFRANES } from './refranes'
 import { REGLAS_DE_RESTA } from './resta'
@@ -25,7 +28,10 @@ export const REGLAS = {
   ...REGLAS_DE_SEMANTICAS,
   ...REGLAS_DE_STROOP_A,
   ...REGLAS_DE_FLUIDEZ,
+  ...REGLAS_DE_JUEGO,
   ...REGLAS_DE_REFRANES,
+  ...REGLAS_DE_HANOI,
+  ...REGLAS_DE_METAMEMORIA,
   ...REGLAS_DE_VISOESPACIAL,
   ...REGLAS_DE_STROOP_B,
 }

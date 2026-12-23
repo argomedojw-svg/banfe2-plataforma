@@ -5,6 +5,7 @@ import type { Definicion } from './definicion'
 import {
   Cotejo,
   reglasDeDecision,
+  type ComoSeEscribe,
   type Comparacion,
   type DatosDelCaso,
   type Decision,
@@ -20,7 +21,7 @@ export interface HojaConTotales {
 }
 
 /** Un dato que se calcula al calificar, con los errores de cuenta que se pueden reconocer. */
-export interface Total {
+export interface Total extends ComoSeEscribe {
   clave: string
   rotulo: string
   valor: number
@@ -227,10 +228,10 @@ function cotejarTotales(
   suyos: Totales,
   { conLaHojaBuena }: { conLaHojaBuena: Totales },
 ): void {
-  for (const { clave, rotulo, valor, regla, porque, trampas = [] } of correctos) {
+  for (const { clave, rotulo, valor, regla, porque, trampas = [], tambien = [] } of correctos) {
     const suyo = suyos[clave]
     const escrito = (otro: number) => typeof suyo === 'number' && esLaMismaCifra(suyo, otro)
-    if (escrito(valor)) {
+    if ([valor, ...tambien].some(escrito)) {
       cotejo.bien(regla)
       continue
     }

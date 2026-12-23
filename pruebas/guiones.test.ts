@@ -3,6 +3,7 @@ import { calificarLaberintos } from '../src/motor'
 import { PRACTICAS } from '../src/practica'
 import { CASOS_DE_CARTAS } from '../src/practica/cartas/casos'
 import { elegidasPorDefecto, guionDeCartas, pieDe } from '../src/practica/cartas/guion'
+import { abrirGuion, no, preguntar, si } from '../src/practica/guion'
 import { CASOS_DE_LABERINTOS, filaDe, limiteDe } from '../src/practica/laberintos/casos'
 import {
   compararLaberintos,
@@ -48,6 +49,31 @@ describe.each(GUIONES)('guion de %s', (_, pasos) => {
         expect(texto).not.toMatch(/undefined|null|NaN|\$\{| {2}/)
       }
     }
+  })
+})
+
+describe('mientras se decide', () => {
+  const REGLA = 'hanoi.consigna'
+  const decision = preguntar(REGLA, '¿Qué haces?', si('Esto', 'Sí.'), no('Lo otro', 'No.'))
+  const razones = [{ texto: 'Porque sí.', regla: REGLA }] as const
+
+  /** La mesa que se ve en el segundo paso antes de contestar. */
+  function mesaAlDecidir(empieza: 'persona' | 'evaluador', mesaAntes?: string) {
+    const guion = abrirGuion<string, null>({ mesa: 'antes', hoja: null, segundo: null })
+    guion.paso({ donde: '', titulo: '', razones })
+    guion.poner({ mesa: 'después' })
+    guion.paso({ donde: '', titulo: '', razones, empieza, decision, ...(mesaAntes && { mesaAntes }) })
+    const { mesa, mesaAntes: previa } = guion.pasos[1]!.escena
+    return previa ?? mesa
+  }
+
+  it('si actúa el evaluador, la mesa no adelanta lo que hará', () => {
+    expect(mesaAlDecidir('evaluador')).toBe('antes')
+    expect(mesaAlDecidir('evaluador', 'otra')).toBe('otra')
+  })
+
+  it('si actúa la persona, se ve lo que hizo: sobre eso se decide', () => {
+    expect(mesaAlDecidir('persona')).toBe('después')
   })
 })
 
