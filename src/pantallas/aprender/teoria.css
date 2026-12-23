@@ -748,6 +748,16 @@
     width: 34%;
   }
 
+  .tabla-del-caso {
+    font-size: var(--menor);
+    font-stretch: 92%;
+  }
+
+  .tabla-del-caso th,
+  .tabla-del-caso td {
+    padding-right: 0.5rem;
+  }
+
   .tabla-sensibilidad {
     table-layout: fixed;
   }
@@ -772,5 +782,25 @@
   /* La barra más larga no toca la columna siguiente. */
   .cifra-con-barra {
     padding-right: 12%;
+  }
+}
+
+/* Celulares muy estrechos, o una computadora con la página ampliada al 400 %. */
+@media (max-width: 24rem) {
+  .tabla-de-areas thead th {
+    width: 3.875rem;
+    font-stretch: 62%;
+  }
+
+  .tabla-de-areas tbody th {
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    padding-right: 0.25rem;
+    font-stretch: 72%;
+  }
+
+  .quien-hace th,
+  .quien-hace td {
+    padding-right: 0.25rem;
+    font-stretch: 76%;
   }
 }

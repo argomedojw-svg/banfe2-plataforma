@@ -97,7 +97,8 @@ test('cada pantalla se abre con su título y cabe a lo ancho, también en un cel
     await page.goto(`/#${ruta}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo)
     await expect(page).toHaveTitle(`${titulo} · BANFE-2`)
-    for (const width of [ancho, 390]) {
+    // 320 px es también lo que queda en una computadora al ampliar la página al 400 %.
+    for (const width of [ancho, 390, 320]) {
       await page.setViewportSize({ width, height: 900 })
       const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       expect(sobra, `${ruta} a ${width} px`).toBeLessThanOrEqual(0)
@@ -116,6 +117,45 @@ test('se llega a todo con el teclado y el foco sigue a la pantalla', async ({ pa
   await expect(page.getByRole('link', { name: 'Nueva evaluación' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Nueva evaluación' })).toBeFocused()
+})
+
+test('al recorrer con el tabulador, los mandos fijos nunca tapan lo enfocado', async ({ page }) => {
+  /** Qué parte de lo enfocado se ve: se mira en nueve puntos. */
+  const seVe = () =>
+    page.evaluate(() => {
+      const e = document.activeElement
+      if (!e || e === document.body) return null
+      const { left, top, width, height } = e.getBoundingClientRect()
+      const partes = [0.15, 0.5, 0.85]
+      const vistos = partes.flatMap((x) =>
+        partes.filter((y) => {
+          const encima = document.elementFromPoint(left + width * x, top + height * y)
+          return encima && (e.contains(encima) || e.closest('label')?.contains(encima))
+        }),
+      )
+      return { que: `${e.tagName} ${e.textContent?.trim().slice(0, 40)}`, puntos: vistos.length }
+    })
+  for (const height of [900, 640]) {
+    for (const width of [page.viewportSize()!.width, 390]) {
+      await page.setViewportSize({ width, height })
+      for (const ruta of [
+        '/practicar/suma/aurelio/demostracion?paso=9',
+        '/practicar/hanoi/raul/demostracion?paso=99',
+        '/evaluaciones/caso-del-manual',
+      ]) {
+        await page.goto(`/#${ruta}`)
+        await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
+        for (const tecla of ['Tab', 'Shift+Tab']) {
+          for (let i = 0; i < 60; i += 1) {
+            await page.keyboard.press(tecla)
+            const foco = await seVe()
+            if (!foco) break
+            expect(foco.puntos, `${ruta} a ${width}×${height}: ${foco.que}`).toBeGreaterThan(0)
+          }
+        }
+      }
+    }
+  }
 })
 
 test('en el registro, Entrar y las flechas pasan de casilla', async ({ page }) => {

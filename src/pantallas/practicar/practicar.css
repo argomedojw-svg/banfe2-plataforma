@@ -137,6 +137,11 @@
 
 /* ---------- Mandos: siempre a la vista ---------- */
 
+/* Al recorrer con el teclado, lo enfocado no queda detrás de ellos: hasta 122 px en un celular. */
+html:has(.mandos) {
+  scroll-padding-bottom: 8.5rem;
+}
+
 .mandos {
   position: sticky;
   z-index: 5;

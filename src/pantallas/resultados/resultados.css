@@ -86,12 +86,14 @@
   border-top: 1.5px solid var(--impreso);
 }
 
-.totales :is(.total-natural, thead th:nth-child(2)) {
+.totales .total-natural,
+.totales thead th:nth-child(2) {
   padding-right: 1rem;
   text-align: end;
 }
 
-.totales :is(.total-nivel, thead th:nth-child(4)) {
+.totales .total-nivel,
+.totales thead th:nth-child(4) {
   padding-left: 1.25rem;
 }
 
@@ -200,10 +202,11 @@
   text-align: center;
 }
 
+/* En una sola línea: si pudiera partirse, la tabla le reservaría el triple de ancho. */
 .resumen .area span {
   display: inline-block;
-  max-height: 100%;
   transform: rotate(180deg);
+  white-space: nowrap;
   writing-mode: vertical-rl;
 }
 
@@ -586,10 +589,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* El nombre del área manda: es lo que no puede partirse ni quedar debajo de otra cosa. */
+  .totales tr {
+    grid-template-columns: 9rem auto minmax(0, 1fr);
+  }
+
   .escala-rotulos b,
   .escala-rotulos small {
     font-size: 0.6875rem;
     font-stretch: 62%;
+  }
+
+  .resumen :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+
+  .resumen thead th {
+    font-stretch: 76%;
   }
 
   .resumen :is(thead th:nth-child(3), thead th:nth-child(4)) {
@@ -662,5 +678,16 @@
     max-width: none;
     font-size: var(--menor);
     font-weight: 600;
+  }
+}
+
+@media (max-width: 24rem) {
+  .totales tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .totales .total-nivel {
+    grid-column: 1 / -1;
+    text-align: start;
   }
 }

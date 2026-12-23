@@ -443,3 +443,10 @@
     flex: 1 1 100%;
   }
 }
+
+@media (max-width: 24rem) {
+  .pares > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+}

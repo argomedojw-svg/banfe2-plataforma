@@ -1283,6 +1283,17 @@
   margin-top: 0.5rem;
 }
 
+@media (max-width: 30rem) {
+  .puntos-por-letra :is(th, td) {
+    padding-inline: 0.375rem;
+    font-stretch: 80%;
+  }
+
+  .opcion-que-vale {
+    display: block;
+  }
+}
+
 /* ---------- Metamemoria: la predicción encima; el total y el error, debajo ---------- */
 
 .tabla-de-ensayos [data-cifras] > :is(th, td) {

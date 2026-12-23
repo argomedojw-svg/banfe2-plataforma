@@ -15,7 +15,7 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 2. Motor y pruebas | Aprobada |
 | 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
 | 4. Aprender y Practicar, muestra: Laberintos y Cartas | Aprobada |
-| 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | **En curso** |
+| 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | **En revisión** |
 | 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
@@ -128,6 +128,7 @@ Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demá
 **Casos** (`src/practica/<subprueba>/`): se escriben una vez.
 - `casos.ts` dice qué hace la persona; `guion.ts` lo convierte en pasos con `abrirGuion`; `reto.ts` lo reproduce con cronómetro y sin ayudas; `mesa.ts`, la preparación. `index.ts` los une en una `Definicion`. Demostración, práctica guiada y reto son tres formas de recorrer los mismos pasos.
 - La clave la calcula el motor. `pruebas/retos.test.ts` comprueba que un registro perfecto sale sin diferencias y que cada error previsible recibe su explicación: agrega ahí una línea por subprueba.
+- `pruebas/situaciones.test.ts` comprueba que siguen estando las situaciones obligatorias de la sección 6 de la especificación. Si cambias un caso, no quites la suya.
 - Los totales del reto se califican sobre la hoja de quien practica: un fallo al anotar no se cobra otra vez al sumar.
 - Cada escena trae su mesa y su hoja. `mesa: null` significa que ya no hay nada que mirar: la hoja ocupa todo el ancho.
 - La persona ficticia tiene edad y escolaridad con baremo, y ninguna repite nombre. Lleva siempre el rótulo «Ejemplo simulado».
@@ -148,6 +149,8 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - `src/main.tsx` carga los estilos comunes, en orden. Cada pantalla importa después los suyos y puede ajustarlos: no importes un estilo común desde otro sitio, porque cambia ese orden.
 - Los cuatro signos del registro de cartas (`src/ui/Marca.tsx`) significan lo mismo en toda la aplicación.
 - Un código como A-9 o MP100-3 se escribe con `<SinPartir>` para que no se corte entre dos líneas. La letra no trae el guion de no separación.
+- Una barra fija o pegada al borde necesita su `scroll-padding`: sin él, tapa lo que se enfoca con el teclado. Lo comprueba un recorrido.
+- Cada pantalla cabe a lo ancho hasta 320 px. Queda para la fase 10: en celulares estrechos algunos textos se salen unos píxeles de su casilla (el registro, las lecciones «No todo se aplica a todas las edades» y «Cuánto mueve un solo punto», y la hoja de Stroop B).
 - La política de seguridad bloquea `data:`, los `<style>` y los guiones en línea. Los dibujos van como SVG dentro de la página o como archivo.
 - El resultado se imprime en cuatro hojas A4, dos verticales y dos apaisadas, cada una con la marca de borrador y con quién es. Lo comprueba un recorrido.
 

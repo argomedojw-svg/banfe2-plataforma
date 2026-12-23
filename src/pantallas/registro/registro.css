@@ -29,6 +29,11 @@
   border-bottom: 1px solid var(--filete);
 }
 
+/* Lo enfocado no queda detrás de los encabezados. En tableta, tampoco detrás del panel. */
+html:has(.registro) {
+  scroll-padding-top: 3rem;
+}
+
 .encabezados {
   position: sticky;
   z-index: 2;
@@ -43,7 +48,6 @@
 
 .hoja section {
   padding-top: 1.625rem;
-  scroll-margin-top: 1.5rem;
 }
 
 .hoja section > header {
@@ -292,6 +296,10 @@
 /* ---------- Tableta y computadora ---------- */
 
 @media (max-width: 63.99rem) {
+  html:has(.registro) {
+    scroll-padding-bottom: 16rem;
+  }
+
   /* El índice y la suma quedan a mano mientras se baja por la hoja. */
   .panel-registro {
     position: sticky;
@@ -325,8 +333,19 @@
     padding-left: 0;
   }
 
+  html:has(.registro) {
+    scroll-padding-bottom: 0;
+  }
+
   .panel-registro {
     position: static;
+  }
+}
+
+@media (max-width: 24rem) {
+  .pista {
+    display: block;
+    white-space: normal;
   }
 }
 

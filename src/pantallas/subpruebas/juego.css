@@ -314,6 +314,21 @@
   white-space: nowrap;
 }
 
+@media (max-width: 30rem) {
+  .cuentas-de-juego :is(th, td) {
+    padding-inline: 0.25rem;
+    font-stretch: 80%;
+  }
+
+  .cuentas-de-juego thead td {
+    width: 2.25rem;
+  }
+
+  .cuentas-de-juego thead th:nth-child(even) {
+    width: 3.25rem;
+  }
+}
+
 .cuentas-de-juego tfoot > tr {
   border-top: 1.5px solid var(--impreso);
 }

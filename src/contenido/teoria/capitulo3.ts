@@ -28,16 +28,16 @@ export const CAPITULO_3: Capitulo = {
               titulo: '142 niños',
               puntos: [
                 '50 % hombres y 50 % mujeres',
-                'Edad media de 10.44 años, DE 2.92',
-                'Escolaridad media de 4.67 años, DE 2.69',
+                'Edad media de 10.44 años, DE\u00a02.92',
+                'Escolaridad media de 4.67 años, DE\u00a02.69',
               ],
             },
             {
               titulo: '308 adultos',
               puntos: [
                 '58.6 % hombres y 41.4 % mujeres',
-                'Edad media de 33.43 años, DE 13.20',
-                'Escolaridad media de 12.26 años, DE 5.29',
+                'Edad media de 33.43 años, DE\u00a013.20',
+                'Escolaridad media de 12.26 años, DE\u00a05.29',
               ],
             },
           ],
