@@ -22,6 +22,15 @@ test('los baremos viajan solo en el archivo cuyo acceso se comprueba', async ({
   }
 })
 
+test('la lámina se pide en la dirección cuyo acceso se comprueba', async ({ page }) => {
+  const [, , lamina] = RUTAS
+  const pedido = page.waitForResponse((respuesta) => new URL(respuesta.url()).pathname === lamina)
+  await page.goto('/#/aprender/cartas/mesa')
+  const respuesta = await pedido
+  expect(respuesta.status()).toBe(200)
+  expect(respuesta.headers()['content-type']).toContain('image/svg+xml')
+})
+
 test('responde con las cabeceras que lo mantienen privado', async ({ request }) => {
   const cabeceras = (await request.get('/')).headers()
   expect(cabeceras['x-robots-tag']).toContain('noindex')
