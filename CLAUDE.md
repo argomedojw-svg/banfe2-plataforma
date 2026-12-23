@@ -14,7 +14,7 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
 | 2. Motor y pruebas | Aprobada |
 | 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
-| 4. Aprender y Practicar, muestra: Laberintos y Cartas | **En curso** |
+| 4. Aprender y Practicar, muestra: Laberintos y Cartas | **Por revisar** |
 | 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
@@ -111,6 +111,20 @@ Impide valores imposibles y avisa de los improbables. Los tiempos se aceptan en 
 - Interpretación: «el rendimiento es compatible con…», nunca «tiene daño en…». Sin diagnósticos ni recomendaciones de tratamiento.
 - El Cuestionario MP100-3 se deja fuera por decisión del usuario, aunque está entre los originales. Reserva su espacio y no lo recrees.
 
+## Aprender y Practicar
+
+Laberintos y Cartas son la muestra. Las otras 13 siguen el mismo molde cuando el usuario apruebe el formato.
+
+- **Citas literales, solo en `src/contenido/citas/`.** Una prueba las busca en el Word, dentro de su sección, y anota su huella en `pruebas/citas-comprobadas.json`. En Vercel no está `material/`: allí se compara la huella. Al agregar o corregir una cita, con el Word presente: `APUNTAR_CITAS=1 npm test`.
+- **Ficha** (`src/contenido/fichas/`): bloques con fuente o con «nota didáctica». Uno sin ninguna de las dos no compila.
+- **Reglas** (`src/contenido/reglas.ts`): cada una con qué hacer, cómo se falla, su cita y la pantalla de la ficha que la explica. Los errores se guardan por regla, y de ahí sale lo que se propone repetir.
+- **Huecos** (`src/contenido/silencios.ts`): lo que el manual no indica. En la práctica guiada, la respuesta correcta es esa, y se pregunta si se quiere una nota didáctica. No la escribas sin que la pidan.
+- **Casos** (`src/practica/<subprueba>/`): se escriben una vez. `casos.ts` dice qué hace la persona; `guion.ts` lo convierte en pasos; `comparar.ts` coteja el reto. La clave la calcula el motor, y hay una prueba por ejemplo. Demostración, práctica guiada y reto son tres formas de recorrer los mismos pasos.
+- Cada pantalla con una persona ficticia lleva el rótulo «Ejemplo simulado».
+- La comparación del reto señala todas las reglas que falló cada fila. Nada de «salió bien» si hubo un fallo de esa regla.
+- **Láminas:** solo en Aprender y Practicar, nunca como estímulo de Aplicar. El archivo se llama `lamina-N.svg` y se publica en `/laminas/`. Agrega cada una a `RUTAS` en `scripts/comprobar-acceso.mjs`.
+- Los signos van sobre una letra o una casilla, nunca sobre una frase: la tapan.
+
 ## Diseño: dirección A, «Protocolo»
 
 El color dice quién puso el dato: negro, impreso en el manual; azul, anotado por el usuario; recuadro, calculado. El rojo es solo para erratas y correcciones, nunca para calificar a la persona. Una familia tipográfica, Archivo. Detalle en `docs/plan.md`, sección 5.
@@ -126,7 +140,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - Las evaluaciones viven solo en el navegador (IndexedDB). El sitio nunca recibe datos de evaluados: ni base de datos, ni analítica, ni recursos remotos. La cabecera `Content-Security-Policy` de `vercel.json` lo impone; no la relajes.
 - La persona evaluada se identifica con un código, nunca con su nombre.
 - **Desde la fase 3 puede haber evaluaciones reales guardadas.** Se guardan las naturales y las decisiones; el resultado se recalcula siempre y al cerrar queda una foto. Si cambia la forma de una evaluación, sube la versión en `src/almacen/base.ts` y en `src/almacen/copia.ts`, y sigue leyendo las anteriores.
-- El estudio y la práctica (fase 4) van en otra base, aparte de `banfe2-evaluaciones`.
+- El estudio y la práctica van en `banfe2-estudio` (`src/estudio/`), aparte de `banfe2-evaluaciones`. La copia de seguridad no los incluye.
 - Cada dirección web tiene su propio almacén. Por eso la copia local usa siempre el puerto 22633: con otro, las evaluaciones parecerían perdidas.
 - Los archivos exportados se llaman `copia-banfe2-…` o `evaluacion-banfe2-…`: así los reconocen `.gitignore` y la revisión previa.
 - No hagas una pantalla de contraseña en el navegador: no protege nada.
@@ -145,7 +159,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
   `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
 - Vercel: **Vercel Authentication** con alcance **All Deployments**. *Standard Protection* no basta, porque deja abierta la producción. Sin enlaces compartidos ni excepciones. Si la opción desaparece, detente y avisa.
-- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Mira la portada y los baremos, que por eso se compilan con nombre fijo en `/datos/baremos.js`. Al publicar la primera lámina, agrégala a `RUTAS` en `scripts/comprobar-acceso.mjs`.
+- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Mira la portada, los baremos (`/datos/baremos.js`) y una lámina (`/laminas/lamina-2.svg`), que por eso se compilan con nombre fijo.
 - Vercel guarda además el código, con los baremos, y lo muestra en `/_src`. Por defecto solo lo abre quien inicia sesión como miembro del equipo. Desde una sesión en la nube no se puede comprobar: lo mira el usuario en una ventana de incógnito.
 - `noindex` en la cabecera y en la página. No uses `robots.txt` para bloquear: impediría que los buscadores lean el `noindex`.
 

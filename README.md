@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Para comprobar el motor y el almacén:
+Para comprobar el motor, los textos, los casos de práctica y el almacén:
 
 ```bash
 npm test
