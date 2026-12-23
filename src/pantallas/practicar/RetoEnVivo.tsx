@@ -154,7 +154,7 @@ function EnVivo<C extends DatosDelCaso, M, H extends HojaConTotales>({
               )}
               <p role="status">
                 {agotado
-                  ? `Pasaron ${DE_MAS} segundos del límite y nadie la detuvo. Termina aquí.`
+                  ? `Pasaron ${DE_MAS} segundos y nadie la detuvo. Termina aquí.`
                   : suspendido !== null
                     ? 'La detuviste.'
                     : acabo
@@ -231,7 +231,7 @@ function Calificar<C extends DatosDelCaso, M, H extends HojaConTotales>({
     ...reto.totales(caso, hoja).map(({ clave, rotulo }) => ({ clave, rotulo })),
     ...medidas.map(({ casilla, donde }) => ({
       clave: casilla,
-      rotulo: medidas.length > 1 ? `Tiempo de ${donde}, en segundos` : 'Tiempo, en segundos',
+      rotulo: medidas.length > 1 ? `Tiempo en segundos: ${donde}` : 'Tiempo en segundos',
     })),
   ]
   const totales = Object.fromEntries(

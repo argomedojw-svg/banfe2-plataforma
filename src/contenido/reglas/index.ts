@@ -2,7 +2,10 @@ import type { IdSubprueba } from '../tipos'
 import { REGLAS_DE_CARTAS } from './cartas'
 import { REGLAS_DE_LABERINTOS } from './laberintos'
 import { REGLAS_DE_ORDENAMIENTO } from './ordenamiento'
+import { REGLAS_DE_RESTA } from './resta'
 import { REGLAS_DE_SENALAMIENTO } from './senalamiento'
+import { REGLAS_DE_STROOP_A, REGLAS_DE_STROOP_B } from './stroop'
+import { REGLAS_DE_SUMA } from './suma'
 import { REGLAS_DE_VISOESPACIAL } from './visoespacial'
 
 /**
@@ -13,8 +16,12 @@ export const REGLAS = {
   ...REGLAS_DE_LABERINTOS,
   ...REGLAS_DE_SENALAMIENTO,
   ...REGLAS_DE_ORDENAMIENTO,
+  ...REGLAS_DE_RESTA,
+  ...REGLAS_DE_SUMA,
   ...REGLAS_DE_CARTAS,
+  ...REGLAS_DE_STROOP_A,
   ...REGLAS_DE_VISOESPACIAL,
+  ...REGLAS_DE_STROOP_B,
 }
 
 export type IdRegla = keyof typeof REGLAS

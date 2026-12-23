@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { codigoDe, grupoDe, puntuacionesDe, seSumaTalCual } from '../src/practica/codigos'
 import type { Definicion } from '../src/practica/definicion'
 import { ORDENAMIENTO } from '../src/practica/ordenamiento'
+import { RESTA } from '../src/practica/resta'
 import {
   compararReto,
   type HojaConTotales,
@@ -10,6 +11,9 @@ import {
   type RegistroEnVivo,
 } from '../src/practica/reto'
 import { SENALAMIENTO } from '../src/practica/senalamiento'
+import { STROOP_A } from '../src/practica/stroop-a'
+import { STROOP_B } from '../src/practica/stroop-b'
+import { SUMA } from '../src/practica/suma'
 import type { DatosDelCaso } from '../src/practica/tipos'
 import { VISOESPACIAL } from '../src/practica/visoespacial'
 
@@ -118,4 +122,8 @@ function comprobar<C extends DatosDelCaso, M, H extends HojaConTotales>(
 
 comprobar(SENALAMIENTO)
 comprobar(ORDENAMIENTO)
+comprobar(RESTA)
+comprobar(SUMA)
+comprobar(STROOP_A)
 comprobar(VISOESPACIAL)
+comprobar(STROOP_B)

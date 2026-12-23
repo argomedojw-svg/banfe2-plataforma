@@ -18,6 +18,14 @@ const OTROS = [
   'ordenamiento/norma',
   'visoespacial/paola',
   'visoespacial/gonzalo',
+  'resta/irene',
+  'resta/joaquin',
+  'suma/hugo',
+  'suma/aurelio',
+  'stroop-a/natalia',
+  'stroop-a/carmen',
+  'stroop-b/sergio',
+  'stroop-b/alma',
 ]
 
 for (const ruta of OTROS) {
@@ -124,5 +132,156 @@ test('un reto de memoria visoespacial hecho como en la demostración sale perfec
   const ruta = 'visoespacial/emilia'
   const aprendido = await aprender(page, ruta)
   await hacerRetoDeEnsayos(page, ruta, 'Figura que no está en la lista', aprendido)
+  await salePerfecto(page)
+})
+
+/** Pone en marcha a la persona y el cronómetro, que son dos pulsaciones. */
+async function empezar(page: Page) {
+  await page.locator('.instruccion .boton-principal').click()
+  await boton(page, 'Poner en marcha').click()
+}
+
+/** Las decisiones que haya hasta que la persona vuelva a ponerse en marcha, o hasta calificar. */
+async function decidirTodo(page: Page, aprendido: Aprendido) {
+  await expect(page.locator('.instruccion, .totales-del-reto').first()).toBeVisible()
+  while (await page.locator('.respuestas-posibles').count()) await decidir(page, aprendido)
+}
+
+/** Lo anotado en cada serie de la hoja, casilla por casilla. */
+const leerSeries = (page: Page) =>
+  page
+    .locator('.fila-de-casillas')
+    .evaluateAll((filas) =>
+      filas.map((fila) =>
+        [...fila.querySelectorAll('b')].map((una) => una.lastChild?.textContent ?? ''),
+      ),
+    )
+
+async function anotarSerie(page: Page, dichas: readonly string[]) {
+  const casillas = page.locator('.fila-de-casillas input')
+  for (const [i, dicha] of dichas.entries()) if (dicha) await casillas.nth(i).fill(dicha)
+}
+
+test('un reto de resta en el que hay que detener a la persona sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'resta/teresa'
+  const aprendido = await aprender(page, ruta)
+  const pies = await totalesDeLaDemostracion(page, ruta)
+  const series = await leerSeries(page)
+  expect(pies.map((pie) => pie['Tiempo'])).toEqual(['58', '300'])
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  for (const [i, pie] of pies.entries()) {
+    await decidirTodo(page, aprendido)
+    await empezar(page)
+    await page.clock.fastForward(Number(pie['Tiempo']) * 1000)
+    // La segunda no termina: a los cinco minutos se la detiene, y con ella el cronómetro.
+    await boton(page, i === 0 ? 'Detener' : 'Detener a la persona').click()
+    await anotarSerie(page, series[i]!)
+    await page.locator('.instrumentos .boton-principal').click()
+  }
+  await decidirTodo(page, aprendido)
+  const cuentas = pies.flatMap((pie) => Object.values(pie).slice(0, 2))
+  await calificar(page, [...cuentas, ...pies.map((pie) => pie['Tiempo']!)])
+  await salePerfecto(page)
+})
+
+test('un reto de suma anotado solo con el teclado sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'suma/renata'
+  const aprendido = await aprender(page, ruta)
+  const [pie] = await totalesDeLaDemostracion(page, ruta)
+  const [dichas] = await leerSeries(page)
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  await decidirTodo(page, aprendido)
+  await empezar(page)
+  await page.clock.fastForward(Number(pie!['Tiempo']) * 1000)
+  // Nadie le dijo dónde acaba la suma: hay que pararla.
+  await boton(page, 'Detener a la persona').click()
+  // Intro sobre una casilla vacía escribe el número impreso y pasa a la siguiente.
+  await page.locator('.fila-de-casillas input').first().focus()
+  const impresos = await page.locator('.fila-de-casillas button').allInnerTexts()
+  for (const [i, dicha] of dichas!.entries()) {
+    if (dicha !== impresos[i]) await page.keyboard.type(dicha)
+    await page.keyboard.press('Enter')
+  }
+  await page.locator('.instrumentos .boton-principal').click()
+  await decidirTodo(page, aprendido)
+  await calificar(page, Object.values(pie!))
+  await salePerfecto(page)
+})
+
+/** Dónde hay una X en la clave, contando por columnas. */
+const leerEquis = (page: Page) =>
+  page.locator('.tabla-stroop').evaluate((tabla) => {
+    const equis: number[] = []
+    tabla.querySelectorAll('tbody').forEach((mitad, m) => {
+      const [, ...filas] = mitad.querySelectorAll('tr')
+      filas.forEach((fila, f) => {
+        fila.querySelectorAll('td').forEach((celda, c) => {
+          if (celda.querySelector('[data-marca="error"]')) equis.push((m * 7 + c) * 6 + f)
+        })
+      })
+    })
+    return equis.sort((a, b) => a - b)
+  })
+
+/** «Aciertos, tiempo, Stroop, no Stroop» en la hoja; el tiempo se pide al final. */
+const totalesDeStroop = (pie: Record<string, string | null>) => {
+  const [aciertos, tiempo, stroop, noStroop] = Object.values(pie)
+  return [stroop!, noStroop!, aciertos!, tiempo!]
+}
+
+test('un reto de la forma A con una respuesta a medias sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'stroop-a/ivan'
+  const aprendido = await aprender(page, ruta)
+  const [pie] = await totalesDeLaDemostracion(page, ruta)
+  const equis = await leerEquis(page)
+  expect(equis).toHaveLength(6)
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  await decidirTodo(page, aprendido)
+  await empezar(page)
+  await page.clock.fastForward(Number(pie!['Tiempo']) * 1000)
+  await boton(page, 'Detener').click()
+  for (const indice of equis) await page.locator(`[data-indice="${indice}"]`).click()
+  // Una de más, que se quita con otra pulsación.
+  await page.locator('[data-indice="0"]').click()
+  await page.locator('[data-indice="0"]').click()
+  await page.locator('.instrumentos .boton-principal').click()
+  await decidirTodo(page, aprendido)
+  await calificar(page, totalesDeStroop(pie!))
+  await salePerfecto(page)
+})
+
+test('un reto de la forma B avisando de cada columna a tiempo sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'stroop-b/rogelio'
+  const aprendido = await aprender(page, ruta)
+  const [pie] = await totalesDeLaDemostracion(page, ruta)
+  const equis = await leerEquis(page)
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  await decidirTodo(page, aprendido)
+  await empezar(page)
+  for (let columna = 2; columna <= 14; columna += 1) {
+    const aviso = page.getByRole('group', { name: `Avisar de la columna ${columna}` })
+    const dice = boton(page, columna % 2 ? '«Leer»' : '«Color»')
+    await expect(aviso).toBeVisible()
+    while (await dice.isDisabled()) await page.clock.fastForward(1000)
+    await dice.click()
+  }
+  await expect(page.getByText('Ya avisaste de las catorce columnas.')).toBeVisible()
+  // Mientras se avisa, el reloj de verdad también corre: se completa lo que falte.
+  const [, minutos, segundos] = /(\d+):(\d+)/.exec(await page.locator('.reloj').innerText())!
+  const medidos = Number(minutos) * 60 + Number(segundos)
+  await page.clock.fastForward((Number(pie!['Tiempo']) - medidos) * 1000)
+  await boton(page, 'Detener').click()
+  for (const indice of equis) await page.locator(`[data-indice="${indice}"]`).click()
+  await page.locator('.instrumentos .boton-principal').click()
+  await decidirTodo(page, aprendido)
+  await calificar(page, totalesDeStroop(pie!))
   await salePerfecto(page)
 })

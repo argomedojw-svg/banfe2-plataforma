@@ -182,10 +182,12 @@
   background: var(--anotado);
 }
 
+/* Más alto que su dibujo, para acertarle con el dedo, sin ocupar más sitio. */
 .regla-de-pasos input {
   display: block;
   width: 100%;
-  margin: 0;
+  height: 1.5rem;
+  margin: -0.25rem 0;
   accent-color: var(--anotado);
 }
 

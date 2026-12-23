@@ -312,6 +312,431 @@
   --ancho-de-lista: 17rem;
 }
 
+/* ---------- Resta y Suma: cada número impreso con su casilla ---------- */
+
+.hoja-de-series {
+  gap: 1.75rem;
+}
+
+.serie {
+  display: grid;
+  gap: 0.75rem;
+  container-type: inline-size;
+}
+
+.fila-de-casillas {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.625rem 0;
+  padding-right: 1px;
+}
+
+.fila-de-casillas[data-serie='suma'] {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+/* En la ficha cabe la serie entera en un renglón, como en el protocolo. */
+@container (min-width: 44rem) {
+  .fila-de-casillas:not([data-serie='suma']) {
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 30rem) {
+  .fila-de-casillas[data-serie='suma'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.fila-de-casillas > li {
+  display: grid;
+  align-content: start;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.fila-de-casillas > li > :first-child {
+  height: 1.625rem;
+  font-size: var(--menor);
+  line-height: 1.625rem;
+}
+
+/* Cada casilla pisa el borde de la siguiente. */
+.fila-de-casillas :is(b, input) {
+  width: calc(100% + 1px);
+  height: 2.375rem;
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 0;
+  background: var(--casilla);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 2.25rem;
+  text-align: center;
+}
+
+.fila-de-casillas input:focus {
+  position: relative;
+  outline: 2px solid var(--anotado);
+  outline-offset: -1px;
+  background: var(--tinte);
+}
+
+.fila-de-casillas button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.fila-de-casillas button:hover {
+  background: var(--tinte);
+}
+
+/* La cuenta de cada una, con su signo: es lo que se califica. */
+.salto-de-serie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-top: 0.25rem;
+  font-size: var(--nota);
+  line-height: 1.25rem;
+}
+
+/* ---------- Stroop: la lámina ---------- */
+
+.lamina-stroop {
+  display: grid;
+  gap: 1.1em;
+  padding: 0.5em 0;
+  container-type: inline-size;
+}
+
+.lienzo .lamina-stroop {
+  --proporcion: 1.5;
+
+  width: min(100%, calc((var(--alto-lienzo) - 4.5rem) * var(--proporcion)));
+  margin-inline: auto;
+}
+
+/* Encima de cada columna, el sitio del aviso. */
+.lienzo .lamina-stroop[data-forma='B'] {
+  --proporcion: 1.3;
+}
+
+/* En un celular manda el ancho: por el alto, las palabras se tocarían. */
+@media (max-width: 48rem) {
+  .lienzo .lamina-stroop {
+    width: 100%;
+  }
+}
+
+.banda-stroop {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.columna-stroop {
+  display: grid;
+  justify-items: stretch;
+  text-align: center;
+}
+
+.columna-stroop > span {
+  font-size: clamp(0.625rem, 3.3cqi, 1.5rem);
+  line-height: 1.5;
+}
+
+/* Como en la lámina: Arial negrita, en mayúsculas y con la tinta que trae impresa. */
+.palabra-impresa {
+  font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.palabra-impresa[data-tinta='negro'] {
+  color: #000000;
+}
+
+.palabra-impresa[data-tinta='rosa'] {
+  color: #e480a1;
+}
+
+.palabra-impresa[data-tinta='verde'] {
+  color: #6db32e;
+}
+
+.palabra-impresa[data-tinta='azul'] {
+  color: #007ba7;
+}
+
+.palabra-impresa[data-tinta='rojo'] {
+  color: #c81e2b;
+}
+
+.palabra-impresa[data-tinta='café'] {
+  color: #7a3e1d;
+}
+
+.palabra-impresa[data-subrayada] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.12em;
+}
+
+/* Lo que se está leyendo, dentro de un trazo de grafito: por columnas, como se lee. */
+.columna-stroop > [data-leida] {
+  border-inline: 2px solid #56616a;
+}
+
+.columna-stroop > [data-abre] {
+  box-shadow: inset 0 2px 0 #56616a;
+}
+
+.columna-stroop > [data-cierra] {
+  box-shadow: inset 0 -2px 0 #56616a;
+}
+
+.columna-stroop > [data-abre][data-cierra] {
+  outline: 2px solid #56616a;
+  border: 0;
+  box-shadow: none;
+}
+
+.columna-stroop > .aviso-de-columna {
+  height: 1.7em;
+  color: var(--anotado);
+  font-size: clamp(0.625rem, 2.6cqi, 1rem);
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.leyendo {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.leyendo .se-oye {
+  min-height: 1.9rem;
+}
+
+.columnas-sueltas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 11rem));
+  gap: 2.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--filete);
+}
+
+.columna-suelta {
+  display: grid;
+  margin-top: 0.375rem;
+  font-size: 1.625rem;
+  line-height: 1.5;
+}
+
+/* ---------- Stroop: la clave del protocolo ---------- */
+
+.hoja-stroop {
+  container-type: inline-size;
+}
+
+.tabla-stroop {
+  width: 100%;
+  background: var(--casilla);
+  table-layout: fixed;
+}
+
+.tabla-stroop th {
+  height: 1.625rem;
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-weight: 600;
+  text-align: center;
+}
+
+.tabla-stroop tr:first-child > th {
+  border-bottom: 1px solid var(--impreso);
+  color: var(--impreso);
+  vertical-align: bottom;
+}
+
+/* La primera fila fija los anchos. */
+.tabla-stroop tr > th:first-child {
+  width: 4rem;
+}
+
+/* El protocolo solo numera la primera mitad. */
+.tabla-stroop th[data-sin-imprimir] {
+  color: var(--secundario);
+  font-weight: 400;
+}
+
+.tabla-stroop th .anotado {
+  margin-left: 0.375rem;
+  font-weight: 700;
+}
+
+.tabla-stroop tbody + tbody > tr:first-child > th {
+  height: 2.25rem;
+}
+
+.tabla-stroop td {
+  position: relative;
+  height: 1.6875rem;
+  padding: 0;
+  border: 1px solid var(--filete);
+  font-size: var(--menor);
+  font-stretch: 88%;
+}
+
+.tabla-stroop td > :is(button, span:first-child) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.375rem;
+}
+
+.tabla-stroop button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: inherit;
+  text-align: start;
+}
+
+.tabla-stroop button:enabled:hover {
+  background: var(--tinte);
+}
+
+.tabla-stroop td[data-actual] {
+  background: var(--tinte);
+}
+
+/*
+ * La respuesta correcta de las que piden el color, en ese color, como en el protocolo. Aquí es un
+ * texto que hay que leer, no el estímulo: los tonos son algo más oscuros que los de la lámina.
+ */
+.clave-stroop[data-tinta] {
+  color: var(--tinta);
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 0.125rem;
+  text-underline-offset: 0.1875rem;
+}
+
+.clave-stroop[data-tinta='negro'] {
+  --tinta: var(--impreso);
+}
+
+.clave-stroop[data-tinta='rosa'] {
+  --tinta: light-dark(#b03a68, #f3a3bf);
+}
+
+.clave-stroop[data-tinta='verde'] {
+  --tinta: light-dark(#3b7413, #94d164);
+}
+
+.clave-stroop[data-tinta='azul'] {
+  --tinta: light-dark(#006a91, #74c7ea);
+}
+
+.clave-stroop[data-tinta='rojo'] {
+  --tinta: light-dark(#b81c28, #ff9a92);
+}
+
+.clave-stroop[data-tinta='café'] {
+  --tinta: light-dark(#7a3e1d, #dba781);
+}
+
+.trazo-stroop {
+  flex: none;
+  width: 0.75rem;
+  height: 0.6875rem;
+  overflow: visible;
+  fill: none;
+  stroke: var(--anotado);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+.trazo-stroop[data-marca='error'] {
+  stroke-width: 2.6;
+}
+
+/* Lo que se oye, pegado a la palabra que hay que mirar. */
+.voz-al-lado {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(100% - 0.25rem);
+  padding: 0.125rem 0.5rem;
+  transform: translateY(-50%);
+  background: #56616a;
+  color: #ffffff;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tabla-stroop td:last-child > .voz-al-lado {
+  right: calc(100% - 0.25rem);
+  left: auto;
+}
+
+.avisar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.avisar > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.respuestas-stroop th .sobre-lamina {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+}
+
+.respuestas-stroop .trazo-stroop {
+  margin-right: 0.375rem;
+}
+
+@container (max-width: 26rem) {
+  .tabla-stroop tr > th:first-child {
+    width: 1.25rem;
+    font-size: 0.75rem;
+  }
+
+  .tabla-stroop tr:first-child > th:first-child {
+    color: transparent;
+  }
+
+  .tabla-stroop td {
+    font-size: 0.75rem;
+    font-stretch: 75%;
+  }
+
+  .tabla-stroop td > :is(button, span:first-child) {
+    gap: 0;
+    padding: 0 0.125rem;
+  }
+
+  .trazo-stroop {
+    width: 0.5625rem;
+  }
+}
+
 /* ---------- Lo que se oye ---------- */
 
 .oido {
@@ -338,6 +763,18 @@
 .aparte {
   margin-top: 0.375rem;
   font-size: 1.25rem;
+}
+
+/* Cuando solo habla la persona, en grande y al centro: no hay otra cosa que mirar. */
+.oido[data-solo] {
+  justify-items: center;
+  text-align: center;
+}
+
+.oido[data-solo] .palabras-dichas {
+  justify-content: center;
+  font-size: 2.5rem;
+  line-height: 1.2;
 }
 
 .oido[data-al-paso] {

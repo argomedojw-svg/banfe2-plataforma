@@ -7,6 +7,12 @@ export const SERIES = {
 
 export type Serie = keyof typeof SERIES
 
+/** Las respuestas correctas, tal como vienen impresas en el protocolo. */
+export function serieImpresa(serie: Serie): number[] {
+  const { inicio, paso, maximo } = SERIES[serie]
+  return Array.from({ length: maximo }, (_, i) => inicio + paso * (i + 1))
+}
+
 export interface RespuestaDeSerie {
   dicha: number
   /** Lo que tocaba decir a partir de la respuesta anterior. */

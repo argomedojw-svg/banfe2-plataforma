@@ -65,6 +65,16 @@ export type IdFigura =
   | 'ordenamiento-ejemplo'
   | 'secuencias'
   | 'visoespacial-ejemplo'
+  | 'resta-hoja'
+  | 'resta-ejemplo'
+  | 'suma-hoja'
+  | 'suma-ejemplo'
+  | 'stroop-efecto'
+  | 'lamina-4'
+  | 'stroop-a-hoja'
+  | 'stroop-errores'
+  | 'lamina-5'
+  | 'stroop-b-hoja'
 
 /** Situaciones que el manual no resuelve. */
 export type IdSilencio = keyof typeof import('./silencios').SILENCIOS
@@ -106,8 +116,12 @@ export type IdSubprueba =
   | 'laberintos'
   | 'senalamiento'
   | 'ordenamiento'
+  | 'resta'
+  | 'suma'
   | 'cartas'
+  | 'stroop-a'
   | 'visoespacial'
+  | 'stroop-b'
 
 export interface Ficha {
   subprueba: IdSubprueba

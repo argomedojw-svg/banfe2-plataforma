@@ -133,6 +133,7 @@ Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demá
 **Pantallas** (`src/pantallas/subpruebas/`): `crearTaller(DEFINICION, { Mesa, Hoja })`. La mesa es lo que ve el evaluador; la hoja, el protocolo. Los dibujos de las fichas van en `src/pantallas/aprender/figuras/`, un archivo por subprueba.
 - **Láminas:** solo en Aprender y Practicar, nunca como estímulo de Aplicar. El archivo se llama `lamina-N` y se publica en `/laminas/`. Agrega cada una a `RUTAS` en `scripts/comprobar-acceso.mjs`.
 - Lo que se dibuja encima de una lámina va dentro de `.sobre-lamina`: el papel sigue blanco en modo oscuro.
+- Las láminas 4 y 5 no son archivos: se escriben con las palabras y las tintas del motor (`LaminaStroop.tsx`). Su rosa y su verde no llegan al contraste AA porque son el estímulo impreso; la clave del protocolo, que sí es texto para leer, los lleva más oscuros.
 - Los signos van sobre una letra o una casilla, nunca sobre una frase: la tapan.
 
 ## Diseño: dirección A, «Protocolo»

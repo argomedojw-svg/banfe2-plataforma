@@ -81,6 +81,30 @@ export {
   type Senalamiento,
 } from './subpruebas/senalamiento'
 export {
+  calificarSerie,
+  SERIES,
+  serieImpresa,
+  type CalificacionSerie,
+  type RespuestaDeSerie,
+  type Serie,
+} from './subpruebas/series'
+export {
+  calificarStroop,
+  COLUMNAS_STROOP,
+  esColumnaDeColor,
+  FILAS_STROOP,
+  LAMINAS_STROOP,
+  marcarStroop,
+  MAXIMO_STROOP,
+  palabrasStroop,
+  respuestaStroop,
+  type CalificacionStroop,
+  type FormaStroop,
+  type MarcaStroop,
+  type NombreDeColor,
+  type PalabraStroop,
+} from './subpruebas/stroop'
+export {
   calificarEnsayoVisoespacial,
   calificarVisoespacial,
   SECUENCIAS_VISOESPACIALES,

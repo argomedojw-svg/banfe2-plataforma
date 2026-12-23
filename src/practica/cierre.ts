@@ -105,7 +105,7 @@ export function pasarAlResumen<M, H>(
       ...(directas.length > 0
         ? [
             {
-              texto: `${directas.map(({ rotulo }) => rotulo).join(' y ')}: no pasa por la tabla A; se suma tal cual a su área.`,
+              texto: `${enumerar(directas.map(({ rotulo }) => rotulo))}: no ${directas.length === 1 ? 'pasa por la tabla A; se suma' : 'pasan por la tabla A; se suman'} tal cual a su área.`,
               cita: 'general.directas',
             } as const,
           ]

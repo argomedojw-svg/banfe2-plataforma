@@ -8,6 +8,8 @@ import { montarCartas } from './cartas'
 import { montarLaberintos } from './laberintos'
 import { TALLER_DE_ORDENAMIENTO } from './ordenamiento'
 import { TALLER_DE_SENALAMIENTO } from './senalamiento'
+import { TALLER_DE_RESTA, TALLER_DE_SUMA } from './series'
+import { TALLER_DE_STROOP_A, TALLER_DE_STROOP_B } from './stroop'
 import './subpruebas.css'
 import type { Taller } from './taller'
 import { TALLER_DE_VISOESPACIAL } from './visoespacial'
@@ -16,8 +18,12 @@ export const TALLERES: Record<IdSubprueba, Taller> = {
   laberintos: { montar: montarLaberintos, Reto: RetoDeLaberintos },
   senalamiento: TALLER_DE_SENALAMIENTO,
   ordenamiento: TALLER_DE_ORDENAMIENTO,
+  resta: TALLER_DE_RESTA,
+  suma: TALLER_DE_SUMA,
   cartas: { montar: montarCartas, Reto: RetoDeCartas },
+  'stroop-a': TALLER_DE_STROOP_A,
   visoespacial: TALLER_DE_VISOESPACIAL,
+  'stroop-b': TALLER_DE_STROOP_B,
 }
 
 export function casosDe(subprueba: IdSubprueba): readonly DatosDelCaso[] {

@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react'
 import type { MesaDeVoz } from '../../practica/voz'
 
 /** La mesa de una tarea sin lámina: lo que lee el evaluador y lo que contesta la persona. */
-export function LoQueSeOye({ mesa: { lee, dice, aparte, alPaso } }: { mesa: MesaDeVoz }) {
-  if (lee.length + dice.length === 0 && !aparte) {
+export function LoQueSeOye({ mesa: { lee, dice, aparte, hace, alPaso } }: { mesa: MesaDeVoz }) {
+  if (lee.length + dice.length === 0 && !aparte && !hace) {
     return (
       <p className="ultima-palabra secundario">
         <span className="solo-lector">Nadie habla.</span>
@@ -16,13 +16,13 @@ export function LoQueSeOye({ mesa: { lee, dice, aparte, alPaso } }: { mesa: Mesa
       <div className="oido" data-al-paso role="status">
         {/* Con su número: dos palabras iguales seguidas también se tienen que notar. */}
         <p key={dice.length} className="ultima-palabra">
-          {aparte ? `«${aparte}»` : dice.at(-1)}
+          {aparte ? `«${aparte}»` : (hace ?? dice.at(-1))}
         </p>
       </div>
     )
   }
   return (
-    <div className="oido">
+    <div className="oido" data-solo={lee.length === 0 || undefined}>
       {lee.length > 0 && (
         <div>
           <p className="rotulo-de-bloque">Lee el evaluador</p>
@@ -31,6 +31,12 @@ export function LoQueSeOye({ mesa: { lee, dice, aparte, alPaso } }: { mesa: Mesa
               <li key={palabra}>{palabra}</li>
             ))}
           </ol>
+        </div>
+      )}
+      {hace && (
+        <div>
+          <p className="rotulo-de-bloque">Hace la persona</p>
+          <p className="aparte">{hace}</p>
         </div>
       )}
       {(dice.length > 0 || aparte) && (

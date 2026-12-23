@@ -35,6 +35,11 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^■ Ordenamiento alfabético de palabras$/,
     /^■ Clasificación de cartas$/,
   ],
+  '2 Descripción de las pruebas Resta y suma consecutiva': [
+    /^■ Resta y suma consecutiva$/,
+    /^■ /,
+  ],
+  '2 Descripción de las pruebas Efecto Stroop': [/^■ Efecto Stroop$/, /^■ Laberintos$/],
   '4 Laberintos': [/^1\. Laberintos$/, /^2\. Señalamiento autodirigido$/],
   '4 Señalamiento autodirigido': [
     /^2\. Señalamiento autodirigido$/,
@@ -44,9 +49,16 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^3\. Ordenamiento alfabético de palabras$/,
     /^4\. Resta consecutiva$/,
   ],
+  '4 Resta consecutiva': [/^4\. Resta consecutiva$/, /^5\. Suma consecutiva$/],
+  '4 Suma consecutiva': [/^5\. Suma consecutiva$/, /^6\. Clasificación de cartas$/],
   '4 Memoria de trabajo visoespacial': [
     /^14\. Memoria de trabajo visoespacial$/,
     /^15\. Efecto Stroop Forma B$/,
+  ],
+  '4 Efecto Stroop Forma A': [/^8\. Efecto Stroop Forma A$/, /^9\. Fluidez verbal$/],
+  '4 Efecto Stroop Forma B': [
+    /^15\. Efecto Stroop Forma B$/,
+    /^CÁLCULO DE PUNTUACIONES NATURALES$/,
   ],
   '4 Clasificación de cartas': [
     /^6\. Clasificación de cartas$/,

@@ -3,7 +3,10 @@ import type { Ficha, IdSubprueba, Pantalla, Parte } from '../tipos'
 import { FICHA_DE_CARTAS } from './cartas'
 import { FICHA_DE_LABERINTOS } from './laberintos'
 import { FICHA_DE_ORDENAMIENTO } from './ordenamiento'
+import { FICHA_DE_RESTA } from './resta'
 import { FICHA_DE_SENALAMIENTO } from './senalamiento'
+import { FICHA_DE_STROOP_A, FICHA_DE_STROOP_B } from './stroop'
+import { FICHA_DE_SUMA } from './suma'
 import { FICHA_DE_VISOESPACIAL } from './visoespacial'
 
 /** En el orden del protocolo: así se listan en todas partes. */
@@ -11,8 +14,12 @@ export const FICHAS: Record<IdSubprueba, Ficha> = {
   laberintos: FICHA_DE_LABERINTOS,
   senalamiento: FICHA_DE_SENALAMIENTO,
   ordenamiento: FICHA_DE_ORDENAMIENTO,
+  resta: FICHA_DE_RESTA,
+  suma: FICHA_DE_SUMA,
   cartas: FICHA_DE_CARTAS,
+  'stroop-a': FICHA_DE_STROOP_A,
   visoespacial: FICHA_DE_VISOESPACIAL,
+  'stroop-b': FICHA_DE_STROOP_B,
 }
 
 /** Número en el protocolo de las subpruebas que ya tienen ficha y práctica. */
@@ -20,8 +27,12 @@ export const NUMERO_DE: Record<IdSubprueba, number> = {
   laberintos: 1,
   senalamiento: 2,
   ordenamiento: 3,
+  resta: 4,
+  suma: 5,
   cartas: 6,
+  'stroop-a': 8,
   visoespacial: 14,
+  'stroop-b': 15,
 }
 
 export const CON_FICHA = Object.keys(FICHAS) as IdSubprueba[]

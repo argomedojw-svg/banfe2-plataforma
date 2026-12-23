@@ -13,6 +13,14 @@ import { calificarMetamemoria } from '../src/motor/subpruebas/metamemoria'
 import { calificarSenalamiento, sonContiguas } from '../src/motor/subpruebas/senalamiento'
 import { calificarSerie } from '../src/motor/subpruebas/series'
 import { calificarLista, LISTAS, ordenar } from '../src/motor/subpruebas/ordenamiento'
+import {
+  calificarStroop,
+  LAMINAS_STROOP,
+  marcarStroop,
+  MAXIMO_STROOP,
+  palabrasStroop,
+  respuestaStroop,
+} from '../src/motor/subpruebas/stroop'
 import { calificarVisoespacial } from '../src/motor/subpruebas/visoespacial'
 
 describe('laberintos', () => {
@@ -359,5 +367,92 @@ describe('memoria de trabajo visoespacial', () => {
         { nivel: 2, senaladas: ['mano', 'avión', 'mesa', 'calceta'] },
       ]),
     ).toMatchObject({ secuenciaMaxima: 1, erroresDeOrden: 2, sustituciones: 1, perseveraciones: 0 })
+  })
+})
+
+describe('efecto Stroop', () => {
+  /** Las tablas del protocolo, fila por fila: siete columnas arriba y siete abajo. */
+  const CLAVE = {
+    A: `rojo café azul café negro rosa café
+        café azul café rojo rosa negro azul
+        rojo rosa rojo verde verde café verde
+        azul verde verde rosa café azul negro
+        negro rojo rosa rosa azul rojo rosa
+        negro rosa negro café negro verde rosa
+        verde café azul negro verde azul rosa
+        café negro café rosa negro café verde
+        azul rosa negro café azul rojo azul
+        verde café azul rojo rosa verde negro
+        rosa verde rojo azul verde rosa verde
+        café azul rosa verde negro negro rojo`,
+    B: `rojo rosa azul café negro rosa rojo
+        café azul café negro café verde café
+        verde café rojo verde verde rojo verde
+        azul verde verde rojo rojo azul negro
+        negro negro rosa rosa azul negro rosa
+        rosa rosa negro azul rosa café azul
+        rojo verde rosa azul rosa verde rojo
+        negro café café negro negro café verde
+        azul rosa rojo rosa azul rojo azul
+        café azul verde café negro azul rosa
+        verde negro negro verde verde rosa negro
+        rosa rojo azul rojo rojo negro café`,
+  }
+
+  it.each(['A', 'B'] as const)('la lámina de la forma %s da la clave del protocolo', (forma) => {
+    const columnas = LAMINAS_STROOP[forma]
+    const suya = [0, 7].flatMap((desde) =>
+      [0, 1, 2, 3, 4, 5].flatMap((fila) =>
+        columnas.slice(desde, desde + 7).map((columna) => respuestaStroop(columna[fila]!)),
+      ),
+    )
+    expect(suya).toEqual(CLAVE[forma].trim().split(/\s+/))
+    expect(palabrasStroop(forma)).toHaveLength(MAXIMO_STROOP)
+  })
+
+  it('en la forma A hay 31 palabras subrayadas y en la B, siete columnas enteras de color', () => {
+    expect(palabrasStroop('A').filter(({ pideColor }) => pideColor)).toHaveLength(31)
+    expect(LAMINAS_STROOP.B.map((columna) => columna.every(({ pideColor }) => pideColor))).toEqual(
+      Array.from({ length: 14 }, (_, i) => i % 2 === 1),
+    )
+    expect(palabrasStroop('B').filter(({ pideColor }) => pideColor)).toHaveLength(42)
+  })
+
+  it('decir «ro-verde» es un error aunque después rectifique', () => {
+    const subrayada = { palabra: 'rojo', tinta: 'verde', pideColor: true } as const
+    expect(marcarStroop(subrayada, 'verde')).toBeNull()
+    expect(marcarStroop(subrayada, 'ro-verde')).toBe('error')
+    expect(marcarStroop(subrayada, 'rojo')).toBe('error')
+    expect(marcarStroop({ ...subrayada, pideColor: false }, 'rojo')).toBeNull()
+    expect(marcarStroop(subrayada, null)).toBe('omitida')
+  })
+
+  it('el tipo de error depende de si pedía el color, y lo que se saltó no es ni acierto ni error', () => {
+    const palabras = palabrasStroop('A')
+    const [subrayada, otra] = [true, false].map((pide) =>
+      palabras.findIndex(({ pideColor }) => pideColor === pide),
+    )
+    expect(calificarStroop('A', {})).toEqual({
+      aciertos: 84,
+      erroresStroop: 0,
+      erroresNoStroop: 0,
+      omitidas: 0,
+    })
+    expect(calificarStroop('A', { [subrayada!]: 'error', [otra!]: 'error', 80: 'omitida' })).toEqual({
+      aciertos: 81,
+      erroresStroop: 1,
+      erroresNoStroop: 1,
+      omitidas: 1,
+    })
+  })
+
+  it('leer entera una columna donde se pidió el color son seis errores Stroop', () => {
+    const columna = Object.fromEntries(
+      LAMINAS_STROOP.B[7]!.flatMap((palabra, i) => {
+        const marca = marcarStroop(palabra, palabra.palabra)
+        return marca ? [[7 * 6 + i, marca]] : []
+      }),
+    )
+    expect(calificarStroop('B', columna)).toMatchObject({ aciertos: 78, erroresStroop: 6 })
   })
 })

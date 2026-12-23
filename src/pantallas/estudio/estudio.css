@@ -302,6 +302,7 @@
 .matriz-cartas .marca > svg[data-signo='equis'],
 .marcador .marca > svg[data-signo='equis'],
 .ensayos .marca > svg[data-signo='equis'],
+.salto-de-serie .marca > svg[data-signo='equis'],
 .tabla-signos .marca > svg[data-signo='equis'] {
   stroke: var(--anotado);
 }
