@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { REGLAS, type IdRegla } from '../src/contenido/reglas'
+import { CASOS_DE_CARTAS } from '../src/practica/cartas/casos'
+import { elegidasPorDefecto, guionDeCartas } from '../src/practica/cartas/guion'
 import { MESAS } from '../src/practica/mesas'
 import { paradasDe, repartir } from '../src/practica/repaso'
 
@@ -21,6 +23,15 @@ describe('repaso de una regla', () => {
     const paradas = paradasDe('cartas.coincidencias')
     expect(paradas.length).toBeGreaterThan(20)
     expect(new Set(paradas.map(({ caso }) => caso)).size).toBe(3)
+    for (const caso of CASOS_DE_CARTAS) {
+      const pasos = guionDeCartas(caso, elegidasPorDefecto(caso))
+      const suyas = paradas.filter((parada) => parada.caso === caso.id)
+      for (const { paso, decisiones } of suyas) {
+        const [decision] = decisiones.map((i) => pasos[paso]!.decisiones[i]!)
+        if (decision?.tipo !== 'marcas') continue
+        expect(caso.jugadas[decision.ensayo - 1]!.letras.length).toBeGreaterThan(1)
+      }
+    }
   })
 
   it('reparte los momentos por toda la lista', () => {

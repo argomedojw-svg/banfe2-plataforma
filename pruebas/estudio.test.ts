@@ -77,7 +77,7 @@ describe('volver a lo que se dejó', () => {
     const aMedias = intento({ terminado: false, pausa: { paso: 7, elegidas: {} } })
     expect(pendienteDe({ intentos: [aMedias] }, 'laberintos', 'mateo')).toBe(aMedias)
     expect(pendienteDe({ intentos: [aMedias] }, 'laberintos', 'elvira')).toBeNull()
-    const despues = intento({ terminado: true })
+    const despues = intento({ terminado: true, pausa: { paso: 7, elegidas: {} } })
     expect(pendienteDe({ intentos: [aMedias, despues] }, 'laberintos', 'mateo')).toBeNull()
     const sinAvanzar = intento({ terminado: false })
     expect(pendienteDe({ intentos: [sinAvanzar] }, 'laberintos', 'mateo')).toBeNull()

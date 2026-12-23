@@ -134,6 +134,25 @@ describe('comparación del reto de laberintos', () => {
     expect(primera).toMatchObject({ regla: 'laberintos.limite', donde: 'Laberinto 4' })
   })
 
+  it('Elvira: suspender medio minuto tarde también es un error', () => {
+    const bueno = perfecto('elvira')
+    const fila = { ...bueno.filas[4], suspendido: 270 }
+    const registro = { ...bueno, filas: { ...bueno.filas, 4: fila } }
+    expect(compararLaberintos(caso('elvira'), registro, 2).diferencias).toContainEqual(
+      expect.objectContaining({
+        regla: 'laberintos.limite',
+        donde: 'Laberinto 4',
+        tuyo: 'Lo suspendiste a los 4:30',
+      }),
+    )
+  })
+
+  it('Elvira: aunque se anote un tiempo, el laberinto suspendido no entra en el promedio', () => {
+    const bueno = perfecto('elvira')
+    const fila = { ...bueno.filas[4], tiempo: 240 }
+    expect(reglas('elvira', { ...bueno, filas: { ...bueno.filas, 4: fila } })).toEqual([])
+  })
+
   it('Elvira: sumar los errores del laberinto suspendido se señala aparte', () => {
     const bueno = perfecto('elvira')
     expect(reglas('elvira', { ...bueno, atraviesa: 2 })).toEqual(['laberintos.resueltos'])
