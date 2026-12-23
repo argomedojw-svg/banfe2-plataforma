@@ -9,4 +9,4 @@ export function useEstudio(): EstadoDeEstudio {
   return useSyncExternalStore(estudio.suscribir, estudio.leer)
 }
 
-export type { Estudio, Intento } from './base'
+export type { Estudio, Intento, RetoHecho } from './base'

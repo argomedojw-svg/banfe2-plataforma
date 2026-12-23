@@ -2,11 +2,18 @@ import type { ClaseDeError, Criterio, Letra } from '../../motor'
 import { contar, escribirReloj } from '../../ui/textos'
 import { Cotejo, type Comparacion } from '../tipos'
 import type { CasoDeCartas, Jugada } from './casos'
-import { explicarClase, NOMBRE_DE_CLASE, REGLA_DE_CLASE, type PieDeCartas } from './guion'
+import {
+  CASILLAS_DEL_PIE,
+  explicarClase,
+  NOMBRE_DE_CLASE,
+  REGLA_DE_CLASE,
+  type PieDeCartas,
+} from './guion'
 import {
   marcasDe,
   mismasMarcas,
   NOMBRE_DE_CRITERIO,
+  reglasDelRenglon,
   revisarMarcas,
   type FilaDeMarcas,
   type Respuesta,
@@ -119,15 +126,14 @@ function cotejarFilas(cotejo: Cotejo, jugadas: readonly Jugada[], filas: readonl
     }
     const marcas = seReincorpora ? sinCirculo(fila.marcas) : fila.marcas
     const reparos = revisarMarcas({ letras, criterio, abreSerie }, marcas, fila.respuesta)
-    const [primero] = reparos
-    if (!primero) {
-      cotejo.bien('cartas.coincidencias')
-      cotejo.bien('cartas.respuesta')
-      if (abreSerie) cotejo.bien(numero === 1 ? 'cartas.circulo' : 'cartas.cambio')
-      return
+    const [regla, ...tambien] = new Set(reparos.map((reparo) => reparo.regla))
+    for (const una of reglasDelRenglon({ numero, letras, criterio, abreSerie })) {
+      if (una !== regla && !tambien.includes(una)) cotejo.bien(una)
     }
+    if (!regla) return
     cotejo.mal({
-      regla: primero.regla,
+      regla,
+      tambien,
       donde: `Carta ${numero}`,
       tuyo: escribirFila(fila),
       correcto: escribirFila(debida),
@@ -184,27 +190,25 @@ export function compararCartas(caso: CasoDeCartas, registro: RegistroDelReto): C
   }
 
   const hoja = contarHoja(registro)
-  const casillas = [
-    ['aciertos', 'Aciertos'],
-    ['perseveraciones', 'Perseveraciones'],
-    ['diferidas', 'Perseveraciones diferidas'],
-    ['mantenimiento', 'Errores de mantenimiento'],
-  ] as const
-  for (const [casilla, rotulo] of casillas) {
-    cotejo.comparar({
-      regla: 'cartas.conteo',
-      donde: rotulo,
-      tuyo: registro.pie[casilla] === null ? 'En blanco' : `${registro.pie[casilla]}`,
-      correcto: `${hoja[casilla]}`,
-      porque: 'Se compara con lo que marcaste en tu propia hoja.',
-    })
+  for (const [casilla, rotulo] of CASILLAS_DEL_PIE) {
+    const tuyo = registro.pie[casilla] === null ? 'En blanco' : `${registro.pie[casilla]}`
+    if (casilla === 'tiempo') {
+      cotejo.comparar({
+        regla: 'cartas.tiempo',
+        donde: rotulo,
+        tuyo,
+        correcto: `${caso.segundos}`,
+        porque: `El cronómetro marcaba ${escribirReloj(caso.segundos)}.`,
+      })
+    } else {
+      cotejo.comparar({
+        regla: 'cartas.conteo',
+        donde: rotulo,
+        tuyo,
+        correcto: `${hoja[casilla]}`,
+        porque: 'Se compara con lo que marcaste en tu propia hoja.',
+      })
+    }
   }
-  cotejo.comparar({
-    regla: 'cartas.tiempo',
-    donde: 'Tiempo, en segundos',
-    tuyo: registro.pie.tiempo === null ? 'En blanco' : `${registro.pie.tiempo}`,
-    correcto: `${caso.segundos}`,
-    porque: `El cronómetro marcaba ${escribirReloj(caso.segundos)}.`,
-  })
   return cotejo
 }

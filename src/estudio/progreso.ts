@@ -36,6 +36,31 @@ export function nivelesHechos(estudio: Estudio, subprueba: IdSubprueba, caso?: s
   )
 }
 
+/** La práctica guiada que se dejó a medias, si ya se había avanzado algo. */
+export function pendienteDe(
+  { intentos }: Pick<Estudio, 'intentos'>,
+  subprueba: IdSubprueba,
+  caso: string,
+): Intento | null {
+  const suyos = intentos.filter(
+    (intento) =>
+      intento.nivel === 'guiada' && intento.subprueba === subprueba && intento.caso === caso,
+  )
+  const [ultimo] = suyos.sort((a, b) => b.fecha.localeCompare(a.fecha))
+  return ultimo && !ultimo.terminado && (ultimo.pausa?.paso ?? 0) > 0 ? ultimo : null
+}
+
+/** El último reto terminado de un caso, para volver a ver la comparación. */
+export function ultimoReto(
+  { intentos }: Pick<Estudio, 'intentos'>,
+  subprueba: IdSubprueba,
+  caso: string,
+): Intento | undefined {
+  return intentos
+    .filter((uno) => uno.reto && uno.subprueba === subprueba && uno.caso === caso)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))[0]
+}
+
 /** Teoría, consigna y calificación se dan por hechas al leerlas; la práctica, por niveles. */
 export function progresoDe(estudio: Estudio, subprueba: IdSubprueba): Progreso {
   const { pantallas } = FICHAS[subprueba]
@@ -97,9 +122,11 @@ export function reglasDeComparacion({ diferencias, aciertos }: Comparacion): Int
   for (const regla of Object.keys(aciertos) as IdRegla[]) {
     reglas[regla] = { bien: aciertos[regla] ?? 0, mal: 0 }
   }
-  for (const { regla } of diferencias) {
-    const { bien, mal } = reglas[regla] ?? { bien: 0, mal: 0 }
-    reglas[regla] = { bien, mal: mal + 1 }
+  for (const { regla, tambien = [] } of diferencias) {
+    for (const una of [regla, ...tambien]) {
+      const { bien, mal } = reglas[una] ?? { bien: 0, mal: 0 }
+      reglas[una] = { bien, mal: mal + 1 }
+    }
   }
   return reglas
 }

@@ -37,7 +37,8 @@ export interface HojaDeLaberintos {
 }
 
 export interface EscenaDeLaberintos {
-  laberinto: NumeroDeLaberinto
+  /** `null` al calificar: ya terminó los cinco. */
+  laberinto: NumeroDeLaberinto | null
   /** Hasta dónde llega el lápiz. */
   avance: number
   segundo: number
@@ -425,8 +426,19 @@ function decisionDelRedondeo(promedio: number): Decision {
   }
 }
 
-/** La aplicación completa, paso a paso. */
+const escritos = new WeakMap<CasoDeLaberintos, Paso<EscenaDeLaberintos>[]>()
+
+/**
+ * La aplicación completa, paso a paso. Medir los caminos sin salida lleva una décima de segundo
+ * y un caso no cambia: se escribe una vez.
+ */
 export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberintos>[] {
+  const guion = escritos.get(caso) ?? escribirGuion(caso)
+  escritos.set(caso, guion)
+  return guion
+}
+
+function escribirGuion(caso: CasoDeLaberintos): Paso<EscenaDeLaberintos>[] {
   const { persona, recorridos } = caso
   const { nombre } = persona
   const limite = limiteDe(caso)
@@ -446,9 +458,12 @@ export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberint
   }
   const paso = ({
     decision,
+    empieza = 'evaluador',
     ...nuevo
-  }: Omit<Paso<EscenaDeLaberintos>, 'escena' | 'decisiones'> & { decision?: Decision }) =>
-    pasos.push({ ...nuevo, escena, decisiones: decision ? [decision] : [] })
+  }: Omit<Paso<EscenaDeLaberintos>, 'escena' | 'decisiones' | 'empieza'> & {
+    decision?: Decision
+    empieza?: Paso<EscenaDeLaberintos>['empieza']
+  }) => pasos.push({ ...nuevo, empieza, escena, decisiones: decision ? [decision] : [] })
 
   paso({
     donde: 'Antes de empezar',
@@ -523,9 +538,10 @@ export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberint
       }
       escena = { ...escena, avance: momento.avance, segundo: momento.segundo }
       paso({
-        donde: `${donde} · ${escribirReloj(momento.segundo)}`,
+        donde,
         hace: momento.hace,
         clave: true,
+        empieza: 'persona',
         ...resto,
       })
     }
@@ -536,7 +552,7 @@ export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberint
     if (segundos === null) {
       const texto = `Con ${persona.edad} años, el laberinto se suspende a los cuatro minutos.`
       paso({
-        donde: `${donde} · ${escribirReloj(limite)}`,
+        donde,
         titulo: 'Se cumple el tiempo límite',
         dice: { clase: 'propio', texto: 'Dejemos este aquí. Vamos con el siguiente.' },
         hace: 'Levanta el lápiz sin haber llegado a la «S».',
@@ -570,7 +586,7 @@ export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberint
     }
     const conMinutos = segundos >= 60
     paso({
-      donde: `${donde} · ${escribirReloj(segundos)}`,
+      donde,
       titulo: 'Llega a la «S»',
       dice: CALLA,
       hace: 'Llega a la salida y suelta el lápiz.',
@@ -587,6 +603,7 @@ export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberint
             },
       ],
       clave: false,
+      empieza: 'persona',
       ...(conMinutos && {
         decision: {
           tipo: 'numero' as const,
@@ -610,6 +627,7 @@ export function guionDeLaberintos(caso: CasoDeLaberintos): Paso<EscenaDeLaberint
   const total = calificarLaberintos(filas)
   if (!total) return pasos
 
+  escena = { ...escena, laberinto: null }
   totalizar({ atraviesa: total.atravesar })
   const fuera: Razon[] = suspendidos.map(({ laberinto }) => ({
     texto: `El laberinto ${laberinto} no se resolvió: sus errores tampoco cuentan.`,

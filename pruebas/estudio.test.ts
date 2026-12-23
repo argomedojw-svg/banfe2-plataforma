@@ -4,10 +4,12 @@ import type { IdRegla } from '../src/contenido/reglas'
 import { SIN_ESTUDIAR, type BaseDeEstudio, type Estudio, type Intento } from '../src/estudio/base'
 import {
   claveDePantalla,
+  pendienteDe,
   porRepetir,
   progresoDe,
   reglasDeComparacion,
   siguientePaso,
+  ultimoReto,
 } from '../src/estudio/progreso'
 import { crearTiendaDeEstudio } from '../src/estudio/tienda'
 
@@ -55,6 +57,39 @@ describe('errores por repetir', () => {
         aciertos: { [mitad]: 1, 'laberintos.suma': 2 },
       }),
     ).toEqual({ [mitad]: { bien: 1, mal: 2 }, 'laberintos.suma': { bien: 2, mal: 0 } })
+  })
+
+  it('una carta mal anotada por dos motivos cuenta en las dos reglas', () => {
+    const diferencia = {
+      regla: 'cartas.coincidencias',
+      tambien: ['cartas.respuesta'],
+      ...{ donde: '', tuyo: '', correcto: '', porque: '' },
+    } as const
+    expect(reglasDeComparacion({ diferencias: [diferencia], aciertos: {} })).toEqual({
+      'cartas.coincidencias': { bien: 0, mal: 1 },
+      'cartas.respuesta': { bien: 0, mal: 1 },
+    })
+  })
+})
+
+describe('volver a lo que se dejó', () => {
+  it('retoma la última práctica guiada solo si quedó a medias y ya había avanzado', () => {
+    const aMedias = intento({ terminado: false, pausa: { paso: 7, elegidas: {} } })
+    expect(pendienteDe({ intentos: [aMedias] }, 'laberintos', 'mateo')).toBe(aMedias)
+    expect(pendienteDe({ intentos: [aMedias] }, 'laberintos', 'elvira')).toBeNull()
+    const despues = intento({ terminado: true })
+    expect(pendienteDe({ intentos: [aMedias, despues] }, 'laberintos', 'mateo')).toBeNull()
+    const sinAvanzar = intento({ terminado: false })
+    expect(pendienteDe({ intentos: [sinAvanzar] }, 'laberintos', 'mateo')).toBeNull()
+  })
+
+  it('encuentra el último reto con su registro', () => {
+    const reto = { subprueba: 'laberintos', registro: {} as never, tolerancia: 2 } as const
+    const primero = intento({ nivel: 'reto', reto })
+    const segundo = intento({ nivel: 'reto', reto })
+    const intentos = [segundo, primero, intento({ nivel: 'demostracion' })]
+    expect(ultimoReto({ intentos }, 'laberintos', 'mateo')).toBe(segundo)
+    expect(ultimoReto({ intentos }, 'cartas', 'diego')).toBeUndefined()
   })
 })
 

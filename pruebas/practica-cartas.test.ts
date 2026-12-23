@@ -5,6 +5,7 @@ import { CASOS_DE_CARTAS, type CasoDeCartas } from '../src/practica/cartas/casos
 import {
   compararCartas,
   contarHoja,
+  type FilaDelReto,
   type RegistroDelReto,
 } from '../src/practica/cartas/comparar'
 import { elegidasPorDefecto, pieDe } from '../src/practica/cartas/guion'
@@ -199,6 +200,32 @@ describe('comparación del reto', () => {
     // La carta 31 se anota igual con Forma que con Número salvo por el signo: aquí es claro.
     const reglas = compararCartas(uno, { ...bueno, filas }).diferencias.map(({ regla }) => regla)
     expect(reglas).toEqual(['cartas.circulo'])
+  })
+
+  it('una carta mal anotada por dos motivos es una diferencia, pero no un acierto en ninguno', () => {
+    const uno = caso('diego')
+    const bueno = perfecto(uno)
+    // La carta 3 solo coincide en forma. Darla por acierto falla la marca y la respuesta.
+    const filas = bueno.filas.map((fila, i) =>
+      i === 2 ? { marcas: { circulo: null, signos: { C: 'diagonal' } }, respuesta: 'nada' } : fila,
+    ) satisfies readonly FilaDelReto[]
+    const antes = compararCartas(uno, bueno).aciertos
+    const { diferencias, aciertos } = compararCartas(uno, { ...bueno, filas })
+    const [deLaCarta] = diferencias.filter(({ donde }) => donde === 'Carta 3')
+    const falladas = [deLaCarta!.regla, ...(deLaCarta!.tambien ?? [])]
+    expect(falladas.toSorted()).toEqual(['cartas.coincidencias', 'cartas.respuesta'])
+    for (const regla of ['cartas.coincidencias', 'cartas.respuesta'] as const) {
+      expect(aciertos[regla]).toBe(antes[regla]! - 1)
+    }
+  })
+
+  it('cuenta también la casilla de errores, que está impresa en el protocolo', () => {
+    const uno = caso('diego')
+    const bueno = perfecto(uno)
+    const { diferencias } = compararCartas(uno, { ...bueno, pie: { ...bueno.pie, errores: null } })
+    expect(diferencias).toMatchObject([
+      { regla: 'cartas.conteo', donde: 'Errores', tuyo: 'En blanco', correcto: '8' },
+    ])
   })
 
   it('señala la clase equivocada, la carta de más y el tiempo mal convertido', () => {

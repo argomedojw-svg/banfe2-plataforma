@@ -45,6 +45,23 @@ export function mismasMarcas(una: FilaDeMarcas, otra: FilaDeMarcas): boolean {
   return una.circulo === otra.circulo && LETRAS.every((letra) => una.signos[letra] === otra.signos[letra])
 }
 
+/** Un ensayo, visto desde la hoja: lo que decide cómo se marca su fila. */
+export interface Renglon {
+  numero: number
+  letras: readonly Letra[]
+  criterio: Criterio
+  abreSerie: boolean
+}
+
+/** Las reglas que se ponen a prueba al marcar una fila. */
+export function reglasDelRenglon({ numero, letras, abreSerie }: Renglon): IdRegla[] {
+  return [
+    letras.includes('O') ? 'cartas.otro' : 'cartas.coincidencias',
+    'cartas.respuesta',
+    ...(abreSerie ? ([numero === 1 ? 'cartas.circulo' : 'cartas.cambio'] as const) : []),
+  ]
+}
+
 export interface Reparo {
   regla: IdRegla
   porque: string
@@ -55,7 +72,7 @@ const listar = (letras: readonly Letra[]) =>
 
 /** Qué falta o sobra en una fila, dicho de lo más importante a lo menos. */
 export function revisarMarcas(
-  { letras, criterio, abreSerie }: { letras: readonly Letra[]; criterio: Criterio; abreSerie: boolean },
+  { letras, criterio, abreSerie }: Omit<Renglon, 'numero'>,
   suyas: FilaDeMarcas,
   respuesta: Respuesta,
 ): Reparo[] {

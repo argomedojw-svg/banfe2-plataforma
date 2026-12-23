@@ -13,8 +13,8 @@ import {
 } from '../../motor'
 import { contar, enumerar, escribirReloj } from '../../ui/textos'
 import { codigoDe, grupoDe, nombrarGrupo } from '../codigos'
-import type { Decision, Opcion, Paso, Razon } from '../tipos'
-import { LIMITE_DE_CARTAS, type CasoDeCartas, type Jugada } from './casos'
+import type { Decision, Elegidas, Opcion, Paso, Razon } from '../tipos'
+import { type CasoDeCartas, type Jugada } from './casos'
 import { enMinuscula, NOMBRE_DE_CRITERIO } from './marcas'
 
 /** Las casillas del pie de la hoja de registro. */
@@ -27,15 +27,22 @@ export interface PieDeCartas {
   tiempo: number | null
 }
 
+/** Las seis están impresas en el protocolo. A la hoja de resumen pasan todas menos los errores. */
+export const CASILLAS_DEL_PIE = [
+  ['aciertos', 'Aciertos'],
+  ['errores', 'Errores'],
+  ['perseveraciones', 'Perseveraciones'],
+  ['diferidas', 'Perseveraciones diferidas'],
+  ['mantenimiento', 'Errores de mantenimiento'],
+  ['tiempo', 'Tiempo, en segundos'],
+] as const satisfies readonly (readonly [keyof PieDeCartas, string])[]
+
 export interface EscenaDeCartas {
   /** Cartas ya colocadas. */
   puestas: number
   segundo: number
   pie: PieDeCartas
 }
-
-/** Clase elegida en los ensayos que cumplen dos. */
-export type Elegidas = Readonly<Record<number, ClaseDeError>>
 
 export const PIE_EN_BLANCO: PieDeCartas = {
   aciertos: null,
@@ -130,7 +137,7 @@ export function explicarClase(jugada: Jugada, { clase, desde }: ClaseAdmitida): 
 }
 
 function decisionDeClase(jugada: Jugada): Decision {
-  const { clases, seguidos, tachadas } = jugada
+  const { numero, clases, seguidos, tachadas } = jugada
   const admitida = (clase: ClaseDeError) => clases.find((una) => una.clase === clase)
   const porQueNo: Record<ClaseDeError, string> = {
     error: `Cumple una definición más precisa: ${enumerar(clases.map(({ clase }) => NOMBRE_DE_CLASE[clase].toLowerCase()))}.`,
@@ -154,6 +161,7 @@ function decisionDeClase(jugada: Jugada): Decision {
           (doble ? ' Cumple dos definiciones: el manual pide elegir una y no dice cuál.' : '')
         : porQueNo[clase],
       ...(esta && { correcta: true as const }),
+      ...(esta && doble && { elige: { [numero]: clase } }),
     }
   })
   return {
@@ -252,6 +260,7 @@ function decisionDelCambio(jugada: Jugada, siguiente: Letra): Decision {
     opciones: [
       {
         texto: `Le dices que ahora la regla es otra`,
+        regla: 'cartas.no-avisar',
         porque: 'No se notifica el cambio: debe deducirlo de tu «incorrecto».',
       },
       {
@@ -265,6 +274,27 @@ function decisionDelCambio(jugada: Jugada, siguiente: Letra): Decision {
       },
     ],
   }
+}
+
+const DOS_TACHADAS: Decision = {
+  tipo: 'opcion',
+  regla: 'cartas.no-preguntar',
+  pregunta: 'Tachaste dos letras y no sabes en cuál se fijó. ¿Qué haces?',
+  opciones: [
+    {
+      texto: 'Preguntarle en qué se fijó',
+      porque: 'No se pregunta qué criterio usa: en vez de eso se tachan los dos.',
+    },
+    {
+      texto: 'Dejar solo la que te parezca más probable',
+      porque: 'No puedes saberlo, y no hace falta: se tachan los dos.',
+    },
+    {
+      texto: 'Dejar las dos y contar un solo error',
+      correcta: true,
+      porque: 'Se tachan los dos criterios sin preguntar, y el ensayo cuenta como un error.',
+    },
+  ],
 }
 
 const NOMBRE_DE_CASILLA = {
@@ -355,10 +385,11 @@ export function guionDeCartas(caso: CasoDeCartas, elegidas: Elegidas): Paso<Esce
   const pasos: Paso<EscenaDeCartas>[] = []
   let escena: EscenaDeCartas = { puestas: 0, segundo: 0, pie: PIE_EN_BLANCO }
   const paso = (
-    nuevo: Omit<Paso<EscenaDeCartas>, 'escena' | 'decisiones'> & {
+    nuevo: Omit<Paso<EscenaDeCartas>, 'escena' | 'decisiones' | 'empieza'> & {
       decisiones?: readonly Decision[]
+      empieza?: Paso<EscenaDeCartas>['empieza']
     },
-  ) => pasos.push({ decisiones: [], ...nuevo, escena })
+  ) => pasos.push({ decisiones: [], empieza: 'evaluador', ...nuevo, escena })
   const llenar = (pie: Partial<PieDeCartas>) => {
     escena = { ...escena, pie: { ...escena.pie, ...pie } }
   }
@@ -390,7 +421,8 @@ export function guionDeCartas(caso: CasoDeCartas, elegidas: Elegidas): Paso<Esce
     const siguiente = SECUENCIA[serie]
     if (cambia) cambios += 1
     paso({
-      donde: `Carta ${numero} · ${escribirReloj(jugada.segundo)}`,
+      empieza: 'persona',
+      donde: `Carta ${numero}`,
       titulo: elegida
         ? clases.length > 1
           ? 'Un error que cumple dos clases'
@@ -417,12 +449,15 @@ export function guionDeCartas(caso: CasoDeCartas, elegidas: Elegidas): Paso<Esce
         ),
       decisiones: [
         { tipo: 'marcas', ensayo: numero },
+        // Solo la primera vez: después ya se sabe.
+        ...(jugadas.find((una) => una.tachadas.length > 1) === jugada ? [DOS_TACHADAS] : []),
         ...(elegida ? [decisionDeClase(jugada)] : []),
         ...(cambia && cambios === 1 && siguiente ? [decisionDelCambio(jugada, siguiente)] : []),
       ],
     })
     for (const incidente of incidentes.filter(({ tras }) => tras === numero)) {
       paso({
+        empieza: 'persona',
         donde: `Tras la carta ${numero}`,
         titulo: incidente.titulo,
         dice: incidente.dice,
@@ -441,7 +476,7 @@ export function guionDeCartas(caso: CasoDeCartas, elegidas: Elegidas): Paso<Esce
   llenar({ tiempo: segundos })
   if (suspendida) {
     paso({
-      donde: escribirReloj(LIMITE_DE_CARTAS),
+      donde: 'Diez minutos',
       titulo: 'Se cumplen los diez minutos',
       dice: { clase: 'propio', texto: 'Hasta aquí esta tarea. Gracias.' },
       hace: `Se queda con la carta ${jugadas.length + 1} en la mano. Quedan ${quedan} sin colocar.`,
@@ -479,7 +514,8 @@ export function guionDeCartas(caso: CasoDeCartas, elegidas: Elegidas): Paso<Esce
     })
   } else {
     paso({
-      donde: escribirReloj(segundos),
+      empieza: 'persona',
+      donde: 'Última carta',
       titulo: 'Coloca la última carta',
       dice: { clase: 'silencio' },
       hace: 'Coloca la carta 64 y mira al evaluador.',

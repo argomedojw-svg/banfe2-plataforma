@@ -14,10 +14,11 @@ export function grupoDe({ edad, escolaridad }: Pick<Persona, 'edad' | 'escolarid
   return seleccion.grupo
 }
 
-/**
- * Código de un valor en la tabla A del grupo. `null` si la puntuación se suma sin codificar o
- * si ninguna celda la incluye.
- */
+/** Las naturales directas entran en la suma del área sin pasar por la tabla A. */
+export const seSumaTalCual = (grupo: GrupoNormativo, variable: Variable) =>
+  filaDeTablaA(grupo, variable) === null
+
+/** Código de un valor en la tabla A del grupo. `null` si ninguna celda lo incluye. */
 export function codigoDe(grupo: GrupoNormativo, variable: Variable, valor: number): number | null {
   const celda = filaDeTablaA(grupo, variable)?.find(
     ({ rango }) => rango && valor >= rango.min && (rango.max === null || valor <= rango.max),

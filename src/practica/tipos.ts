@@ -1,10 +1,14 @@
 import type { IdCita } from '../contenido/citas'
 import type { IdRegla } from '../contenido/reglas'
 import type { IdSilencio } from '../contenido/tipos'
+import type { ClaseDeError } from '../motor'
 
 export type Nivel = 'demostracion' | 'guiada' | 'reto'
 
 export const NIVELES: readonly Nivel[] = ['demostracion', 'guiada', 'reto']
+
+/** Lo que se puede practicar: un caso en un nivel, la mesa o las reglas que fallaron. */
+export type Modo = Nivel | 'mesa' | 'repaso'
 
 export type Dificultad = 'Sin complicaciones' | 'Errores típicos' | 'Decisión difícil'
 
@@ -43,7 +47,14 @@ export interface Opcion {
   correcta?: true
   /** Por qué sí o por qué no. */
   porque: string
+  /** La regla que rompe esta respuesta, si no es la de la pregunta. */
+  regla?: IdRegla
+  /** Si hay dos respuestas buenas, la que se elige cambia el conteo que sigue. */
+  elige?: Elegidas
 }
+
+/** Clase elegida, por número de carta, en los ensayos que cumplen dos. */
+export type Elegidas = Readonly<Record<number, ClaseDeError>>
 
 /** Lo que hay que resolver en la práctica guiada antes de ver el paso completo. */
 export type Decision =
@@ -71,6 +82,11 @@ export interface Paso<Escena> {
   razones: readonly Razon[]
   /** Momento que merece detenerse. */
   clave: boolean
+  /**
+   * Quién actúa primero. Si es la persona, en la práctica guiada se ve lo que hace antes de
+   * decidir; si es el evaluador, verlo antes daría la respuesta.
+   */
+  empieza: 'persona' | 'evaluador'
   /** Cómo quedan la mesa y la hoja al terminar el paso. */
   escena: Escena
   /** Se resuelven en orden. Vacío: el paso solo se mira. */
@@ -80,6 +96,8 @@ export interface Paso<Escena> {
 /** Algo que se anotó o se hizo distinto de lo que pedía el manual. */
 export interface Diferencia {
   regla: IdRegla
+  /** Otras reglas que fallaron en el mismo sitio: es una sola diferencia, pero todas cuentan. */
+  tambien?: readonly IdRegla[]
   donde: string
   tuyo: string
   correcto: string

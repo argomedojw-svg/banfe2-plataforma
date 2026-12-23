@@ -1,20 +1,33 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type { IdRegla } from '../contenido/reglas'
 import type { IdSilencio, IdSubprueba } from '../contenido/tipos'
-import type { Nivel } from '../practica/tipos'
+import type { RegistroDelReto as RegistroDeCartas } from '../practica/cartas/comparar'
+import type { RegistroDelReto as RegistroDeLaberintos } from '../practica/laberintos/comparar'
+import type { Elegidas, Modo } from '../practica/tipos'
 
-/** Una vez que se practicó un caso en un nivel. */
+/** Lo registrado en un reto, con lo que hace falta para volver a compararlo. */
+export type RetoHecho =
+  | { subprueba: 'laberintos'; registro: RegistroDeLaberintos; tolerancia: number }
+  /** `tardo`: segundos reales de quien practica. */
+  | { subprueba: 'cartas'; registro: RegistroDeCartas; tardo: number }
+
+/** Una vez que se practicó algo. */
 export interface Intento {
   id: string
-  subprueba: IdSubprueba
-  caso: string
-  nivel: Nivel
+  /** `null` al repasar reglas de varias. */
+  subprueba: IdSubprueba | null
+  /** `null` al preparar la mesa y al repasar reglas sueltas. */
+  caso: string | null
+  nivel: Modo
   /** Momento en que se empezó, en ISO. */
   fecha: string
   /** `false` si se dejó a medias: sus errores cuentan, pero no da el nivel por hecho. */
   terminado: boolean
   /** Reglas que se pusieron a prueba y cuántas veces salió bien y mal cada una. */
   reglas: Partial<Record<IdRegla, { bien: number; mal: number }>>
+  /** Por dónde va una práctica guiada sin terminar. */
+  pausa?: { paso: number; elegidas: Elegidas }
+  reto?: RetoHecho
 }
 
 export interface Estudio {
