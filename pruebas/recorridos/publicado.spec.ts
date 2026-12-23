@@ -26,6 +26,7 @@ test('los baremos viajan solo en el archivo cuyo acceso se comprueba', async ({
 const LAMINAS = {
   '/laminas/lamina-1.png': ['/aprender/senalamiento/mesa', 'image/png'],
   '/laminas/lamina-2.svg': ['/aprender/cartas/mesa', 'image/svg+xml'],
+  '/laminas/lamina-3.png': ['/aprender/semanticas/mesa', 'image/png'],
 } as const
 
 test('las láminas se piden en las direcciones cuyo acceso se comprueba', async ({ page }) => {

@@ -15,6 +15,7 @@ export const RUTAS = [
   '/datos/baremos.js',
   '/laminas/lamina-1.png',
   '/laminas/lamina-2.svg',
+  '/laminas/lamina-3.png',
 ]
 
 /**

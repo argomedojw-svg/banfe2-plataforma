@@ -5,8 +5,11 @@ import type { Montaje } from '../estudio/montaje'
 import { RetoDeCartas } from '../practicar/RetoDeCartas'
 import { RetoDeLaberintos } from '../practicar/RetoDeLaberintos'
 import { montarCartas } from './cartas'
+import { TALLER_DE_FLUIDEZ } from './fluidez'
 import { montarLaberintos } from './laberintos'
 import { TALLER_DE_ORDENAMIENTO } from './ordenamiento'
+import { TALLER_DE_REFRANES } from './refranes'
+import { TALLER_DE_SEMANTICAS } from './semanticas'
 import { TALLER_DE_SENALAMIENTO } from './senalamiento'
 import { TALLER_DE_RESTA, TALLER_DE_SUMA } from './series'
 import { TALLER_DE_STROOP_A, TALLER_DE_STROOP_B } from './stroop'
@@ -21,7 +24,10 @@ export const TALLERES: Record<IdSubprueba, Taller> = {
   resta: TALLER_DE_RESTA,
   suma: TALLER_DE_SUMA,
   cartas: { montar: montarCartas, Reto: RetoDeCartas },
+  semanticas: TALLER_DE_SEMANTICAS,
   'stroop-a': TALLER_DE_STROOP_A,
+  fluidez: TALLER_DE_FLUIDEZ,
+  refranes: TALLER_DE_REFRANES,
   visoespacial: TALLER_DE_VISOESPACIAL,
   'stroop-b': TALLER_DE_STROOP_B,
 }

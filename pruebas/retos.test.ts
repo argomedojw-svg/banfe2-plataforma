@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { codigoDe, grupoDe, puntuacionesDe, seSumaTalCual } from '../src/practica/codigos'
 import type { Definicion } from '../src/practica/definicion'
+import { FLUIDEZ } from '../src/practica/fluidez'
 import { ORDENAMIENTO } from '../src/practica/ordenamiento'
+import { REFRANES_EN_PRACTICA } from '../src/practica/refranes'
 import { RESTA } from '../src/practica/resta'
 import {
   compararReto,
+  esLaMismaCifra,
   type HojaConTotales,
   type Medida,
   type Momento,
   type RegistroEnVivo,
 } from '../src/practica/reto'
+import { SEMANTICAS } from '../src/practica/semanticas'
 import { SENALAMIENTO } from '../src/practica/senalamiento'
 import { STROOP_A } from '../src/practica/stroop-a'
 import { STROOP_B } from '../src/practica/stroop-b'
@@ -124,6 +128,27 @@ comprobar(SENALAMIENTO)
 comprobar(ORDENAMIENTO)
 comprobar(RESTA)
 comprobar(SUMA)
+comprobar(SEMANTICAS)
 comprobar(STROOP_A)
+comprobar(FLUIDEZ)
+comprobar(REFRANES_EN_PRACTICA)
 comprobar(VISOESPACIAL)
 comprobar(STROOP_B)
+
+describe('cuándo una cifra escrita es la correcta', () => {
+  it.each([
+    [4.75, 4.75, true],
+    [4.8, 4.75, true],
+    [4.7, 4.75, true],
+    [4.72, 4.75, false],
+    [5, 4.75, false],
+    [4.67, 14 / 3, true],
+    [4.66, 14 / 3, true],
+    [4.7, 14 / 3, true],
+    [4.5, 14 / 3, false],
+    [38, 38, true],
+    [38.5, 38, false],
+  ])('%d por %d', (escrita, correcta, vale) => {
+    expect(esLaMismaCifra(escrita, correcta)).toBe(vale)
+  })
+})

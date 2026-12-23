@@ -105,6 +105,16 @@ export interface Reto<C, M, H extends HojaConTotales> {
   consignas: (caso: C) => readonly Consigna[]
 }
 
+/**
+ * Si una cifra escrita es la que tocaba. Con decimales vale redondear o cortar donde se quiera:
+ * 4.75 puede escribirse 4.8 o 4.7, pero no 4.72.
+ */
+export function esLaMismaCifra(escrita: number, correcta: number): boolean {
+  const decimales = String(escrita).split('.')[1]?.length ?? 0
+  const diferencia = Math.abs(escrita - correcta)
+  return diferencia < 1e-9 || (decimales > 0 && diferencia < 10 ** -decimales - 1e-9)
+}
+
 export const vacio = (valor: number | null | undefined) =>
   valor === null || valor === undefined ? 'en blanco' : escribirNumero(valor)
 
@@ -219,7 +229,7 @@ function cotejarTotales(
 ): void {
   for (const { clave, rotulo, valor, regla, porque, trampas = [] } of correctos) {
     const suyo = suyos[clave]
-    const escrito = (otro: number) => typeof suyo === 'number' && Math.abs(suyo - otro) < 0.06
+    const escrito = (otro: number) => typeof suyo === 'number' && esLaMismaCifra(suyo, otro)
     if (escrito(valor)) {
       cotejo.bien(regla)
       continue

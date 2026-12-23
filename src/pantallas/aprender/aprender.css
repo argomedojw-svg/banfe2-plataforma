@@ -107,6 +107,10 @@
 
 .bloques p + .nota,
 .bloques .pares + .nota,
+.rotulo-de-figura {
+  margin-bottom: 0.625rem;
+}
+
 .bloques figcaption {
   margin-top: 0.5rem;
 }

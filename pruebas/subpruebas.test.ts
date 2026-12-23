@@ -7,9 +7,12 @@ import {
   TARJETAS,
   type Letra,
 } from '../src/motor/subpruebas/cartas'
+import { clasificarFluidez, contarFluidez } from '../src/motor/subpruebas/fluidez'
 import { calificarJuego } from '../src/motor/subpruebas/juegoDeCartas'
 import { calificarLaberintos, pasaDeLaMitad } from '../src/motor/subpruebas/laberintos'
 import { calificarMetamemoria } from '../src/motor/subpruebas/metamemoria'
+import { calificarRefranes, puntosDeRefran, REFRANES } from '../src/motor/subpruebas/refranes'
+import { calificarSemanticas, LAMINA_3 } from '../src/motor/subpruebas/semanticas'
 import { calificarSenalamiento, sonContiguas } from '../src/motor/subpruebas/senalamiento'
 import { calificarSerie } from '../src/motor/subpruebas/series'
 import { calificarLista, LISTAS, ordenar } from '../src/motor/subpruebas/ordenamiento'
@@ -454,5 +457,133 @@ describe('efecto Stroop', () => {
       }),
     )
     expect(calificarStroop('B', columna)).toMatchObject({ aciertos: 78, erroresStroop: 6 })
+  })
+})
+
+describe('clasificaciones semánticas', () => {
+  const grupo = (
+    tipo: 'concreta' | 'funcional' | 'abstracta' | null,
+    animales: string,
+    repite: number | null = null,
+  ) => ({ tipo, animales: animales.split(' '), repite })
+
+  it('la lámina 3 tiene 30 figuras, sin repetir', () => {
+    expect(new Set(LAMINA_3.flat()).size).toBe(30)
+  })
+
+  it('el ejemplo del manual: «Animales grandes» dos veces es una concreta con seis animales', () => {
+    const { categorias, porTipo, total, puntuacion } = calificarSemanticas([
+      grupo('concreta', 'jirafa león caballo'),
+      grupo('abstracta', 'pez pulpo'),
+      grupo('funcional', 'león cocodrilo'),
+      grupo('concreta', 'venado burro ballena', 0),
+    ])
+    expect(categorias[0]).toMatchObject({ tipo: 'concreta', grupos: [0, 3], cuenta: true })
+    expect(porTipo.concreta).toEqual({ cuantas: 1, promedio: 6 })
+    expect({ total, puntuacion }).toEqual({ total: 3, puntuacion: 1 + 3 + 2 })
+  })
+
+  it('concreta 1, funcional 2 y abstracta 3: con doce abstractas, el máximo es 36', () => {
+    const doce = Array.from({ length: 12 }, () => grupo('abstracta', 'pez pulpo'))
+    expect(calificarSemanticas(doce)).toMatchObject({ total: 12, puntuacion: 36 })
+  })
+
+  it('una categoría con una sola figura no cuenta, ni para el promedio', () => {
+    const { total, promedio, puntuacion } = calificarSemanticas([
+      grupo('concreta', 'venado'),
+      grupo('funcional', 'pez pulpo camarón'),
+    ])
+    expect({ total, promedio, puntuacion }).toEqual({ total: 1, promedio: 3, puntuacion: 2 })
+  })
+
+  it('dos grupos de una figura con la misma categoría se juntan antes de descartar', () => {
+    const grupos = [grupo('concreta', 'venado'), grupo('concreta', 'rinoceronte', 0)]
+    expect(calificarSemanticas(grupos)).toMatchObject({ total: 1, promedio: 2 })
+  })
+
+  it('una figura dicha dos veces en la misma categoría cuenta una', () => {
+    const grupos = [grupo('concreta', 'jirafa león'), grupo('concreta', 'león burro', 0)]
+    expect(calificarSemanticas(grupos).promedio).toBe(3)
+  })
+
+  it('un grupo sin tipo no suma, y sin ninguno todo queda en cero', () => {
+    const vacio = { cuantas: 0, promedio: 0 }
+    expect(calificarSemanticas([grupo(null, 'gato búho venado')])).toMatchObject({
+      porTipo: { concreta: vacio, funcional: vacio, abstracta: vacio },
+      total: 0,
+      promedio: 0,
+      puntuacion: 0,
+    })
+  })
+
+  it('una repetición mal señalada no cuelga la cuenta', () => {
+    expect(calificarSemanticas([grupo('concreta', 'pez pulpo', 0)]).total).toBe(1)
+    expect(calificarSemanticas([grupo('concreta', 'pez pulpo', 3)]).total).toBe(1)
+  })
+})
+
+describe('fluidez verbal', () => {
+  const leer = (texto: string) =>
+    texto.split(', ').map((una) => {
+      const [dicha, verbo] = una.split(' = ') as [string, string?]
+      return { dicha, verbo: verbo === '-' ? null : (verbo ?? dicha) }
+    })
+  const palabras = leer(
+    'saltar, hacer la tarea = hacer, comiendo = comer, pelota = -, me baño = bañar, saltar',
+  )
+
+  it('de 6 a 9 años valen los verbos con contexto y los conjugados', () => {
+    const clases = clasificarFluidez(palabras, 7)
+    expect(clases).toEqual([
+      'acierto',
+      'acierto',
+      'acierto',
+      'intrusión',
+      'acierto',
+      'perseveración',
+    ])
+    expect(contarFluidez(clases)).toEqual({ aciertos: 4, perseveraciones: 1, intrusiones: 1 })
+  })
+
+  it('desde los 10 años el manual no los clasifica, y la aplicación tampoco', () => {
+    expect(clasificarFluidez(palabras, 10)).toEqual([
+      'acierto',
+      'sin regla',
+      'sin regla',
+      'intrusión',
+      'sin regla',
+      'perseveración',
+    ])
+  })
+
+  it('cada vez que vuelve un verbo es una perseveración, aunque cambie de forma', () => {
+    const dichas = leer('correr, corriendo = correr, cantar, correr')
+    expect(contarFluidez(clasificarFluidez(dichas, 40))).toEqual({
+      aciertos: 2,
+      perseveraciones: 2,
+      intrusiones: 0,
+    })
+  })
+})
+
+describe('selección de refranes', () => {
+  it('las dos tablas del manual: correctas y cercanas', () => {
+    const puntos = REFRANES.map((_, i) =>
+      (['a', 'b', 'c'] as const).map((opcion) => puntosDeRefran(i + 1, opcion)),
+    )
+    expect(puntos).toEqual([
+      [1, 0.5, 0],
+      [0, 0, 1],
+      [0.5, 1, 0],
+      [1, 0.5, 0],
+      [1, 1, 0.5],
+    ])
+  })
+
+  it('el máximo es 5 y una cercana deja medio punto', () => {
+    expect(calificarRefranes(['a', 'c', 'b', 'a', 'b'])).toBe(5)
+    expect(calificarRefranes(['b', 'c', 'b', 'a', 'a'])).toBe(4.5)
+    expect(calificarRefranes(['b', 'b', 'a', 'a', null])).toBe(2)
+    expect(calificarRefranes([])).toBe(0)
   })
 })

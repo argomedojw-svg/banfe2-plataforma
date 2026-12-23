@@ -2,6 +2,7 @@ import { buscarCaso } from '../../../practica/casos'
 import { HOJA_DE_SERIE } from '../../../practica/series/hoja'
 import { SUMA } from '../../../practica/suma'
 import { HojaDeSeries } from '../../subpruebas/series'
+import { Simulado } from './Simulado'
 
 /** El ejemplo del capítulo 4, con los totales que imprime. Solo trae la tarea B. */
 const EJEMPLO_DEL_MANUAL = {
@@ -23,9 +24,7 @@ export const FIGURAS_DE_SERIES = {
   'suma-hoja': () => <HojaDeSeries series={['suma']} hoja={HOJA_DE_SERIE} />,
   'suma-ejemplo': () => (
     <>
-      <p>
-        <span className="etiqueta">Ejemplo simulado</span>
-      </p>
+      <Simulado />
       <HojaDeSeries series={['suma']} hoja={hojaDeRenata()} />
     </>
   ),

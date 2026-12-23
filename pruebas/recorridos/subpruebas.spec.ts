@@ -26,6 +26,12 @@ const OTROS = [
   'stroop-a/carmen',
   'stroop-b/sergio',
   'stroop-b/alma',
+  'semanticas/julia',
+  'semanticas/esteban',
+  'fluidez/daniela',
+  'fluidez/marta',
+  'refranes/pablo',
+  'refranes/ximena',
 ]
 
 for (const ruta of OTROS) {
@@ -283,5 +289,94 @@ test('un reto de la forma B avisando de cada columna a tiempo sale perfecto', as
   await page.locator('.instrumentos .boton-principal').click()
   await decidirTodo(page, aprendido)
   await calificar(page, totalesDeStroop(pie!))
+  await salePerfecto(page)
+})
+
+test('un reto de semánticas con una categoría repetida sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'semanticas/leo'
+  const aprendido = await aprender(page, ruta)
+  const [pie] = await totalesDeLaDemostracion(page, ruta)
+  // Por grupo: la columna que lleva puntos, o el grupo con el que se junta.
+  const filas = await page.locator('.cuadro-de-tipos tbody tr').evaluateAll((unas) =>
+    unas.map((fila) => {
+      const celdas = [...fila.querySelectorAll('td')].map((celda) => celda.textContent)
+      const junta = /con el (\d+)/.exec(celdas[0]!)
+      return { tipo: junta ? -1 : celdas.findIndex(Boolean), junta: junta?.[1] ?? null }
+    }),
+  )
+  const tachados = await page
+    .locator('.grupos-semanticos s')
+    .evaluateAll((unos) => unos.map((uno) => uno.firstChild!.textContent!))
+  expect(tachados).toEqual(['lagartija'])
+  expect(filas.map(({ junta }) => junta).filter(Boolean)).toEqual(['1'])
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  await decidirTodo(page, aprendido)
+  await empezar(page)
+  await page.clock.fastForward(300_000)
+  await boton(page, 'Detener a la persona').click()
+  for (const [i, { tipo }] of filas.entries()) {
+    if (tipo < 0) continue
+    const nombre = ['concreta', 'funcional', 'abstracta'][tipo]!
+    await page.getByRole('button', { name: `Grupo ${i + 1}, ${nombre}` }).click()
+  }
+  for (const animal of tachados) await boton(page, `Tachar la ${animal}`).click()
+  await page.locator('.instrumentos .boton-principal').click()
+  await decidirTodo(page, aprendido)
+  for (const [i, { junta }] of filas.entries()) {
+    if (junta) await page.getByLabel(`El grupo ${i + 1} se junta con`).selectOption(`el ${junta}`)
+  }
+  await calificar(page, Object.values(pie!).map((una) => una!))
+  await salePerfecto(page)
+})
+
+test('un reto de fluidez con intrusiones y una repetición sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'fluidez/simon'
+  const aprendido = await aprender(page, ruta)
+  const [pie] = await totalesDeLaDemostracion(page, ruta)
+  const marcas = await page
+    .locator('.lineas-de-verbos > li:not([data-vacia])')
+    .evaluateAll((lineas) =>
+      lineas.map((linea) => linea.querySelector('b .solo-lector')?.textContent.slice(2) ?? null),
+    )
+  expect(marcas.filter(Boolean)).toEqual(['intrusión', 'perseveración', 'intrusión'])
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  await decidirTodo(page, aprendido)
+  await empezar(page)
+  await page.clock.fastForward(60_000)
+  await boton(page, 'Detener a la persona').click()
+  for (const [i, marca] of marcas.entries()) {
+    const linea = page.getByRole('group', { name: new RegExp(`^Línea ${i + 1},`) })
+    if (marca) await linea.getByRole('button', { name: marca, exact: true }).click()
+  }
+  await page.locator('.instrumentos .boton-principal').click()
+  await calificar(page, Object.values(pie!).map((una) => una!))
+  await salePerfecto(page)
+})
+
+test('un reto de refranes que se suspende a los cinco minutos sale perfecto', async ({ page }) => {
+  await page.clock.install()
+  const ruta = 'refranes/ofelia'
+  const aprendido = await aprender(page, ruta)
+  const [pie] = await totalesDeLaDemostracion(page, ruta)
+  const letras = await page
+    .locator('.refranes > li')
+    .evaluateAll((unos) => unos.map((uno) => uno.querySelector('.marca')?.textContent ?? null))
+  expect(letras).toEqual(['a', 'c', 'b', 'b', null])
+
+  await page.goto(`/#/practicar/${ruta}/reto`)
+  await decidirTodo(page, aprendido)
+  await empezar(page)
+  await page.clock.fastForward(300_000)
+  await boton(page, 'Detener a la persona').click()
+  const refranes = page.locator('.refranes > li')
+  for (const [i, letra] of letras.entries()) {
+    if (letra) await refranes.nth(i).getByRole('button').nth('abc'.indexOf(letra)).click()
+  }
+  await page.locator('.instrumentos .boton-principal').click()
+  await calificar(page, Object.values(pie!).map((una) => una!))
   await salePerfecto(page)
 })

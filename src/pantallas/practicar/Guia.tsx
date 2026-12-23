@@ -8,6 +8,7 @@ import {
   type FilaDeMarcas,
   type Respuesta,
 } from '../../practica/cartas/marcas'
+import { esLaMismaCifra } from '../../practica/reto'
 import { reglasDeDecision, type Decision, type Elegidas, type Opcion } from '../../practica/tipos'
 import { Marca } from '../../ui/Marca'
 import { CitaPlegada } from '../estudio/Citas'
@@ -172,15 +173,14 @@ function Corregido({ correccion: { bien, puntos } }: { correccion: Correccion })
   )
 }
 
-const CERCA = 0.006
 
 function corregirCifra(
   { correcto, porque, trampas, regla }: Extract<Decision, { tipo: 'numero' }>,
   valor: number | null,
 ): Correccion {
   if (valor === null) return { bien: false, puntos: [{ regla: null, texto: 'Escribe un número.' }] }
-  if (Math.abs(valor - correcto) < CERCA) return { bien: true, puntos: [{ regla, texto: porque }] }
-  const trampa = trampas.find((una) => Math.abs(una.valor - valor) < CERCA)
+  if (esLaMismaCifra(valor, correcto)) return { bien: true, puntos: [{ regla, texto: porque }] }
+  const trampa = trampas.find((una) => esLaMismaCifra(valor, una.valor))
   const texto = trampa?.porque ?? 'Ese no es el resultado. Revisa la hoja y prueba otra vez.'
   return { bien: false, puntos: [{ regla: trampa?.regla ?? regla, texto }] }
 }

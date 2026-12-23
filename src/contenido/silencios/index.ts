@@ -1,7 +1,10 @@
 import { SILENCIOS_DE_CARTAS } from './cartas'
+import { SILENCIOS_DE_FLUIDEZ } from './fluidez'
 import { SILENCIOS_DE_LABERINTOS } from './laberintos'
 import { SILENCIOS_DE_ORDENAMIENTO } from './ordenamiento'
+import { SILENCIOS_DE_REFRANES } from './refranes'
 import { SILENCIOS_DE_RESTA } from './resta'
+import { SILENCIOS_DE_SEMANTICAS } from './semanticas'
 import { SILENCIOS_DE_SENALAMIENTO } from './senalamiento'
 import { SILENCIOS_DE_STROOP_A, SILENCIOS_DE_STROOP_B } from './stroop'
 import { SILENCIOS_DE_SUMA } from './suma'
@@ -15,7 +18,10 @@ export const SILENCIOS = {
   ...SILENCIOS_DE_RESTA,
   ...SILENCIOS_DE_SUMA,
   ...SILENCIOS_DE_CARTAS,
+  ...SILENCIOS_DE_SEMANTICAS,
   ...SILENCIOS_DE_STROOP_A,
+  ...SILENCIOS_DE_FLUIDEZ,
+  ...SILENCIOS_DE_REFRANES,
   ...SILENCIOS_DE_VISOESPACIAL,
   ...SILENCIOS_DE_STROOP_B,
 }

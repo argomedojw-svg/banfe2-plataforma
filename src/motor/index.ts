@@ -58,6 +58,16 @@ export {
   type Letra,
 } from './subpruebas/cartas'
 export {
+  clasificarFluidez,
+  contarFluidez,
+  EDAD_CON_CONTEXTO,
+  LIMITE_DE_FLUIDEZ,
+  LINEAS_DE_FLUIDEZ,
+  type CalificacionFluidez,
+  type ClaseDeVerbo,
+  type PalabraDeFluidez,
+} from './subpruebas/fluidez'
+export {
   calificarLaberintos,
   pasaDeLaMitad,
   type CalificacionLaberintos,
@@ -72,6 +82,28 @@ export {
   type NumeroDeLista,
   type PalabraDicha,
 } from './subpruebas/ordenamiento'
+export {
+  calificarRefranes,
+  LIMITE_DE_REFRANES,
+  puntosDeRefran,
+  REFRANES,
+  type OpcionDeRefran,
+  type Refran,
+} from './subpruebas/refranes'
+export {
+  calificarSemanticas,
+  FIGURAS_MINIMAS,
+  GRUPOS_POR_HOJA,
+  LAMINA_3,
+  LIMITE_DE_SEMANTICAS,
+  PUNTOS_POR_TIPO,
+  TIPOS_DE_CATEGORIA,
+  type Animal,
+  type CalificacionSemantica,
+  type CategoriaSemantica,
+  type GrupoSemantico,
+  type TipoDeCategoria,
+} from './subpruebas/semanticas'
 export {
   calificarSenalamiento,
   LAMINA_1,

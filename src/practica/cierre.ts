@@ -1,6 +1,7 @@
 import type { IdRegla } from '../contenido/reglas'
+import { redondear } from '../motor'
 import { codigoDe, grupoDe, nombrarGrupo, seSumaTalCual } from './codigos'
-import { pedirCifra, type Guion } from './guion'
+import { no, NO_LO_INDICA, pedirCifra, si, type Guion } from './guion'
 import type { HojaConTotales, Total } from './reto'
 import type { Decision, Persona, Puntuacion, Razon } from './tipos'
 import { enumerar, escribirNumero, escribirReloj } from '../ui/textos'
@@ -70,6 +71,35 @@ export function pasarASegundos(regla: IdRegla, segundos: number, pregunta?: stri
   )
 }
 
+/** Por qué un decimal baja, sube o se queda sin respuesta. */
+export function explicarRedondeo(valor: number): string {
+  const redondo = redondear(valor, null)
+  if (redondo === null) {
+    return 'El manual habla de menos de 0.5 y de más de 0.5. Del 0.5 exacto no dice nada.'
+  }
+  return redondo > valor
+    ? 'El decimal pasa de 0.5: se anota la puntuación superior.'
+    : 'El decimal no llega a 0.5: se anota la puntuación inferior.'
+}
+
+/** Del decimal de la hoja de registro al entero de la hoja de resumen. */
+export function decidirRedondeo(regla: IdRegla, valor: number, pregunta: string): Decision {
+  const redondo = redondear(valor, null)
+  const porque = explicarRedondeo(valor)
+  const opcion = (texto: string, esLaBuena: boolean) => (esLaBuena ? si : no)(texto, porque)
+  const [abajo, arriba] = [Math.floor(valor), Math.ceil(valor)]
+  return {
+    tipo: 'opcion',
+    regla,
+    pregunta,
+    opciones: [
+      opcion(`${abajo}`, redondo === abajo),
+      opcion(`${arriba}`, redondo === arriba),
+      opcion(NO_LO_INDICA, redondo === null),
+    ],
+  }
+}
+
 /** «Aciertos 21, se suman tal cual. Tiempo 95 → código 4.» */
 export function escribirCodigos(persona: Persona, puntuaciones: readonly Puntuacion[]): string {
   const grupo = grupoDe(persona)
@@ -87,7 +117,10 @@ export function pasarAlResumen<M, H>(
   guion: Guion<M, H>,
   persona: Persona,
   puntuaciones: readonly Puntuacion[],
-  razones: readonly Razon[] = [],
+  { razones = [], decision = [] }: {
+    razones?: readonly Razon[]
+    decision?: readonly Decision[]
+  } = {},
 ): void {
   const grupo = grupoDe(persona)
   const directas = puntuaciones.filter(({ variable }) => seSumaTalCual(grupo, variable))
@@ -111,7 +144,8 @@ export function pasarAlResumen<M, H>(
           ]
         : []),
     ],
-    clave: false,
+    clave: decision.length > 0,
     empieza: 'evaluador',
+    decision,
   })
 }

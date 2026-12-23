@@ -104,7 +104,6 @@ function EnVivo<C extends DatosDelCaso, M, H extends HojaConTotales>({
 }) {
   const { donde, antes, empezar, termina } = acto
   const limite = acto.reloj?.limite ?? null
-  const mide = acto.reloj !== null && acto.reloj.casilla !== null
   const reloj = useRelojSimulado()
   const cronometro = useCronometro(reloj)
   const [empezo, setEmpezo] = useState(false)
@@ -188,7 +187,8 @@ function EnVivo<C extends DatosDelCaso, M, H extends HojaConTotales>({
       }
       bajoHoja={
         <div className="instrumentos">
-          {mide && (
+          {/* Aunque el tiempo no se puntúe, hay que saber cuándo se cumple. */}
+          {acto.reloj && (
             <Cronometro
               cronometro={cronometro}
               parado={parado}

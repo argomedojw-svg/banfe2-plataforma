@@ -3,24 +3,19 @@ import lamina1 from '../../contenido/laminas/lamina-1.png'
 import { LAMINA_1, type Figura } from '../../motor'
 import type { MesaDeLamina1 } from '../../practica/figuras'
 import { enumerar } from '../../ui/textos'
-
-const FIGURAS: readonly Figura[] = LAMINA_1.flat()
-
-const NOMBRES = `Lámina 1, por filas: ${LAMINA_1.map((fila) => fila.join(', ')).join('; ')}.`
+import { LaminaConLugares } from './LaminaConLugares'
 
 /** La lámina con sus 25 lugares encima, para señalar o escribir sobre cada figura. */
 export function Lamina1({ sobre }: { sobre?: (figura: Figura) => ReactNode }) {
   return (
-    <div className="lamina-1 sobre-lamina">
-      <img src={lamina1} width={1620} height={1171} alt={NOMBRES} />
-      {sobre && (
-        <ul>
-          {FIGURAS.map((figura) => (
-            <li key={figura}>{sobre(figura)}</li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <LaminaConLugares
+      numero={1}
+      imagen={lamina1}
+      ancho={1620}
+      alto={1171}
+      filas={LAMINA_1}
+      sobre={sobre}
+    />
   )
 }
 

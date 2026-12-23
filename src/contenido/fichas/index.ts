@@ -1,9 +1,12 @@
 import { SUBPRUEBAS } from '../subpruebas'
 import type { Ficha, IdSubprueba, Pantalla, Parte } from '../tipos'
 import { FICHA_DE_CARTAS } from './cartas'
+import { FICHA_DE_FLUIDEZ } from './fluidez'
 import { FICHA_DE_LABERINTOS } from './laberintos'
 import { FICHA_DE_ORDENAMIENTO } from './ordenamiento'
+import { FICHA_DE_REFRANES } from './refranes'
 import { FICHA_DE_RESTA } from './resta'
+import { FICHA_DE_SEMANTICAS } from './semanticas'
 import { FICHA_DE_SENALAMIENTO } from './senalamiento'
 import { FICHA_DE_STROOP_A, FICHA_DE_STROOP_B } from './stroop'
 import { FICHA_DE_SUMA } from './suma'
@@ -17,7 +20,10 @@ export const FICHAS: Record<IdSubprueba, Ficha> = {
   resta: FICHA_DE_RESTA,
   suma: FICHA_DE_SUMA,
   cartas: FICHA_DE_CARTAS,
+  semanticas: FICHA_DE_SEMANTICAS,
   'stroop-a': FICHA_DE_STROOP_A,
+  fluidez: FICHA_DE_FLUIDEZ,
+  refranes: FICHA_DE_REFRANES,
   visoespacial: FICHA_DE_VISOESPACIAL,
   'stroop-b': FICHA_DE_STROOP_B,
 }
@@ -30,7 +36,10 @@ export const NUMERO_DE: Record<IdSubprueba, number> = {
   resta: 4,
   suma: 5,
   cartas: 6,
+  semanticas: 7,
   'stroop-a': 8,
+  fluidez: 9,
+  refranes: 11,
   visoespacial: 14,
   'stroop-b': 15,
 }

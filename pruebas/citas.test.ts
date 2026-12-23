@@ -40,6 +40,12 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^■ /,
   ],
   '2 Descripción de las pruebas Efecto Stroop': [/^■ Efecto Stroop$/, /^■ Laberintos$/],
+  '2 Descripción de las pruebas Fluidez verbal': [/^■ Fluidez verbal$/, /^■ /],
+  '2 Descripción de las pruebas Selección de refranes': [/^■ Selección de refranes$/, /^■ /],
+  '2 Descripción de las pruebas Clasificaciones semánticas': [
+    /^■ Clasificaciones semánticas$/,
+    /^■ /,
+  ],
   '4 Laberintos': [/^1\. Laberintos$/, /^2\. Señalamiento autodirigido$/],
   '4 Señalamiento autodirigido': [
     /^2\. Señalamiento autodirigido$/,
@@ -64,6 +70,12 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^6\. Clasificación de cartas$/,
     /^7\. Clasificaciones semánticas$/,
   ],
+  '4 Clasificaciones semánticas': [
+    /^7\. Clasificaciones semánticas$/,
+    /^8\. Efecto Stroop Forma A$/,
+  ],
+  '4 Fluidez verbal': [/^9\. Fluidez verbal$/, /^10\. /],
+  '4 Selección de refranes': [/^11\. Selección de refranes$/, /^12\. /],
   '4 Cálculo de puntuaciones naturales': [
     /^CÁLCULO DE PUNTUACIONES NATURALES$/,
     /^CÁLCULO DE PUNTUACIONES NORMALIZADAS$/,

@@ -75,6 +75,13 @@ export type IdFigura =
   | 'stroop-errores'
   | 'lamina-5'
   | 'stroop-b-hoja'
+  | 'lamina-3'
+  | 'semanticas-hoja'
+  | 'semanticas-repetida'
+  | 'fluidez-hoja'
+  | 'fluidez-edades'
+  | 'refranes-hoja'
+  | 'refranes-puntos'
 
 /** Situaciones que el manual no resuelve. */
 export type IdSilencio = keyof typeof import('./silencios').SILENCIOS
@@ -119,7 +126,10 @@ export type IdSubprueba =
   | 'resta'
   | 'suma'
   | 'cartas'
+  | 'semanticas'
   | 'stroop-a'
+  | 'fluidez'
+  | 'refranes'
   | 'visoespacial'
   | 'stroop-b'
 

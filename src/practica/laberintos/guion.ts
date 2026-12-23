@@ -1,6 +1,7 @@
 import type { NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
 import { calificarLaberintos, redondear, type FilaDeLaberinto, type Variable } from '../../motor'
 import { escribirNumero, escribirReloj } from '../../ui/textos'
+import { decidirRedondeo, explicarRedondeo } from '../cierre'
 import { codigoDe, grupoDe, nombrarGrupo } from '../codigos'
 import type { Decision, Dicho, Opcion, Paso, Razon } from '../tipos'
 import {
@@ -396,31 +397,6 @@ function decisionDelPromedio(filas: readonly FilaDeLaberinto[], limite: number):
   }
 }
 
-function decisionDelRedondeo(promedio: number): Decision {
-  const redondo = redondear(promedio, null)
-  const [abajo, arriba] = [Math.floor(promedio), Math.ceil(promedio)]
-  const porque =
-    redondo === null
-      ? 'El manual habla de menos de 0.5 y de más de 0.5. Del 0.5 exacto no dice nada.'
-      : redondo === arriba
-        ? 'El decimal pasa de 0.5: se anota la puntuación superior.'
-        : 'El decimal no llega a 0.5: se anota la puntuación inferior.'
-  return {
-    tipo: 'opcion',
-    regla: 'laberintos.redondeo',
-    pregunta: `El promedio es ${escribirNumero(promedio)}. ¿Qué anotas en la hoja de resumen?`,
-    opciones: [
-      { texto: `${abajo}`, porque, ...(redondo === abajo && { correcta: true as const }) },
-      { texto: `${arriba}`, porque, ...(redondo === arriba && { correcta: true as const }) },
-      {
-        texto: 'El manual no lo indica',
-        porque,
-        ...(redondo === null && { correcta: true as const }),
-      },
-    ],
-  }
-}
-
 const escritos = new WeakMap<CasoDeLaberintos, Paso<EscenaDeLaberintos>[]>()
 
 /**
@@ -668,7 +644,6 @@ function escribirGuion(caso: CasoDeLaberintos): Paso<EscenaDeLaberintos>[] {
   })
 
   const redondo = redondear(total.tiempo, null)
-  const redondeo = decisionDelRedondeo(total.tiempo)
   if (redondo !== null) totalizar({ tiempo: redondo })
   const grupo = grupoDe(persona)
   const codigo = (variable: Variable, valor: number) =>
@@ -693,7 +668,7 @@ function escribirGuion(caso: CasoDeLaberintos): Paso<EscenaDeLaberintos>[] {
             silencio: 'laberintos.medio',
           }
         : {
-            texto: redondeo.tipo === 'opcion' ? redondeo.opciones[0]!.porque : '',
+            texto: explicarRedondeo(total.tiempo),
             regla: 'laberintos.redondeo',
           },
       {
@@ -702,7 +677,11 @@ function escribirGuion(caso: CasoDeLaberintos): Paso<EscenaDeLaberintos>[] {
       },
     ],
     clave: true,
-    decision: redondeo,
+    decision: decidirRedondeo(
+      'laberintos.redondeo',
+      total.tiempo,
+      `El promedio es ${escribirNumero(total.tiempo)}. ¿Qué anotas en la hoja de resumen?`,
+    ),
   })
   return pasos
 }
