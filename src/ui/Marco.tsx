@@ -7,8 +7,8 @@ type Modulo = { nombre: string } & ({ ruta: string } | { fase: number })
 
 const MODULOS: readonly Modulo[] = [
   { nombre: 'Inicio', ruta: '/' },
-  { nombre: 'Aprender', fase: 4 },
-  { nombre: 'Practicar', fase: 4 },
+  { nombre: 'Aprender', ruta: '/aprender' },
+  { nombre: 'Practicar', ruta: '/practicar' },
   { nombre: 'Aplicar', fase: 8 },
   { nombre: 'Evaluaciones', ruta: '/evaluaciones' },
   { nombre: 'Resultados', ruta: '/resultados' },

@@ -8,10 +8,19 @@ interface Props {
   acciones?: ReactNode
   /** `lectura`: una columna para leer. `hoja`: registro. `tabla`: todo el ancho, por el perfil. */
   ancho?: 'lectura' | 'hoja' | 'tabla'
+  /** Todo el titular en una línea, para las pantallas que necesitan el alto. */
+  compacta?: boolean
   children: ReactNode
 }
 
-export function Pagina({ titulo, antetitulo, acciones, ancho = 'lectura', children }: Props) {
+export function Pagina({
+  titulo,
+  antetitulo,
+  acciones,
+  ancho = 'lectura',
+  compacta = false,
+  children,
+}: Props) {
   const encabezado = useRef<HTMLHeadingElement>(null)
   const { key } = useLocation()
 
@@ -27,7 +36,7 @@ export function Pagina({ titulo, antetitulo, acciones, ancho = 'lectura', childr
 
   return (
     <div className={`pagina pagina-${ancho}`}>
-      <div className="titular">
+      <div className="titular" data-compacta={compacta || undefined}>
         <div>
           {antetitulo && <p className="antetitulo">{antetitulo}</p>}
           <h1 ref={encabezado} tabIndex={-1}>

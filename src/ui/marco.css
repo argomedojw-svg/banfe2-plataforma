@@ -113,6 +113,26 @@ main:focus {
   font-stretch: 94%;
 }
 
+main:has(> .pagina > .titular[data-compacta]) {
+  padding-top: 1rem;
+}
+
+.titular[data-compacta] {
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+.titular[data-compacta] > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.titular[data-compacta] h1 {
+  font-size: 1.5rem;
+}
+
 .seccion {
   margin-top: 3rem;
 }

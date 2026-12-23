@@ -1,0 +1,10 @@
+import './estudio.css'
+
+/** Todo lo de estudiar y practicar, que se descarga aparte la primera vez que se abre. */
+export { Aprender } from '../aprender/Aprender'
+export { FichaDeSubprueba } from '../aprender/FichaDeSubprueba'
+export { Huecos } from '../aprender/Huecos'
+export { Practicar } from '../practicar/Practicar'
+export { PracticaDeSubprueba } from '../practicar/PracticaDeSubprueba'
+export { PrepararMesa } from '../practicar/PrepararMesa'
+export { Repaso, Sesion } from '../practicar/Sesion'

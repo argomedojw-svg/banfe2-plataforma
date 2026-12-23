@@ -254,6 +254,11 @@ button {
   cursor: not-allowed;
 }
 
+.boton-discreto:disabled {
+  border-color: transparent;
+  text-decoration: none;
+}
+
 .botones {
   display: flex;
   flex-wrap: wrap;

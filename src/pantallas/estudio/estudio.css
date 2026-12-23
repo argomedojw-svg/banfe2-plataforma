@@ -1,0 +1,381 @@
+/*
+ * Común a Aprender y Practicar. Lo del manual va directo sobre el papel; lo que se le añade va
+ * en una hoja aparte, y lo que le falta, en un recuadro de trazo discontinuo.
+ */
+
+.rotulo-de-bloque {
+  font-size: var(--nota);
+  font-weight: 700;
+  font-stretch: 92%;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border: 1px solid var(--linea);
+  font-size: var(--nota);
+  font-weight: 600;
+  font-stretch: 92%;
+  white-space: nowrap;
+}
+
+.acotacion {
+  color: var(--secundario);
+  font-size: 0.86em;
+}
+
+.cita-plegada {
+  font-size: var(--nota);
+  line-height: 1.45;
+}
+
+.cita-plegada summary {
+  width: fit-content;
+  color: var(--secundario);
+  cursor: pointer;
+}
+
+.cita-plegada p {
+  margin-top: 0.25rem;
+}
+
+.hueco {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+  justify-items: start;
+  padding: 0.875rem 1rem;
+  border: 1.5px dashed var(--linea);
+}
+
+.hueco .boton-discreto {
+  margin-left: -0.375rem;
+}
+
+[aria-pressed='true'].boton {
+  background: var(--tinte);
+}
+
+/* ---------- Ruta sugerida ---------- */
+
+.ruta-sugerida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  min-height: 5.75rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--impreso);
+  background: var(--casilla);
+}
+
+.ruta-paso {
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-stretch: 86%;
+  line-height: 1.2;
+}
+
+/* ---------- Laberintos ---------- */
+
+.laberinto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.laberinto path,
+.laberinto circle {
+  fill: none;
+}
+
+.laberinto .paredes {
+  stroke: var(--impreso);
+  stroke-linecap: square;
+}
+
+.laberinto .asterisco {
+  stroke: var(--impreso);
+  stroke-linecap: round;
+}
+
+.laberinto .salida {
+  fill: var(--impreso);
+  font-weight: 800;
+}
+
+/* Grafito: ni impreso ni anotado por quien evalúa. Lo dibuja la persona. */
+.laberinto .lapiz {
+  stroke: light-dark(#7d858b, #93a0a8);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.laberinto .senal {
+  stroke: var(--anotado);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .laberinto .lapiz {
+    transition: stroke-dasharray 900ms ease-in-out;
+  }
+
+  .laberinto .senal {
+    animation: aparecer 200ms 700ms ease-out backwards;
+  }
+
+  .en-vivo .laberinto .lapiz {
+    transition: none;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.cinco-laberintos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.cinco-laberintos li {
+  aspect-ratio: 1;
+}
+
+/* ---------- Cartas ---------- */
+
+.carta {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* El ancho sale del alto disponible: las dos filas de cartas caben siempre enteras. */
+.mesa-cartas {
+  display: grid;
+  grid-template-columns: repeat(
+    4,
+    minmax(0, calc((var(--alto-lienzo, 24rem) - 3rem) / 2 * 600 / 840))
+  );
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.mesa-cartas li {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.monton {
+  aspect-ratio: 600 / 840;
+  border: 1px dashed var(--linea);
+}
+
+.monton:has(.carta) {
+  border-color: transparent;
+}
+
+.monton[data-reciente] {
+  outline: 3px solid var(--anotado);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .monton[data-reciente] .carta {
+    animation: colocar 160ms ease-out;
+  }
+}
+
+@keyframes colocar {
+  from {
+    transform: translateY(-0.75rem);
+    opacity: 0;
+  }
+}
+
+/* ---------- Hoja de Laberintos ---------- */
+
+.hoja-laberintos {
+  width: 100%;
+  background: var(--casilla);
+}
+
+.hoja-laberintos th,
+.hoja-laberintos td {
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--linea);
+  text-align: center;
+}
+
+.hoja-laberintos thead th {
+  font-size: var(--nota);
+  font-stretch: 90%;
+  line-height: 1.2;
+}
+
+.hoja-laberintos tbody td,
+.hoja-laberintos tfoot td {
+  height: 2.625rem;
+  font-weight: 650;
+}
+
+.hoja-laberintos [aria-current] {
+  background: var(--tinte);
+}
+
+.hoja-laberintos tfoot {
+  border-top: 2px solid var(--impreso);
+}
+
+.hoja-laberintos .no-se-usa {
+  background: var(--gris);
+}
+
+/* ---------- Hoja de Cartas ---------- */
+
+.hoja-cartas {
+  display: grid;
+  gap: 0.75rem;
+  container-type: inline-size;
+}
+
+.matriz-cartas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.matriz-cartas table {
+  width: 100%;
+  background: var(--casilla);
+  font-size: 0.875rem;
+  line-height: 1.3125rem;
+}
+
+.matriz-cartas tr {
+  border-block: 1px solid var(--filete);
+}
+
+.matriz-cartas td,
+.matriz-cartas th {
+  width: 17%;
+  padding: 0;
+  text-align: center;
+}
+
+.matriz-cartas tbody th {
+  color: var(--secundario);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.matriz-cartas td:last-child {
+  border-left: 1px solid var(--filete);
+  font-size: var(--nota);
+  font-weight: 700;
+}
+
+.matriz-cartas [aria-current] {
+  background: var(--tinte);
+}
+
+.matriz-cartas abbr {
+  text-decoration: none;
+}
+
+/* Aquí la X la escribe quien evalúa: es un dato anotado, no una corrección. */
+.matriz-cartas .marca > svg[data-signo='equis'],
+.marcador .marca > svg[data-signo='equis'],
+.ensayos .marca > svg[data-signo='equis'],
+.tabla-signos .marca > svg[data-signo='equis'] {
+  stroke: var(--anotado);
+}
+
+.matriz-cartas .marca > svg {
+  stroke-width: 1.5;
+}
+
+/* Filas muy juntas: el subrayado se pega a su letra para no parecer de la fila siguiente. */
+.matriz-cartas .marca > svg[data-signo='subrayado'] {
+  translate: 0 -0.28em;
+}
+
+/* Los filetes entre casillas son el fondo, que asoma por los huecos. */
+.pie-cartas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--linea);
+  background: var(--linea);
+}
+
+.pie-cartas > div {
+  display: grid;
+  align-content: space-between;
+  padding: 0.25rem 0.375rem;
+  background: var(--casilla);
+  text-align: center;
+}
+
+.pie-cartas dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-stretch: 78%;
+  line-height: 1.2;
+}
+
+.pie-cartas dd {
+  min-height: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Códigos ---------- */
+
+.codigos-del-caso caption {
+  padding-bottom: 0.375rem;
+  text-align: start;
+}
+
+.codigos-del-caso th,
+.codigos-del-caso td {
+  padding: 0.375rem 1.5rem 0.375rem 0;
+  border-top: 1px solid var(--filete);
+}
+
+.codigos-del-caso thead th {
+  border-top: 1.5px solid var(--impreso);
+  font-size: var(--nota);
+}
+
+/*
+ * Si la hoja no llega a cuatro columnas legibles, se ven las 32 cartas en las que se está, como
+ * quien dobla el papel. Al calificar no hay carta actual y se ven las 64.
+ */
+@container (max-width: 34rem) {
+  .matriz-cartas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .matriz-cartas:has(table:nth-child(-n + 2) [aria-current]) table:nth-child(n + 3),
+  .matriz-cartas:has(table:nth-child(n + 3) [aria-current]) table:nth-child(-n + 2) {
+    display: none;
+  }
+
+  .pie-cartas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .hoja-laberintos th,
+  .hoja-laberintos td {
+    padding-inline: 0.25rem;
+  }
+}

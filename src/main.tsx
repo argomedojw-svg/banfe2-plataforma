@@ -7,6 +7,7 @@ import './base.css'
 import './ui/marco.css'
 import './ui/piezas.css'
 import './ui/escala.css'
+import { estudio } from './estudio'
 import { rutas } from './rutas'
 import { aplicarTema, leerTema } from './ui/tema'
 
@@ -16,6 +17,7 @@ if (!raiz) throw new Error('Falta el elemento #raiz en index.html')
 aplicarTema(leerTema())
 void tienda.iniciar()
 void tiendaDelEjemplo.iniciar()
+void estudio.iniciar()
 
 createRoot(raiz).render(
   <StrictMode>

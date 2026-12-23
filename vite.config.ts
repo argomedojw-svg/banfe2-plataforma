@@ -36,6 +36,11 @@ export default defineConfig({
         codeSplitting: { groups: [{ name: 'baremos', test: /banfe2_datos\.json$/ }] },
         chunkFileNames: ({ name }) =>
           name === 'baremos' ? 'datos/baremos.js' : 'assets/[name]-[hash].js',
+        // Lo mismo con las láminas: nombre fijo, para comprobar que piden inicio de sesión.
+        assetFileNames: ({ names }) =>
+          names.some((nombre) => nombre.startsWith('lamina-'))
+            ? 'laminas/[name][extname]'
+            : 'assets/[name]-[hash][extname]',
       },
     },
   },

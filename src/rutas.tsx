@@ -10,16 +10,30 @@ import { IndiceDeResultados } from './pantallas/resultados/IndiceDeResultados'
 import { Resultado } from './pantallas/resultados/Resultado'
 import { Marco } from './ui/Marco'
 
+/** Las pantallas de estudio llevan mucho texto: se descargan al abrir la primera. */
+const deEstudio = (pantalla: keyof typeof import('./pantallas/estudio')) => ({
+  lazy: async () => ({ Component: (await import('./pantallas/estudio'))[pantalla] }),
+})
+
 /** Con `#` la misma compilación sirve en Vercel y en local, sin reglas en el servidor. */
 export const rutas = createHashRouter([
   {
     element: <Marco />,
+    hydrateFallbackElement: <p role="status">Cargando…</p>,
     children: [
       {
         // Dentro del marco: si una pantalla falla, la navegación sigue ahí.
         errorElement: <Fallo />,
         children: [
           { path: '/', element: <Inicio /> },
+          { path: '/aprender', ...deEstudio('Aprender') },
+          { path: '/aprender/huecos', ...deEstudio('Huecos') },
+          { path: '/aprender/:subprueba/:pantalla', ...deEstudio('FichaDeSubprueba') },
+          { path: '/practicar', ...deEstudio('Practicar') },
+          { path: '/practicar/repaso', ...deEstudio('Repaso') },
+          { path: '/practicar/:subprueba', ...deEstudio('PracticaDeSubprueba') },
+          { path: '/practicar/:subprueba/mesa', ...deEstudio('PrepararMesa') },
+          { path: '/practicar/:subprueba/:caso/:nivel', ...deEstudio('Sesion') },
           { path: '/evaluaciones', element: <Evaluaciones /> },
           { path: '/evaluaciones/nueva', element: <NuevaEvaluacion /> },
           { path: '/evaluaciones/:id', element: <Registro /> },
