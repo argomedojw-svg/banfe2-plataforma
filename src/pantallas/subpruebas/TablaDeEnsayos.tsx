@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { anotarEnsayo, claveDe, leerClave, type HojaDeEnsayos } from '../../practica/ensayos'
 import { QuitarElUltimo } from './Lamina1'
 
-/** Una fila con un número por ensayo: «Predicción», «Total». */
+/** Una fila con un dato por ensayo: «Predicción», «Total», «Lograda». */
 export interface FilaDeCifras {
   nombre: string
-  cifras: Readonly<Record<string, number | null | undefined>>
+  cifras: Readonly<Record<string, number | string | null | undefined>>
   /** Si en el ensayo abierto la escribe quien evalúa. */
   alEscribir?: ((clave: string, cifra: number | null) => void) | undefined
 }
@@ -34,7 +34,7 @@ function CasillaDeCifra({
   alEscribir,
 }: {
   rotulo: string
-  cifra: number | null | undefined
+  cifra: number | string | null | undefined
   alEscribir: (cifra: number | null) => void
 }) {
   return (
@@ -52,15 +52,18 @@ function CasillaDeCifra({
 }
 
 /** Una lista del protocolo: sus palabras, el número impreso y una columna por ensayo. */
-function Tabla({
+export function Tabla({
   grupo: { numero, titulo, filas, ensayos, arriba = [], abajo = [], pie },
   hoja,
   alAnotar,
+  alAbrir,
 }: {
   grupo: GrupoDeEnsayos
-  hoja: HojaDeEnsayos
+  hoja: Pick<HojaDeEnsayos, 'ensayos' | 'abierto'>
   /** Añade algo al ensayo abierto. */
   alAnotar?: ((nombre: string) => void) | undefined
+  /** Si se puede pasar a otra columna pulsando su número. */
+  alAbrir?: ((clave: string) => void) | undefined
 }) {
   const columnas = Array.from({ length: ensayos }, (_, i) => claveDe(numero, i + 1))
   const impresas = filas.map(({ nombre }) => nombre)
@@ -126,7 +129,14 @@ function Tabla({
                 scope="col"
                 aria-current={clave === hoja.abierto ? 'step' : undefined}
               >
-                {i + 1}
+                {alAbrir ? (
+                  <button type="button" onClick={() => alAbrir(clave)}>
+                    <span className="solo-lector">Anotar el ensayo </span>
+                    {i + 1}
+                  </button>
+                ) : (
+                  i + 1
+                )}
               </th>
             ))}
           </tr>

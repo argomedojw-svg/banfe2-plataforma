@@ -5,7 +5,6 @@ import type { EvaluacionGuardada } from '../../almacen/evaluacion'
 import { useEvaluacion, useTienda, type Edicion } from '../../almacen/usar'
 import { SUBPRUEBAS } from '../../contenido/subpruebas'
 import {
-  calificar,
   DATOS,
   LISTA_DE_VARIABLES,
   type DecisionPendiente,
@@ -21,12 +20,14 @@ import { Decision } from '../../ui/Decision'
 import { Ficha } from '../../ui/Ficha'
 import { Guardado } from '../../ui/Guardado'
 import { Pagina } from '../../ui/Pagina'
+import { resumir } from '../../ui/resumen'
 import { contar, escribirDia } from '../../ui/textos'
 import { HojaDeResumen } from './HojaDeResumen'
 import { identificar } from './identificar'
 import { ProveedorDeOrigen, type Seguido } from './origen'
 import { PanelDeOrigen } from './PanelDeOrigen'
 import { Perfil } from './Perfil'
+import { RegistroDetallado } from './RegistroDetallado'
 import { FILAS_DE_TOTALES, Totales } from './Totales'
 import './resultados.css'
 
@@ -181,7 +182,7 @@ function Comparables({ evaluacion }: { evaluacion: EvaluacionGuardada }) {
 function HojaDeResultado(edicion: Edicion) {
   const { evaluacion, esEjemplo, cambiar } = edicion
   const { id, persona, elecciones, cierre } = evaluacion
-  const resultado = useMemo(() => calificar(evaluacion), [evaluacion])
+  const { resultado, pedidas } = useMemo(() => resumir(evaluacion), [evaluacion])
   const [seguido, seguir] = useState<Seguido | null>(null)
   const origen = useMemo(() => ({ seguido, seguir }), [seguido])
   const conBaremo = resultado.tipo === 'con-baremo'
@@ -251,6 +252,7 @@ function HojaDeResultado(edicion: Edicion) {
             <h2 id="titulo-naturales">Puntuaciones naturales</h2>
             <SoloNaturales {...evaluacion} />
           </section>
+          <RegistroDetallado evaluacion={evaluacion} pedidas={pedidas} />
           <Cierre edicion={edicion} resultado={resultado} />
         </>
       ) : (
@@ -269,6 +271,7 @@ function HojaDeResultado(edicion: Edicion) {
               </section>
               {!decisionesPrimero && bloqueDeDecisiones}
               {avisos}
+              <RegistroDetallado evaluacion={evaluacion} pedidas={pedidas} />
               {esEjemplo && <LoQueImprimeElManual evaluacion={evaluacion} resultado={resultado} />}
               <section className="seccion seccion-resumen" aria-labelledby="titulo-resumen">
                 <h2 id="titulo-resumen">Hoja de resumen</h2>
@@ -283,6 +286,7 @@ function HojaDeResultado(edicion: Edicion) {
               </section>
             </div>
             <PanelDeOrigen
+              evaluacion={evaluacion}
               resultado={resultado}
               seguido={seguido}
               alCerrar={() => seguir(null)}

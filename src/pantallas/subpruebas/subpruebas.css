@@ -279,15 +279,6 @@
   background: var(--tinte);
 }
 
-/* Al dictado no hay tiempo de apuntar: se acierta pulsando en cualquier sitio de la fila. */
-.tabla-de-ensayos tr:has(button) {
-  position: relative;
-}
-
-.tabla-de-ensayos tr:has(button):hover {
-  background: var(--tinte);
-}
-
 .tabla-de-ensayos button {
   width: 100%;
   min-height: 1.75rem;
@@ -297,17 +288,31 @@
   font-weight: inherit;
 }
 
-.tabla-de-ensayos button::after {
+.tabla-de-ensayos thead button:hover {
+  background: var(--tinte);
+  color: var(--anotado);
+}
+
+/* Al dictado no hay tiempo de apuntar: se acierta pulsando en cualquier sitio de la fila. */
+.tabla-de-ensayos tbody tr:has(button) {
+  position: relative;
+}
+
+.tabla-de-ensayos tbody tr:has(button):hover {
+  background: var(--tinte);
+}
+
+.tabla-de-ensayos tbody button::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.tabla-de-ensayos button:focus-visible {
+.tabla-de-ensayos tbody button:focus-visible {
   outline: none;
 }
 
-.tabla-de-ensayos button:focus-visible::after {
+.tabla-de-ensayos tbody button:focus-visible::after {
   outline: 2px solid var(--anotado);
   outline-offset: -2px;
 }
@@ -425,6 +430,13 @@
   padding-top: 0.25rem;
   font-size: var(--nota);
   line-height: 1.25rem;
+}
+
+/* El hueco sobre el que se dibuja un signo suelto. */
+.hueco-de-signo {
+  display: block;
+  width: 0.5rem;
+  height: 1rem;
 }
 
 /* ---------- Stroop: la lámina ---------- */

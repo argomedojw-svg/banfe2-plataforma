@@ -5,7 +5,7 @@ import { casilla, crear, expect, guardado, test } from './ayudas'
 async function abrirOtra(context: BrowserContext, page: Page): Promise<Page> {
   const otra = await context.newPage()
   await otra.goto(page.url())
-  await expect(otra.getByText('Registro en modo rápido')).toBeVisible()
+  await expect(otra.getByRole('navigation', { name: 'Subpruebas' })).toBeVisible()
   return otra
 }
 

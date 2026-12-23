@@ -52,11 +52,18 @@ function RefranEnMesa({ mesa: { numero, elegida, voz } }: { mesa: MesaDeRefranes
 export function HojaDeRefranes({
   hoja,
   alAnotar,
+  alPulsar = alAnotar &&
+    ((numero, letra) => {
+      const suya = hoja.elegidas[numero - 1] === letra
+      alAnotar(anotarRefran(hoja, numero, { elegida: suya ? null : letra }))
+    }),
   actual = null,
   calificando = false,
 }: {
   hoja: DatosDeLaHoja
   alAnotar?: ((hoja: DatosDeLaHoja) => void) | undefined
+  /** Si pulsar una letra hace algo más que rodearla. */
+  alPulsar?: ((numero: number, letra: OpcionDeRefran) => void) | undefined
   /** El que se está leyendo. */
   actual?: number | null
   calificando?: boolean
@@ -101,13 +108,11 @@ export function HojaDeRefranes({
                 )
                 return (
                   <li key={letra}>
-                    {alAnotar ? (
+                    {alPulsar ? (
                       <button
                         type="button"
                         aria-pressed={suya}
-                        onClick={() =>
-                          alAnotar(anotarRefran(hoja, numero, { elegida: suya ? null : letra }))
-                        }
+                        onClick={() => alPulsar(numero, letra)}
                       >
                         {contenido}
                       </button>

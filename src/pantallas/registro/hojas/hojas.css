@@ -1,0 +1,435 @@
+/*
+ * Las hojas del protocolo, para escribir en ellas. Lo que se dibuja como en el papel ya tiene su
+ * estilo en las prácticas: aquí va lo que solo hace falta al registrar.
+ */
+
+.hoja-detallada .botones {
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+}
+
+.hoja-detallada :is(.boton, [role='group'] > button)[aria-pressed='true'] {
+  border-color: var(--anotado);
+  background: var(--tinte);
+  color: var(--anotado);
+}
+
+.hoja-detallada .decision:disabled,
+.hoja-detallada:disabled .boton:disabled[aria-pressed='true'] {
+  color: var(--anotado);
+}
+
+.para-anotar {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+}
+
+.para-anotar > * {
+  max-width: 100%;
+}
+
+.boton[aria-disabled='true'] {
+  border-color: var(--filete);
+  background: transparent;
+  color: var(--secundario);
+  cursor: not-allowed;
+}
+
+/* ---------- Escribir algo que no está impreso ---------- */
+
+.otra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.otra label {
+  display: grid;
+  font-size: var(--menor);
+}
+
+.otra .entrada {
+  width: 14rem;
+  max-width: 100%;
+  min-height: 2rem;
+}
+
+.casilla-de-marcar {
+  display: flex;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.casilla-de-marcar input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.0625rem 0;
+  accent-color: var(--anotado);
+}
+
+.corte-por-tiempo {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+}
+
+/* ---------- Laberintos ---------- */
+
+.hoja-detallada .hoja-laberintos tbody td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.hoja-detallada .hoja-laberintos .entrada {
+  height: 2.625rem;
+  border: 0;
+  text-align: center;
+}
+
+.hoja-laberintos .mensaje-error {
+  display: block;
+  padding: 0 0.25rem 0.25rem;
+  font-size: var(--nota);
+  font-weight: 400;
+}
+
+.hoja-laberintos .casilla-de-marcar {
+  align-items: center;
+  justify-content: center;
+  height: 2.625rem;
+}
+
+/* De uno suspendido no cuenta nada, pero se sigue leyendo. */
+.hoja-laberintos [data-suspendido] .entrada {
+  color: var(--secundario);
+  text-decoration: line-through;
+}
+
+/* ---------- Listas con varios ensayos ---------- */
+
+.hoja-detallada .tablas-de-ensayos {
+  --ancho-de-lista: 18rem;
+}
+
+.hoja-detallada .hoja-visoespacial {
+  display: grid;
+  gap: 1rem;
+
+  --ancho-de-lista: 15rem;
+}
+
+.hoja-detallada .hoja-visoespacial .tablas-de-ensayos {
+  --ancho-de-lista: 15rem;
+}
+
+.hoja-detallada .tabla-de-ensayos :is(th, td) {
+  height: 2.125rem;
+}
+
+.hoja-detallada .tabla-de-ensayos input {
+  width: 100%;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+/* ---------- Clasificación de cartas ---------- */
+
+.editor-de-cartas {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+}
+
+.editor-de-cartas:focus {
+  outline: 2px solid var(--anotado);
+}
+
+.hoja-detallada .hoja-cartas .para-anotar {
+  justify-items: stretch;
+}
+
+.cambia-el-criterio {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--anotado);
+}
+
+.razones {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.montones-de-carta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.montones-de-carta .carta {
+  width: 4.25rem;
+}
+
+.montones-de-carta button {
+  padding: 0.25rem;
+  border: 1.5px solid var(--linea);
+  background: none;
+  line-height: 0;
+}
+
+.montones-de-carta button:hover {
+  border-color: var(--anotado);
+}
+
+/* Cada número es un botón: la fila tiene el alto mínimo para pulsarlo. */
+.hoja-detallada .matriz-cartas table {
+  line-height: 1.5rem;
+}
+
+.matriz-cartas th button {
+  width: 100%;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.matriz-cartas th button:hover {
+  background: var(--tinte);
+  color: var(--anotado);
+}
+
+/* Aquí se ven siempre las 64: se corrige cualquiera sin perder de vista la última. */
+.hoja-detallada .matriz-cartas table:nth-child(n) {
+  display: table;
+}
+
+/* ---------- Clasificaciones semánticas ---------- */
+
+.grupos-anotados {
+  display: grid;
+  gap: 1rem;
+}
+
+.grupos-anotados:empty {
+  display: none;
+}
+
+.grupo-anotado {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--filete);
+}
+
+.criterio-de-grupo {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.criterio-de-grupo .numero-de-grupo {
+  color: var(--secundario);
+  font-size: var(--menor);
+  font-weight: 600;
+}
+
+.animales-del-grupo,
+.elegir-animales > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.animales-del-grupo button,
+.elegir-animales li button {
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+  color: var(--anotado);
+  font-size: var(--menor);
+  font-stretch: 90%;
+  font-weight: 600;
+}
+
+.animales-del-grupo button[aria-pressed='true'] {
+  color: var(--secundario);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.125rem;
+}
+
+.elegir-animales {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.elegir-animales li button {
+  color: var(--impreso);
+  font-weight: 400;
+}
+
+.elegir-animales li button:hover,
+.animales-del-grupo button:hover {
+  border-color: var(--anotado);
+}
+
+.elegir-animales li button[aria-pressed='true'] {
+  border-color: var(--anotado);
+  background: var(--tinte);
+  color: var(--anotado);
+  font-weight: 600;
+}
+
+.juntar-con {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--menor);
+}
+
+.juntar-con .entrada {
+  width: auto;
+  min-height: 2rem;
+}
+
+/* ---------- Stroop ---------- */
+
+.hoja-detallada .hoja-stroop {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ---------- Fluidez ---------- */
+
+.verbos-anotados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0 1.5rem;
+  counter-reset: linea;
+}
+
+.verbos-anotados > li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem;
+  counter-increment: linea;
+}
+
+.verbos-anotados > li::before {
+  content: counter(linea) '.';
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-variant-numeric: tabular-nums;
+}
+
+.verbos-anotados .entrada {
+  min-height: 2.125rem;
+  padding: 0 0.375rem;
+}
+
+.verbos-anotados [role='group'] {
+  display: flex;
+}
+
+.verbos-anotados button {
+  width: 1.75rem;
+  height: 1.875rem;
+  margin-left: -1px;
+  padding: 0;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+  color: var(--secundario);
+  font-size: var(--menor);
+  font-weight: 600;
+}
+
+.verbos-anotados button[aria-pressed='true'] {
+  position: relative;
+}
+
+/* Falta decidir: el mismo borde que las demás decisiones pendientes. */
+.verbos-anotados [data-por-decidir] [role='group'] {
+  outline: 2px solid var(--impreso);
+}
+
+/* ---------- Juego de cartas ---------- */
+
+.preguntas-del-juego {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.preguntas-del-juego label {
+  display: grid;
+  font-size: var(--menor);
+}
+
+.preguntas-del-juego .entrada {
+  min-height: 2rem;
+}
+
+.hoja-detallada .anotar-jugada {
+  width: 100%;
+}
+
+/* ---------- Refranes ---------- */
+
+.hoja-detallada .hoja-refranes {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ---------- Torre de Hanoi ---------- */
+
+.tareas-de-hanoi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+}
+
+.tarea-de-hanoi {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.tarea-de-hanoi .titulo-de-lista {
+  padding: 0;
+}
+
+.tarea-de-hanoi small {
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-weight: 400;
+}
+
+.tarea-de-hanoi li {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: -1px;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+}
+
+.tarea-de-hanoi li > .entrada {
+  flex: none;
+  width: 4rem;
+  border: 0;
+  border-left: 1px solid var(--filete);
+  text-align: center;
+}

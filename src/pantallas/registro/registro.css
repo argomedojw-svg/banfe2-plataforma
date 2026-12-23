@@ -11,12 +11,12 @@
 
 /* ---------- La hoja ---------- */
 
-.hoja {
+.hoja-de-registro {
   --columnas: minmax(0, 1fr) 7.5rem 4rem minmax(6.5rem, 9.5rem);
   min-width: 0;
 }
 
-.hoja[data-con-baremo='false'] {
+.hoja-de-registro[data-con-baremo='false'] {
   --columnas: minmax(0, 1fr) 7.5rem;
 }
 
@@ -46,11 +46,11 @@ html:has(.registro) {
   font-weight: 600;
 }
 
-.hoja section {
+.hoja-de-registro section {
   padding-top: 1.625rem;
 }
 
-.hoja section > header {
+.hoja-de-registro section > header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -60,8 +60,44 @@ html:has(.registro) {
   border-bottom: 1px solid var(--linea);
 }
 
-.hoja h2 {
+.hoja-de-registro h2 {
   font-size: 1.1875rem;
+}
+
+.hoja-de-registro section > header > .botones {
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+/* Dos vistas de lo mismo: se lee cuál está puesta, sin ocupar como dos botones. */
+.modos {
+  display: flex;
+}
+
+.modos button {
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--linea);
+  background: transparent;
+  color: var(--secundario);
+  font-size: var(--menor);
+  font-stretch: 94%;
+}
+
+.modos button + button {
+  margin-left: -1px;
+}
+
+.modos button:hover {
+  background: var(--tinte);
+}
+
+.modos [aria-pressed='true'] {
+  position: relative;
+  border-color: var(--anotado);
+  background: var(--tinte);
+  color: var(--anotado);
+  font-weight: 600;
 }
 
 .numero-subprueba {
@@ -123,6 +159,12 @@ html:has(.registro) {
   text-align: end;
 }
 
+/* Lo que sale de la hoja va en un recuadro, como todo lo calculado. Se puede escribir encima. */
+.natural .entrada[data-origen='calculada'] {
+  border: 1.5px solid var(--impreso);
+  color: var(--impreso);
+}
+
 /* Debajo del número, sin mover la fila al aparecer. */
 .equivalencia {
   position: absolute;
@@ -160,6 +202,40 @@ html:has(.registro) {
   display: grid;
   gap: 0.625rem;
   padding: 0.5rem 0 0.75rem 1.5rem;
+}
+
+.corregida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: var(--menor);
+}
+
+/* ---------- La hoja detallada ---------- */
+
+.hoja-detallada {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 0 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.hoja-detallada > .boton-discreto {
+  justify-self: start;
+}
+
+.por-completar {
+  max-width: none;
+  font-size: var(--menor);
+}
+
+/* Cerrada, la hoja se lee: sobra lo que solo sirve para escribir. */
+.hoja-detallada:disabled .para-anotar {
+  display: none;
 }
 
 .ausentes {
@@ -319,7 +395,7 @@ html:has(.registro) {
 }
 
 @media (max-width: 40rem) {
-  .hoja {
+  .hoja-de-registro {
     --columnas: minmax(0, 1fr) 6.25rem 3rem;
   }
 

@@ -346,12 +346,6 @@ html:has(.mandos) {
   height: 5.75rem;
 }
 
-.hueco-de-signo {
-  display: block;
-  width: 0.5rem;
-  height: 1rem;
-}
-
 /* ---------- Reto ---------- */
 
 .instruccion {

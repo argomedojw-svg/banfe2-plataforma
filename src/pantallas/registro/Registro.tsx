@@ -1,8 +1,20 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { EJEMPLO } from '../../almacen'
 import { useEvaluacion, type Edicion } from '../../almacen/usar'
 import { SUBPRUEBAS, type Subprueba, type Tarea } from '../../contenido/subpruebas'
+import type { IdSubprueba } from '../../contenido/tipos'
+import { HOJAS_EN_BLANCO, type Hojas } from '../../detalle/hojas'
+import {
+  anotarHoja,
+  escribirNaturales,
+  faltasDe,
+  quitarHoja,
+  saleDeLaHoja,
+  segunLaHoja,
+  SIN_DETALLE,
+  type Registro as Registrado,
+} from '../../detalle/registro'
 import {
   tablaA,
   type Aviso,
@@ -18,15 +30,19 @@ import {
 import { Avisos } from '../../ui/Avisos'
 import { Carga } from '../../ui/Carga'
 import { Cierre } from '../../ui/Cierre'
+import { Confirmacion } from '../../ui/Confirmacion'
 import { Ficha } from '../../ui/Ficha'
 import { Guardado } from '../../ui/Guardado'
 import { Marca, type Signo } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
 import { resumir } from '../../ui/resumen'
-import { enumerar } from '../../ui/textos'
+import { conMinuscula, enumerar } from '../../ui/textos'
 import { Fila, type DatosDeFila } from './Fila'
 import { Panel } from './Panel'
 import './registro.css'
+
+/** Las hojas traen las láminas y las claves: se descargan al abrir la primera. */
+const HojaDetallada = lazy(async () => ({ default: (await import('./hojas')).HojaDetallada }))
 
 /** Deja solo las tareas y puntuaciones que se piden. */
 function filtrar(pedidas: ReadonlySet<Variable>): Subprueba[] {
@@ -56,7 +72,7 @@ const variablesDe = ({ tareas }: Subprueba): Variable[] =>
   tareas.flatMap(({ puntuaciones }) => puntuaciones.map(({ variable }) => variable))
 
 /** Reparte los hallazgos del motor entre las casillas a las que se refieren. */
-function repartir(resultado: Resultado, orden: readonly Variable[], naturales: Naturales) {
+function repartir(resultado: Resultado, orden: readonly Variable[], registrado: Registrado) {
   const sumandos = new Map<Variable, Sumando>()
   const decisiones: (DecisionPendiente | DecisionTomada)[] = []
   if (resultado.tipo === 'con-baremo') {
@@ -72,8 +88,14 @@ function repartir(resultado: Resultado, orden: readonly Variable[], naturales: N
   return (variable: Variable, rotulo: string): DatosDeFila => ({
     variable,
     rotulo,
-    natural: naturales[variable],
+    natural: registrado.naturales[variable],
     sumando: sumandos.get(variable) ?? null,
+    segunLaHoja: segunLaHoja(registrado, variable),
+    origen: registrado.corregidas.includes(variable)
+      ? 'corregida'
+      : saleDeLaHoja(registrado, variable)
+        ? 'calculada'
+        : null,
     avisos: resultado.avisos.filter(
       (aviso) => aviso.clase !== 'no-corresponde' && ultima(aviso) === variable,
     ),
@@ -116,6 +138,28 @@ function BotonNoSeAplico({
   )
 }
 
+/** Escribir las puntuaciones naturales, o registrar las respuestas para que las calcule la hoja. */
+function Modos({
+  nombre,
+  detallado,
+  alCambiar,
+}: {
+  nombre: string
+  detallado: boolean
+  alCambiar: (detallado: boolean) => void
+}) {
+  return (
+    <div className="modos" role="group" aria-label={`Modo de registro, ${conMinuscula(nombre)}`}>
+      <button type="button" aria-pressed={!detallado} onClick={() => alCambiar(false)}>
+        Rápido
+      </button>
+      <button type="button" aria-pressed={detallado} onClick={() => alCambiar(true)}>
+        Detallado
+      </button>
+    </div>
+  )
+}
+
 function signosDe(
   { subprueba, actual }: { subprueba: Subprueba; actual: boolean },
   resultado: Resultado,
@@ -145,29 +189,57 @@ function signosDe(
 
 function Hoja(edicion: Edicion) {
   const { evaluacion, esEjemplo, cambiar } = edicion
-  const { naturales, elecciones, cierre } = evaluacion
+  const { naturales, elecciones, cierre, detalle } = evaluacion
   const cerrada = cierre !== null
   const resumen = useMemo(() => resumir(evaluacion), [evaluacion])
   const { resultado, pedidas, registradas } = resumen
   const [enFoco, setEnFoco] = useState<Variable | null>(null)
   const hoja = useRef<HTMLDivElement>(null)
+  /** Cómo se ve cada subprueba. Si no se ha tocado, manda si ya tiene hoja. */
+  const [vistas, setVistas] = useState<Partial<Record<IdSubprueba, boolean>>>({})
+  const [porBorrar, setPorBorrar] = useState<Subprueba | null>(null)
+  /** Cambia al borrar hojas, para que empiecen de cero también por dentro. */
+  const [borradas, setBorradas] = useState(0)
 
   const visibles = useMemo(() => filtrar(new Set(pedidas)), [pedidas])
   const orden = useMemo(() => visibles.flatMap(variablesDe), [visibles])
   const datosDe = useMemo(
-    () => repartir(resultado, orden, naturales),
-    [resultado, orden, naturales],
+    () => repartir(resultado, orden, evaluacion),
+    [resultado, orden, evaluacion],
   )
   const ausentes = nombrarAusentes(visibles)
   const sobrantes = resultado.avisos.filter(({ clase }) => clase === 'no-corresponde')
 
-  function anotar(cambios: Partial<Record<Variable, Natural | null>>): void {
-    const nuevas: Record<string, Natural> = { ...naturales }
-    for (const [variable, natural] of Object.entries(cambios)) {
-      if (natural === null) delete nuevas[variable]
-      else nuevas[variable] = natural
-    }
-    cambiar({ naturales: nuevas })
+  const anotar = (cambios: Partial<Record<Variable, Natural | null>>) =>
+    cambiar(escribirNaturales(evaluacion, cambios))
+
+  const ver = (id: IdSubprueba, detallada: boolean) =>
+    setVistas((antes) => (antes[id] === detallada ? antes : { ...antes, [id]: detallada }))
+
+  /** Al vaciarla deja de haber hoja: que no se cierre mientras se escribe en ella. */
+  function anotarEnHoja(id: IdSubprueba, nueva: Hojas[IdSubprueba]): void {
+    ver(id, true)
+    cambiar(anotarHoja(evaluacion, id, nueva))
+  }
+
+  function borrarHoja(): void {
+    if (!porBorrar) return
+    const { id, numero } = porBorrar
+    ver(id, true)
+    cambiar(quitarHoja(evaluacion, id))
+    setBorradas(borradas + 1)
+    setPorBorrar(null)
+    // El botón desaparece con la hoja: el foco vuelve a la cabecera de su subprueba.
+    requestAnimationFrame(() =>
+      hoja.current
+        ?.querySelector<HTMLElement>(`#subprueba-${numero} + * [aria-pressed='true']`)
+        ?.focus(),
+    )
+  }
+
+  function restablecer(): void {
+    cambiar({ naturales: EJEMPLO.naturales, elecciones: {}, ...SIN_DETALLE })
+    setBorradas(borradas + 1)
   }
 
   function elegir(id: string, eleccion: Eleccion | null): void {
@@ -203,16 +275,12 @@ function Hoja(edicion: Edicion) {
   return (
     <Pagina
       titulo={evaluacion.persona}
-      antetitulo="Registro en modo rápido"
+      antetitulo="Registro"
       ancho="hoja"
       acciones={
         <>
           {esEjemplo ? (
-            <button
-              type="button"
-              className="boton"
-              onClick={() => cambiar({ naturales: EJEMPLO.naturales, elecciones: {} })}
-            >
+            <button type="button" className="boton" onClick={restablecer}>
               Restablecer el caso
             </button>
           ) : (
@@ -293,7 +361,7 @@ function Hoja(edicion: Edicion) {
         </nav>
 
         <div
-          className="hoja"
+          className="hoja-de-registro"
           ref={hoja}
           data-con-baremo={conBaremo}
           onKeyDown={moverse}
@@ -309,7 +377,13 @@ function Hoja(edicion: Edicion) {
             )}
           </div>
           {visibles.map((subprueba) => {
+            const { id, nombre } = subprueba
             const titulo = `subprueba-${subprueba.numero}`
+            const suHoja = detalle[id]
+            const conModos = !cerrada || suHoja !== undefined
+            const detallado = conModos && (vistas[id] ?? suHoja !== undefined)
+            const suyas = variablesDe(subprueba)
+            const faltas = faltasDe(evaluacion, suyas)
             const [unica] = subprueba.tareas
             const enUna = subprueba.tareas.length === 1 && unica?.nombre === null ? unica : null
             const boton = (tarea: Tarea) =>
@@ -320,10 +394,49 @@ function Hoja(edicion: Edicion) {
               <section key={subprueba.numero} aria-labelledby={titulo}>
                 <header>
                   <h2 id={titulo}>
-                    <span className="numero-subprueba">{subprueba.numero}</span> {subprueba.nombre}
+                    <span className="numero-subprueba">{subprueba.numero}</span> {nombre}
                   </h2>
-                  {enUna && boton(enUna)}
+                  <div className="botones">
+                    {conModos && (
+                      <Modos
+                        nombre={nombre}
+                        detallado={detallado}
+                        alCambiar={(nuevo) => ver(id, nuevo)}
+                      />
+                    )}
+                    {enUna && boton(enUna)}
+                  </div>
                 </header>
+                {detallado && (
+                  <fieldset className="hoja-detallada" disabled={cerrada}>
+                    <legend className="solo-lector">Hoja detallada de {nombre}</legend>
+                    <Suspense fallback={<p className="menor">Cargando la hoja…</p>}>
+                      <HojaDetallada
+                        key={borradas}
+                        id={id}
+                        hoja={suHoja ?? HOJAS_EN_BLANCO[id]}
+                        alAnotar={(nueva) => anotarEnHoja(id, nueva)}
+                        cerrada={cerrada}
+                        edad={evaluacion.edad}
+                        pide={(variable) => suyas.includes(variable)}
+                      />
+                    </Suspense>
+                    {faltas.length > 0 && (
+                      <p className="por-completar">
+                        <strong>Por completar.</strong> {faltas.join('. ')}.
+                      </p>
+                    )}
+                    {suHoja && !cerrada && (
+                      <button
+                        type="button"
+                        className="boton boton-discreto"
+                        onClick={() => setPorBorrar(subprueba)}
+                      >
+                        Borrar esta hoja
+                      </button>
+                    )}
+                  </fieldset>
+                )}
                 {subprueba.tareas.map((tarea) => (
                   <div key={tarea.nombre} className="tarea">
                     {tarea.nombre && (
@@ -362,6 +475,18 @@ function Hoja(edicion: Edicion) {
           pedidas={pedidas.length}
         />
       </div>
+      <Confirmacion
+        abierta={porBorrar !== null}
+        titulo={`Borrar la hoja de ${porBorrar?.nombre ?? ''}`}
+        accion="Borrar la hoja"
+        alConfirmar={borrarHoja}
+        alCancelar={() => setPorBorrar(null)}
+      >
+        <p>
+          Se borran las respuestas registradas y las puntuaciones que salían de ellas. Las que
+          escribiste a mano se quedan. No se puede deshacer.
+        </p>
+      </Confirmacion>
     </Pagina>
   )
 }

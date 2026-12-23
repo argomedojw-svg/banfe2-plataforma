@@ -165,7 +165,7 @@ function MesaDeLaTorre({ mesa: { discos, torres, recorrido } }: { mesa: MesaDeHa
 const POR_GRUPO = 5
 
 /** Palotes de cinco en cinco, con el quinto cruzado, como se cuentan a mano. */
-function Palotes({ cuantos }: { cuantos: number }) {
+export function Palotes({ cuantos }: { cuantos: number }) {
   const grupos = Array.from({ length: Math.ceil(cuantos / POR_GRUPO) }, (_, i) =>
     Math.min(POR_GRUPO, cuantos - i * POR_GRUPO),
   )
@@ -190,7 +190,7 @@ function Palotes({ cuantos }: { cuantos: number }) {
 }
 
 /** El mínimo que trae impreso el protocolo. Con cuatro discos no coincide con el real. */
-const MINIMO_IMPRESO: Record<DiscosDeHanoi, number> = { 3: 7, 4: 14 }
+export const MINIMO_IMPRESO: Record<DiscosDeHanoi, number> = { 3: 7, 4: 14 }
 
 function Problema({
   discos,

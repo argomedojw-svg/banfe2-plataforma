@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { calificarSerie, SERIES, serieImpresa, type Serie } from '../../motor'
 import { RESTA } from '../../practica/resta'
 import type { CasoDeSerie } from '../../practica/series/casos'
-import { anotadasEn, type HojaDeSerie } from '../../practica/series/hoja'
+import type { HojaDeSerie } from '../../practica/series/hoja'
 import { SUMA } from '../../practica/suma'
 import type { MesaDeVoz } from '../../practica/voz'
 import { Marca } from '../../ui/Marca'
@@ -11,7 +11,9 @@ import { PieDeHoja } from './PieDeHoja'
 import type { PropsDeHoja } from './piezas'
 import { crearTaller } from './taller'
 
-const TITULO: Record<Serie, string> = {
+type Anotadas = readonly (number | null)[]
+
+export const TITULO_DE_SERIE: Record<Serie, string> = {
   resta40: 'Resta consecutiva A (40 − 3)',
   resta100: 'Resta consecutiva B (100 − 7)',
   suma: 'Suma consecutiva',
@@ -20,27 +22,43 @@ const TITULO: Record<Serie, string> = {
 /** «−7» o «+5»: lo que cambió de una respuesta a la siguiente. */
 const escribirSalto = (salto: number) => `${salto < 0 ? '−' : '+'}${Math.abs(salto)}`
 
+/** La cuenta de cada casilla. Ni los huecos ni el número de partida llevan una. */
+function revisar(serie: Serie, anotadas: Anotadas) {
+  const llenas = anotadas.flatMap((numero, lugar) => (numero === null ? [] : [{ numero, lugar }]))
+  const { respuestas } = calificarSerie(
+    serie,
+    llenas.map(({ numero }) => numero),
+  )
+  const contadas = llenas.slice(llenas.length - respuestas.length)
+  return new Map(
+    contadas.map(({ numero, lugar }, i) => {
+      const previa = respuestas[i - 1]?.dicha ?? SERIES[serie].inicio
+      return [lugar, { salto: numero - previa, esAcierto: respuestas[i]!.esAcierto }]
+    }),
+  )
+}
+
 /** Lo impreso, y debajo de cada número la casilla donde se escribe lo que dijo. */
-function Casillas({
+export function CasillasDeSerie({
   serie,
-  hoja,
+  anotadas,
+  revisada,
   alAnotar,
 }: {
   serie: Serie
-  hoja: HojaDeSerie
-  alAnotar?: ((hoja: HojaDeSerie) => void) | undefined
+  anotadas: Anotadas
+  /** Con la cuenta de cada respuesta y su signo debajo. */
+  revisada: boolean
+  alAnotar?: ((anotadas: Anotadas) => void) | undefined
 }) {
   const fila = useRef<HTMLOListElement>(null)
-  const anotadas = hoja.anotadas[serie] ?? []
-  const { respuestas } = calificarSerie(serie, anotadasEn(hoja, serie))
-  const revisada = hoja.revisadas?.includes(serie)
+  const cuentas = revisada ? revisar(serie, anotadas) : null
 
   function escribir(indice: number, numero: number | null) {
     const largo = Math.max(anotadas.length, indice + 1)
-    const nuevas = Array.from({ length: largo }, (_, i) =>
-      i === indice ? numero : (anotadas[i] ?? null),
+    alAnotar?.(
+      Array.from({ length: largo }, (_, i) => (i === indice ? numero : (anotadas[i] ?? null))),
     )
-    alAnotar?.({ ...hoja, anotadas: { ...hoja.anotadas, [serie]: nuevas } })
   }
 
   const enfocar = (indice: number) => fila.current?.querySelectorAll('input')[indice]?.focus()
@@ -49,8 +67,7 @@ function Casillas({
     <ol ref={fila} className="fila-de-casillas" data-serie={serie}>
       {serieImpresa(serie).map((impreso, i) => {
         const anotada = anotadas[i] ?? null
-        const respuesta = revisada ? respuestas[i] : undefined
-        const previa = respuestas[i - 1]?.dicha ?? SERIES[serie].inicio
+        const cuenta = cuentas?.get(i)
         return (
           <li key={impreso}>
             {alAnotar ? (
@@ -97,13 +114,13 @@ function Casillas({
                 </b>
               </>
             )}
-            {respuesta && (
+            {cuenta && (
               <span className="salto-de-serie anotado">
-                <Marca signos={[respuesta.esAcierto ? 'diagonal' : 'equis']}>
+                <Marca signos={[cuenta.esAcierto ? 'diagonal' : 'equis']}>
                   <i className="hueco-de-signo" />
                 </Marca>
-                {escribirSalto(respuesta.dicha - previa)}
-                <span className="solo-lector">{respuesta.esAcierto ? ', acierto' : ', error'}</span>
+                {escribirSalto(cuenta.salto)}
+                <span className="solo-lector">{cuenta.esAcierto ? ', acierto' : ', error'}</span>
               </span>
             )}
           </li>
@@ -133,14 +150,23 @@ export function HojaDeSeries({
         .filter((serie) => abierta === null || serie === abierta)
         .map((serie) => (
           <div key={serie} className="serie">
-            {series.length > 1 && <p className="titulo-de-lista">{TITULO[serie]}</p>}
+            {series.length > 1 && <p className="titulo-de-lista">{TITULO_DE_SERIE[serie]}</p>}
             {tachadas.includes(serie) ? (
               <p className="lista-tachada">No le corresponde</p>
             ) : (
               <>
-                <Casillas serie={serie} hoja={hoja} alAnotar={alAnotar} />
+                <CasillasDeSerie
+                  serie={serie}
+                  anotadas={hoja.anotadas[serie] ?? []}
+                  revisada={hoja.revisadas?.includes(serie) ?? false}
+                  alAnotar={
+                    alAnotar &&
+                    ((nuevas) =>
+                      alAnotar({ ...hoja, anotadas: { ...hoja.anotadas, [serie]: nuevas } }))
+                  }
+                />
                 <PieDeHoja
-                  rotulo={TITULO[serie]}
+                  rotulo={TITULO_DE_SERIE[serie]}
                   casillas={[
                     [`${serie}-aciertos`, `Aciertos (máximo ${SERIES[serie].maximo})`],
                     [`${serie}-errores`, 'Errores'],

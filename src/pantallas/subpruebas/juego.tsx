@@ -384,7 +384,7 @@ export const CASILLAS_DE_JUEGO = [
 ] as const
 
 /** Como están impresas en el protocolo: el manual redacta las tres primeras de otra manera. */
-const PREGUNTAS = [
+export const PREGUNTAS_DE_JUEGO = [
   '¿Cuáles grupos de cartas eran los que más puntos le daban?',
   '¿Con cuál grupo de cartas se quedaba con menos puntos?',
   '¿Cuáles grupos de cartas le quitaban puntos con más frecuencia?',
@@ -393,7 +393,7 @@ const PREGUNTAS = [
 
 const Respuestas = ({ respuestas }: { respuestas: readonly string[] }) => (
   <ol className="respuestas-de-juego">
-    {PREGUNTAS.map((pregunta, i) => (
+    {PREGUNTAS_DE_JUEGO.map((pregunta, i) => (
       <li key={pregunta}>
         <span>
           {i + 1}. {pregunta}

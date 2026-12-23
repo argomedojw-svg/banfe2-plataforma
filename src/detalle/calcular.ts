@@ -72,6 +72,10 @@ function segunElCorte(corte: Corte, siCuenta: () => Calculada): Calculada {
   return corte === 'sin-dato' ? vale('no-aplicada') : siCuenta()
 }
 
+/** El tiempo que duró se sabe aunque falte decidir lo demás. */
+const tiempoSegunElCorte = (corte: Corte, segundos: number | null) =>
+  corte === 'sin-dato' ? vale('no-aplicada') : tiempoDe(segundos)
+
 function laberintos({ filas }: Hojas['laberintos']): Cuenta {
   const numeros = [1, 2, 3, 4, 5] as const
   const anotadas = numeros.map((numero) => {
@@ -302,7 +306,7 @@ function refranes({ elegidas, corte, tiempo }: Hojas['refranes']): Cuenta {
         ? falta(`Falta la respuesta en ${nombrar(['el refrán', 'los refranes'], sinResponder)}`)
         : vale(calificarRefranes(elegidas)),
     ),
-    refranes_tiempo: segunElCorte(corte, () => tiempoDe(tiempo)),
+    refranes_tiempo: tiempoSegunElCorte(corte, tiempo),
   }
 }
 
@@ -313,7 +317,7 @@ function hanoi({ tareas }: Hojas['hanoi']): Cuenta {
       [`hanoi${discos}_movimientos`]: segunElCorte(corte, () =>
         movimientos > 0 ? vale(movimientos) : falta('Faltan los movimientos'),
       ),
-      [`hanoi${discos}_tiempo`]: segunElCorte(corte, () => tiempoDe(tiempo)),
+      [`hanoi${discos}_tiempo`]: tiempoSegunElCorte(corte, tiempo),
     }
   }
   return { ...tarea(3), ...tarea(4) }

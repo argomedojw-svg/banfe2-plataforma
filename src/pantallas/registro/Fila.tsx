@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { nombrarTarea } from '../../contenido/subpruebas'
+import type { Calculada } from '../../detalle/calcular'
 import {
   escribirRango,
   leerNatural,
@@ -27,6 +28,10 @@ export interface DatosDeFila {
   sumando: Sumando | null
   avisos: readonly Aviso[]
   decisiones: readonly (DecisionPendiente | DecisionTomada)[]
+  /** Lo que da la hoja detallada. `null` si no hay. */
+  segunLaHoja: Calculada | null
+  /** De dónde sale lo que se ve: de una cuenta de la hoja o, habiendo hoja, escrito a mano. */
+  origen: 'calculada' | 'corregida' | null
 }
 
 interface Props extends DatosDeFila {
@@ -46,6 +51,39 @@ function pista(variable: Variable): string | null {
   if (variable.startsWith('ordenamiento_')) return '1 a 5; 0 si no la logró'
   if (variable === 'juego_riesgo_pct') return '%'
   return maximo === null ? null : `máx. ${maximo}`
+}
+
+/** Queda constancia de lo que se escribió a mano en lugar de lo que da la hoja. */
+function Corregida({
+  natural,
+  segunLaHoja,
+  alSeguirla,
+}: {
+  natural: Natural | undefined
+  segunLaHoja: Calculada
+  alSeguirla: (() => void) | null
+}) {
+  const suya = 'natural' in segunLaHoja ? segunLaHoja.natural : null
+  const sinDato = suya === 'no-aplicada'
+  return (
+    <div className="corregida">
+      <p>
+        {suya === null ? (
+          'Escrita a mano: la hoja todavía no la da.'
+        ) : (
+          <>
+            {sinDato ? 'La hoja la deja' : 'La hoja da'} <strong>{sinDato ? 'sin dato' : suya}</strong>
+            . {natural === undefined ? 'La dejaste en blanco.' : 'Cuenta lo que escribiste.'}
+          </>
+        )}
+      </p>
+      {alSeguirla && (
+        <button type="button" className="boton boton-chico" onClick={alSeguirla}>
+          {suya === null ? 'Quitar lo escrito' : sinDato ? 'Dejarla sin dato' : `Usar ${suya}`}
+        </button>
+      )}
+    </div>
+  )
 }
 
 /** El mismo tiempo escrito de la otra forma. */
@@ -98,12 +136,15 @@ export function Fila({
   sumando,
   avisos,
   decisiones,
+  segunLaHoja,
+  origen,
   cerrada,
   alEscribir,
   alEnfocar,
   alElegir,
 }: Props) {
   const id = useId()
+  const casilla = useRef<HTMLInputElement>(null)
   const [texto, setTexto] = useState(() => escribir(natural))
   const [escribiendo, setEscribiendo] = useState(false)
   const lectura = leerNatural(variable, texto)
@@ -133,7 +174,10 @@ export function Fila({
 
   const error = lectura.tipo === 'error' ? lectura.texto : null
   const imposible = avisos.some(({ clase }) => clase === 'imposible')
-  const hayMensajes = !escribiendo && (error !== null || avisos.length > 0 || decisiones.length > 0)
+  const corregida = origen === 'corregida' && error === null ? segunLaHoja : null
+  const hayMensajes =
+    !escribiendo &&
+    (error !== null || corregida !== null || avisos.length > 0 || decisiones.length > 0)
   const ayuda = pista(variable)
   const otraForma = equivalencia(variable, texto, natural)
 
@@ -147,8 +191,10 @@ export function Fila({
       <span className="natural">
         <input
           id={id}
+          ref={casilla}
           className="entrada"
           data-variable={variable}
+          data-origen={origen ?? undefined}
           inputMode={VARIABLES[variable].esTiempo ? 'text' : 'decimal'}
           autoComplete="off"
           enterKeyHint="next"
@@ -169,6 +215,21 @@ export function Fila({
       {hayMensajes && (
         <div className="mensajes" id={`${id}-mensajes`}>
           {error && <p className="mensaje-error">{error}. Mientras tanto no cuenta.</p>}
+          {corregida && (
+            <Corregida
+              natural={natural}
+              segunLaHoja={corregida}
+              alSeguirla={
+                cerrada
+                  ? null
+                  : () => {
+                      alEscribir(variable, 'natural' in corregida ? corregida.natural : null)
+                      // El botón desaparece: el foco no se pierde con él.
+                      casilla.current?.focus()
+                    }
+              }
+            />
+          )}
           <Avisos avisos={avisos} />
           {decisiones.map((decision) => (
             <Decision

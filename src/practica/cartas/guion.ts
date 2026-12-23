@@ -8,6 +8,7 @@ import {
   type CalificacionCartas,
   type ClaseAdmitida,
   type ClaseDeError,
+  type EnsayoDeCartas,
   type Letra,
   type Variable,
 } from '../../motor'
@@ -119,8 +120,10 @@ function nombrarBase(monton: number): string {
 const enlazar = (letras: readonly Letra[]) => enumerar(letras.map((letra) => enMinuscula(letra)))
 
 /** Por qué un ensayo cabe en una clase, con los números de carta en los que se apoya. */
-export function explicarClase(jugada: Jugada, { clase, desde }: ClaseAdmitida): string {
-  const { numero, seguidos, tachadas, criterio } = jugada
+export function explicarClase(
+  { numero, seguidos, tachadas, criterio }: EnsayoDeCartas,
+  { clase, desde }: ClaseAdmitida,
+): string {
   switch (clase) {
     case 'error':
       if (tachadas.includes('O')) {

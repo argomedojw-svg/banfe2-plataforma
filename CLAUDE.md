@@ -15,8 +15,9 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 2. Motor y pruebas | Aprobada |
 | 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
 | 4. Aprender y Practicar, muestra: Laberintos y Cartas | Aprobada |
-| 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | **En revisión** |
-| 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+| 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | Aprobada |
+| 6. Registro detallado en las evaluaciones | **En revisión** |
+| 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
 
@@ -102,6 +103,17 @@ Modo **rápido** (se escriben las naturales) y **detallado** (se registran las r
 14. **Memoria visoespacial.** Usa la **lámina 1**; el manual dice «lámina 3» por error. Secuencia máxima de 0 a 4.
 
 Impide valores imposibles y avisa de los improbables. Los tiempos se aceptan en segundos o en mm:ss.
+
+## Registro detallado
+
+`src/detalle/`, también TypeScript puro, lleva de la hoja a las naturales con las reglas del motor:
+- `hojas.ts`: la forma de cada hoja, y cómo se lee si viene de un archivo. `calcular.ts`: qué puntuaciones da y, si no las da, qué falta. `cambios.ts`: lo que un cambio mueve en otra parte de la hoja. `registro.ts`: cómo conviven la hoja y lo escrito a mano.
+- La evaluación guarda `naturales`, `detalle` (las hojas) y `corregidas` (lo escrito a mano habiendo hoja). El resultado sale siempre de `naturales`.
+- **Corregir a mano** es escribir en la casilla de una puntuación que da la hoja, o tenerla escrita antes de empezarla. Cuenta lo escrito, la hoja no lo pisa, y queda constancia en el registro, en «¿De dónde sale este número?» y en Resultados, también impreso.
+- Un tiempo que la hoja solo copia no se calcula: escrito en su casilla pasa a la hoja y no es una corrección.
+- Lo que el manual no indica no se calcula solo: la hoja dice qué falta y espera la elección.
+- Las pantallas están en `src/pantallas/registro/hojas/`, una por subprueba, con los dibujos de `src/pantallas/subpruebas/`. Una casilla de la hoja no lleva `data-variable`: ese atributo es de las puntuaciones.
+- Los 45 casos de práctica pasan por `calcular()` en `pruebas/detalle.test.ts`. Así, la práctica y el registro califican igual.
 
 ## Contenido
 

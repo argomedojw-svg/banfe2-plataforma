@@ -120,6 +120,10 @@
   flex: 0 1 26rem;
 }
 
+.impreso caption {
+  text-align: start;
+}
+
 .impreso :is(th, td) {
   padding: 0.375rem 0.75rem 0.375rem 0;
   border-bottom: 1px solid var(--filete);
@@ -636,6 +640,15 @@
   }
 
   :is(.decision, .avisos li, .totales tr, .impreso) {
+    break-inside: avoid;
+  }
+
+  /* Puede ser larga: se parte entre filas en vez de saltar entera a otra página. */
+  .seccion-detallado .impreso {
+    break-inside: auto;
+  }
+
+  .seccion-detallado tr {
     break-inside: avoid;
   }
 

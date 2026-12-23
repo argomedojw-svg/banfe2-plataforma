@@ -9,6 +9,15 @@ import {
   type Cuenta,
 } from '../src/detalle/calcular'
 import {
+  conCartas,
+  leyoHasta,
+  pulsarLetra,
+  queSigueEnMetamemoria,
+  queSigueEnOrdenamiento,
+  sinGrupo,
+  tiempoAlCortar,
+} from '../src/detalle/cambios'
+import {
   HOJAS_EN_BLANCO,
   leerDetalle,
   TORRE_EN_BLANCO,
@@ -21,8 +30,10 @@ import {
   anotarHoja,
   correccionesDe,
   escribirNaturales,
+  faltasDe,
   leerCorregidas,
   quitarHoja,
+  saleDeLaHoja,
   SIN_DETALLE,
   type Registro,
 } from '../src/detalle/registro'
@@ -30,6 +41,8 @@ import {
   calificarLaberintos,
   FIGURAS_MINIMAS,
   LISTA_DE_VARIABLES,
+  LISTAS,
+  ordenar,
   type Figura,
   type Natural,
   type Serie,
@@ -369,6 +382,8 @@ describe('lo que hay que decidir no se calcula solo', () => {
         tareas: { 4: { ...TORRE_EN_BLANCO, movimientos: 21, corte, tiempo: 240 } },
       })
     expect(queFalta(torre('por-decidir'), 'hanoi4_movimientos')).toMatch(/falta decidir/)
+    // El tiempo que duró no depende de lo que se decida.
+    expect(naturalesDe(torre('por-decidir'))).toEqual({ hanoi4_tiempo: 240 })
     expect(naturalesDe(torre('logrado'))).toEqual({ hanoi4_movimientos: 21, hanoi4_tiempo: 240 })
     expect(naturalesDe(torre('sin-dato'))).toEqual({
       hanoi4_movimientos: 'no-aplicada',
@@ -507,6 +522,59 @@ describe('la hoja y lo escrito a mano', () => {
     })
   })
 
+  it('el tiempo que solo se copia se escribe en su casilla y pasa a la hoja', () => {
+    const empieza = anotarHoja(
+      { ...EN_BLANCO, naturales: { suma_tiempo: 40, suma_aciertos: 9 } },
+      'suma',
+      suma(12),
+    )
+    expect(empieza.detalle.suma?.tiempos).toEqual({ suma: 40 })
+    // El tiempo no es una corrección; los aciertos que ya estaban, sí.
+    expect(empieza.corregidas).toEqual(['suma_aciertos'])
+
+    const con = anotarHoja(EN_BLANCO, 'suma', suma(12))
+    const medida = escribirNaturales(con, { suma_tiempo: 65 })
+    expect(medida.detalle.suma?.tiempos).toEqual({ suma: 65 })
+    expect(medida.naturales).toEqual({ suma_aciertos: 12, suma_tiempo: 65 })
+    expect(medida.corregidas).toEqual([])
+    expect(escribirNaturales(medida, { suma_tiempo: null })).toEqual(con)
+
+    // «No aplicada» y 0 no caben en la hoja: ahí sí queda constancia.
+    const sinAplicar = escribirNaturales(medida, { suma_tiempo: 'no-aplicada' })
+    expect(sinAplicar.corregidas).toEqual(['suma_tiempo'])
+    expect(escribirNaturales(sinAplicar, { suma_tiempo: 65 })).toEqual(medida)
+    expect(escribirNaturales(con, { suma_tiempo: 0 }).corregidas).toEqual(['suma_tiempo'])
+  })
+
+  it('cada torre guarda su tiempo, y una sin dato no lo recupera al escribirlo', () => {
+    const con = anotarHoja(EN_BLANCO, 'hanoi', {
+      tareas: { 4: { ...TORRE_EN_BLANCO, movimientos: 21, corte: 'sin-dato', tiempo: 240 } },
+    })
+    const tres = escribirNaturales(con, { hanoi3_tiempo: 30 })
+    expect(tres.detalle.hanoi?.tareas[3]).toEqual({ ...TORRE_EN_BLANCO, tiempo: 30 })
+    expect(escribirNaturales(tres, { hanoi3_tiempo: null })).toEqual(con)
+    const cuatro = escribirNaturales(con, { hanoi4_tiempo: 200 })
+    expect(cuatro.naturales.hanoi4_tiempo).toBe(200)
+    expect(cuatro.corregidas).toEqual(['hanoi4_tiempo'])
+  })
+
+  it('dice qué sale de la hoja y qué le falta, sin repetirlo ni reclamar lo escrito a mano', () => {
+    const con = anotarHoja(EN_BLANCO, 'refranes', {
+      ...HOJAS_EN_BLANCO.refranes,
+      elegidas: ['a', null, 'b', 'a', 'a'],
+    })
+    const suyas = ['refranes_tiempo', 'refranes_aciertos'] as const
+    expect(faltasDe(con, suyas)).toEqual(['Falta el tiempo', 'Falta la respuesta en el refrán 2'])
+    expect(suyas.map((una) => saleDeLaHoja(con, una))).toEqual([false, true])
+    const aMano = escribirNaturales(con, { refranes_aciertos: 3 })
+    expect(faltasDe(aMano, suyas)).toEqual(['Falta el tiempo'])
+    expect(saleDeLaHoja(aMano, 'refranes_aciertos')).toBe(false)
+    expect(faltasDe(EN_BLANCO, suyas)).toEqual([])
+
+    const cartas = anotarHoja(EN_BLANCO, 'cartas', HOJAS_EN_BLANCO.cartas)
+    expect(cartas).toEqual(EN_BLANCO)
+  })
+
   it('borrar la hoja se lleva lo que salía de ella y deja lo escrito a mano', () => {
     const con = anotarHoja(EN_BLANCO, 'suma', suma(12, 40))
     const corregido = escribirNaturales(con, { suma_aciertos: 14 })
@@ -515,6 +583,79 @@ describe('la hoja y lo escrito a mano', () => {
       naturales: { suma_aciertos: 14 },
     })
     expect(quitarHoja(EN_BLANCO, 'suma')).toBe(EN_BLANCO)
+  })
+})
+
+describe('cambios que mueven otras partes de la hoja', () => {
+  it('cartas: una clase elegida se mantiene solo si su carta plantea la misma duda', () => {
+    // Tres aciertos y dos F: la cuarta carta admite mantenimiento; la quinta, perseveración.
+    const anotadas = [['C'], ['C'], ['C'], ['F'], ['F'], ['C']] as const
+    const hoja = hojaDe('cartas', { anotadas, clases: { 4: 'error', 5: 'mantenimiento' } })
+    const con = conCartas(hoja, [...anotadas, ['N']])
+    expect(con.clases).toEqual(hoja.clases)
+    // La cuarta pasa a ser acierto: ya no hay error que clasificar, y la quinta tampoco repite.
+    const corregida = anotadas.map((una, i) => (i === 3 ? (['C', 'F'] as const) : una))
+    expect(conCartas(hoja, corregida).clases).toEqual({})
+    // Al quitar una carta, las que siguen cambian de número.
+    expect(conCartas(hoja, anotadas.slice(1)).clases).toEqual({})
+  })
+
+  it('semánticas: al quitar un grupo, los que se juntaban con él vuelven a ir solos', () => {
+    const grupo = (criterio: string, repite: number | null): GrupoAnotado => ({
+      criterio, animales: [], tachados: [], tipo: null, repite,
+    })
+    const hoja = { grupos: [grupo('a', null), grupo('b', null), grupo('c', 0), grupo('d', 1)] }
+    const repiten = (lugar: number) => sinGrupo(hoja, lugar).grupos.map((uno) => uno.repite)
+    expect(repiten(0)).toEqual([null, null, 0])
+    expect(repiten(1)).toEqual([null, 0, null])
+    expect(repiten(3)).toEqual([null, null, 0])
+  })
+
+  it('stroop: lo marcado más allá de la última palabra leída desaparece', () => {
+    const hoja = hojaDe('stroop-a', { marcas: { 3: 'error', 40: 'omitida', 41: 'error' } })
+    expect(leyoHasta(hoja, 41)).toEqual({
+      ...hoja, leidas: 41, marcas: { 3: 'error', 40: 'omitida' },
+    })
+  })
+
+  it('refranes: se rodea, se tacha y se borra', () => {
+    const vacia = HOJAS_EN_BLANCO.refranes
+    const rodeada = pulsarLetra(vacia, 2, 'b')
+    expect(rodeada.elegidas).toEqual([null, 'b', null, null, null])
+    const tachada = pulsarLetra(rodeada, 2, 'b')
+    expect(tachada).toEqual({ ...vacia, tachadas: [null, 'b', null, null, null] })
+    const cambio = pulsarLetra(tachada, 2, 'c')
+    expect(cambio.elegidas[1]).toBe('c')
+    expect(cambio.tachadas[1]).toBe('b')
+    expect(pulsarLetra(cambio, 2, 'b')).toEqual(pulsarLetra(vacia, 2, 'c'))
+    expect(pulsarLetra(tachada, 2, 'b')).toEqual(vacia)
+    // Rodear otra sin tachar corrige lo anotado, no lo que dijo.
+    expect(pulsarLetra(rodeada, 2, 'a').tachadas[1]).toBeNull()
+  })
+
+  it('al cortar se apunta el tiempo límite, y se quita si no se había cortado', () => {
+    expect(tiempoAlCortar('por-decidir', null, 300)).toBe(300)
+    expect(tiempoAlCortar('por-decidir', 280, 300)).toBe(280)
+    expect(tiempoAlCortar('logrado', 300, 300)).toBe(300)
+    expect(tiempoAlCortar(null, 300, 300)).toBeNull()
+    expect(tiempoAlCortar(null, 280, 300)).toBe(280)
+  })
+
+  it('dice qué ensayo toca', () => {
+    const uno = ordenar(LISTAS[1])
+    const sigue = (ensayos: Hojas['ordenamiento']['ensayos'], pedidas: (1 | 2 | 3)[] = [1, 2]) =>
+      queSigueEnOrdenamiento({ ensayos }, pedidas)
+    expect(sigue({})).toBe('1-1')
+    expect(sigue({ '1-1': [] })).toBe('1-2')
+    expect(sigue({ '1-1': [], '1-2': uno })).toBe('2-1')
+    expect(sigue({ '1-5': [] })).toBe('2-1')
+    expect(sigue({ '1-1': uno, '2-1': ordenar(LISTAS[2]) })).toBeNull()
+    expect(sigue({ '1-1': uno, '2-1': ordenar(LISTAS[2]) }, [1, 2, 3])).toBe('3-1')
+
+    const recuerda = (ensayos: Hojas['metamemoria']['ensayos']) =>
+      queSigueEnMetamemoria({ predicciones: {}, ensayos })
+    expect(recuerda({ '1-1': [], '1-3': [] })).toBe('1-2')
+    expect(recuerda({ '1-1': [], '1-2': [], '1-3': [], '1-4': [], '1-5': [] })).toBeNull()
   })
 })
 

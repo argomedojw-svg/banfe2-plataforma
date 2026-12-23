@@ -1,3 +1,4 @@
+import type { EvaluacionGuardada } from '../../almacen/evaluacion'
 import { nombrarPuntuacion } from '../../contenido/subpruebas'
 import {
   cadenaDe,
@@ -12,6 +13,7 @@ import {
 } from '../../motor'
 import { Cadena } from '../../ui/Cadena'
 import type { Seguido } from './origen'
+import { eslabonDeLaHoja } from './RegistroDetallado'
 
 const AREAS = ['OM', 'PFA', 'DL'] as const
 
@@ -71,10 +73,12 @@ function ExtractoDeTablaB({
 
 /** «¿De dónde sale este número?»: la cadena completa del número pulsado. */
 export function PanelDeOrigen({
+  evaluacion,
   resultado,
   seguido,
   alCerrar,
 }: {
+  evaluacion: EvaluacionGuardada
   resultado: ResultadoConBaremo
   seguido: Seguido | null
   alCerrar: () => void
@@ -100,11 +104,14 @@ export function PanelDeOrigen({
           <div>
             <p className="origen-nombre">{nombrar(seguido)}</p>
             <Cadena
-              eslabones={
-                seguido.vista === 'perfil'
+              eslabones={[
+                ...(esVariable(seguido.puntuacion)
+                  ? eslabonDeLaHoja(evaluacion, seguido.puntuacion)
+                  : []),
+                ...(seguido.vista === 'perfil'
                   ? cadenaDePerfil(resultado, seguido.puntuacion)
-                  : cadenaDe(resultado, seguido.puntuacion)
-              }
+                  : cadenaDe(resultado, seguido.puntuacion)),
+              ]}
             />
           </div>
           {columna && <ExtractoDeTablaB resultado={resultado} columna={columna} />}

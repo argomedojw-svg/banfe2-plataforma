@@ -43,14 +43,25 @@ function Fila({
   numero,
   fila,
   actual,
+  alElegir,
 }: {
   numero: number
   fila: FilaDeRegistro | undefined
   actual: boolean
+  alElegir?: ((numero: number) => void) | undefined
 }) {
   return (
     <tr aria-current={actual ? 'step' : undefined}>
-      <th scope="row">{numero}</th>
+      <th scope="row">
+        {alElegir && fila ? (
+          <button type="button" onClick={() => alElegir(numero)}>
+            <span className="solo-lector">Corregir la carta </span>
+            {numero}
+          </button>
+        ) : (
+          numero
+        )}
+      </th>
       {LETRAS.map((letra) => (
         <td key={letra}>
           {fila ? <LetraMarcada letra={letra} marcas={fila.marcas} /> : letra}
@@ -74,11 +85,14 @@ export function MatrizDeCartas({
   actual,
   desde: primera = 0,
   total = 64,
+  alElegir,
 }: {
   filas: readonly FilaDeRegistro[]
   actual?: number | undefined
   desde?: number
   total?: number
+  /** Si se puede volver a una carta ya anotada. */
+  alElegir?: ((numero: number) => void) | undefined
 }) {
   const cuantos = Math.ceil((total - primera) / POR_BLOQUE)
   const bloques = Array.from({ length: cuantos }, (_, i) => primera + i * POR_BLOQUE)
@@ -109,6 +123,7 @@ export function MatrizDeCartas({
                   numero={numero}
                   fila={filas[numero - 1]}
                   actual={numero === actual}
+                  alElegir={alElegir}
                 />
               ))}
             </tbody>

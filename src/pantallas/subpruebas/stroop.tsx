@@ -55,21 +55,26 @@ const FLECHAS: Readonly<Record<string, number>> = {
   ArrowRight: FILAS_STROOP,
 }
 
-/** La clave del protocolo: en cada casilla, lo que la persona tiene que decir. */
-export function HojaStroop({
-  forma,
-  hoja: { marcas, leidas, avisos, totales },
-  actual = null,
-  voz = null,
-  alPulsar,
-}: {
+interface PropsDeClave {
   forma: FormaStroop
-  hoja: HojaDeStroop
+  hoja: Pick<HojaDeStroop, 'marcas' | 'leidas' | 'avisos'>
   /** La palabra que está diciendo, y lo que dice. */
   actual?: number | null
   voz?: string | null
   alPulsar?: ((indice: number) => void) | undefined
-}) {
+  /** Cuántas se pueden pulsar: si no se dice, solo las leídas. */
+  pulsables?: number
+}
+
+/** La clave del protocolo: en cada casilla, lo que la persona tiene que decir. */
+export function ClaveStroop({
+  forma,
+  hoja: { marcas, leidas, avisos },
+  actual = null,
+  voz = null,
+  alPulsar,
+  pulsables = leidas,
+}: PropsDeClave) {
   const tabla = useRef<HTMLTableElement>(null)
   // Al entrar con el teclado se llega a la palabra que se está leyendo, no a la primera.
   const [elegida, setElegida] = useState<number | null>(null)
@@ -81,7 +86,7 @@ export function HojaStroop({
     if (salto === undefined) return
     evento.preventDefault()
     const destino = indice + salto
-    if (destino < 0 || destino >= leidas) return
+    if (destino < 0 || destino >= pulsables) return
     tabla.current?.querySelector<HTMLElement>(`[data-indice="${destino}"]`)?.focus()
   }
 
@@ -109,7 +114,7 @@ export function HojaStroop({
             type="button"
             data-indice={indice}
             aria-pressed={marca === 'error'}
-            disabled={indice >= leidas}
+            disabled={indice >= pulsables}
             tabIndex={indice === conFoco ? 0 : -1}
             onFocus={() => setElegida(indice)}
             onBlur={() => setElegida(null)}
@@ -131,38 +136,48 @@ export function HojaStroop({
   }
 
   return (
-    <div className="hoja hoja-stroop">
-      <table ref={tabla} className="tabla-stroop">
-        {MITADES.map((columnas) => (
-          <tbody key={columnas[0]}>
-            <tr>
-              <th scope="col">
-                <span className={columnas[0] === 1 ? undefined : 'solo-lector'}>Columna</span>
+    <table ref={tabla} className="tabla-stroop">
+      {MITADES.map((columnas) => (
+        <tbody key={columnas[0]}>
+          <tr>
+            <th scope="col">
+              <span className={columnas[0] === 1 ? undefined : 'solo-lector'}>Columna</span>
+            </th>
+            {columnas.map((columna) => (
+              <th key={columna} scope="col" data-sin-imprimir={columna > MITAD || undefined}>
+                {columna}
+                {avisos[columna] && <span className="anotado">{avisos[columna].dice}</span>}
               </th>
-              {columnas.map((columna) => (
-                <th key={columna} scope="col" data-sin-imprimir={columna > MITAD || undefined}>
-                  {columna}
-                  {avisos[columna] && <span className="anotado">{avisos[columna].dice}</span>}
-                </th>
-              ))}
-            </tr>
-            {FILAS.map((fila) => (
-              <tr key={fila}>
-                <th scope="row">{fila}</th>
-                {columnas.map((columna) => celda(columna, fila))}
-              </tr>
             ))}
-          </tbody>
-        ))}
-      </table>
+          </tr>
+          {FILAS.map((fila) => (
+            <tr key={fila}>
+              <th scope="row">{fila}</th>
+              {columnas.map((columna) => celda(columna, fila))}
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  )
+}
+
+/** La clave con el pie del protocolo. */
+export function HojaStroop({ hoja, ...props }: PropsDeClave & { hoja: HojaDeStroop }) {
+  return (
+    <div className="hoja hoja-stroop">
+      <ClaveStroop hoja={hoja} {...props} />
       <PieDeHoja
         casillas={[
-          ['aciertos', forma === 'A' ? 'Aciertos (máximo 84)' : 'Aciertos (máximo posible = 84)'],
+          [
+            'aciertos',
+            props.forma === 'A' ? 'Aciertos (máximo 84)' : 'Aciertos (máximo posible = 84)',
+          ],
           ['tiempo', 'Tiempo'],
           ['stroop', 'Errores Stroop'],
           ['no-stroop', 'Errores no Stroop'],
         ]}
-        totales={totales}
+        totales={hoja.totales}
       />
     </div>
   )

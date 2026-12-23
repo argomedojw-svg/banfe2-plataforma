@@ -42,7 +42,7 @@ export async function crear(page: Page, { persona, edad, escolaridad, fecha }: P
   await page.getByLabel('Edad').fill(`${edad}`)
   if (escolaridad !== undefined) await page.getByLabel('Escolaridad').fill(`${escolaridad}`)
   await page.getByRole('button', { name: 'Crear y registrar' }).click()
-  await expect(page.getByText('Registro en modo rápido')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Subpruebas' })).toBeVisible()
 }
 
 export const casilla = (page: Page, variable: string) =>
