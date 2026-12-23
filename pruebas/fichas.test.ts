@@ -3,6 +3,7 @@ import { escribirLamina2 } from '../src/contenido/laminas/cartas'
 import { CON_FICHA, FICHAS, pantallaDe, subpruebaDe } from '../src/contenido/fichas'
 import { REGLAS, reglasDe, subpruebaDeRegla, type IdRegla } from '../src/contenido/reglas'
 import { SILENCIOS } from '../src/contenido/silencios'
+import { LECCIONES } from '../src/contenido/teoria'
 import type { Bloque } from '../src/contenido/tipos'
 import { DATOS } from '../src/motor'
 import { PRACTICAS } from '../src/practica'
@@ -39,8 +40,12 @@ describe('fichas', () => {
     for (const id of CON_FICHA) expect(reglasDe(id).length, id).toBeGreaterThan(5)
   })
 
-  it('cada hueco del manual se muestra en alguna ficha o en algún caso', () => {
-    const enFichas = CON_FICHA.flatMap(bloquesDe).flatMap((bloque) =>
+  it('cada hueco del manual se muestra en alguna lección, ficha o caso', () => {
+    const deLecciones = LECCIONES.flatMap(({ leccion: { bloques, detalle } }) => [
+      ...bloques,
+      ...(detalle?.bloques ?? []),
+    ])
+    const paraLeer = [...deLecciones, ...CON_FICHA.flatMap(bloquesDe)].flatMap((bloque) =>
       bloque.tipo === 'silencio' ? [bloque.silencio] : [],
     )
     const enCasos = Object.values(PRACTICAS).flatMap(({ casos, guion }) =>
@@ -49,7 +54,7 @@ describe('fichas', () => {
         .flatMap(({ razones }) => razones)
         .flatMap((razon) => ('silencio' in razon ? [razon.silencio] : [])),
     )
-    expect([...new Set([...enFichas, ...enCasos])].sort()).toEqual(Object.keys(SILENCIOS).sort())
+    expect([...new Set([...paraLeer, ...enCasos])].sort()).toEqual(Object.keys(SILENCIOS).sort())
   })
 
   it('cada ejemplo resuelto es un caso que existe, y cada subprueba tiene tres', () => {

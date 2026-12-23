@@ -9,6 +9,12 @@ import './aprender.css'
 
 const TODOS = Object.keys(SILENCIOS) as IdSilencio[]
 
+/** Primero lo que vale para toda la batería; después, cada subprueba. */
+const APARTADOS = [
+  { id: 'general', nombre: 'Toda la batería' },
+  ...CON_FICHA.map((id) => ({ id, nombre: subpruebaDe(id).nombre })),
+]
+
 export function Huecos() {
   return (
     <Pagina
@@ -21,9 +27,9 @@ export function Huecos() {
         nota didáctica con una salida razonada: no es del manual ni tiene su autoridad. Consúltala
         con quien supervise tu práctica.
       </p>
-      {CON_FICHA.map((id) => (
+      {APARTADOS.map(({ id, nombre }) => (
         <section key={id} className="seccion" aria-labelledby={`huecos-${id}`}>
-          <h2 id={`huecos-${id}`}>{subpruebaDe(id).nombre}</h2>
+          <h2 id={`huecos-${id}`}>{nombre}</h2>
           <div className="huecos">
             {TODOS.filter((silencio) => silencio.startsWith(`${id}.`)).map((silencio) => (
               <Hueco key={silencio} silencio={silencio} sinRotulo />

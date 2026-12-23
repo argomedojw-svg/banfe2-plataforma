@@ -1,10 +1,20 @@
 import { CITAS, type IdCita } from '../../contenido/citas'
 import { SILENCIOS } from '../../contenido/silencios'
-import { escribirFuente, type Fuente, type IdSilencio } from '../../contenido/tipos'
+import {
+  escribirFuente,
+  NOTA_DIDACTICA,
+  type Fuente,
+  type IdSilencio,
+} from '../../contenido/tipos'
+import { SinPartir } from '../../ui/SinPartir'
 import { conMinuscula } from '../../ui/textos'
 
-export function DeDonde({ fuente }: { fuente: Fuente }) {
-  return <p className="nota">{escribirFuente(fuente)}</p>
+export function DeDonde({ fuente }: { fuente: Fuente | typeof NOTA_DIDACTICA }) {
+  return (
+    <p className="nota">
+      <SinPartir>{fuente === NOTA_DIDACTICA ? fuente : escribirFuente(fuente)}</SinPartir>
+    </p>
+  )
 }
 
 /** Lo que hace el evaluador mientras habla, o la otra versión de la frase: «(o del 100)». */
@@ -66,7 +76,9 @@ export function Hueco({
   return (
     <div className="hueco">
       {!sinRotulo && <p className="rotulo-de-bloque">El manual no lo indica</p>}
-      <p>{situacion}</p>
+      <p>
+        <SinPartir>{situacion}</SinPartir>
+      </p>
       <p className="menor secundario">En esta aplicación: {conMinuscula(aqui)}</p>
       <NotaDelHueco silencio={silencio} />
     </div>

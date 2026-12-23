@@ -12,6 +12,7 @@ import { CITAS_DE_SEMANTICAS } from './semanticas'
 import { CITAS_DE_SENALAMIENTO } from './senalamiento'
 import { CITAS_DE_STROOP_A, CITAS_DE_STROOP_B } from './stroop'
 import { CITAS_DE_SUMA } from './suma'
+import { CITAS_DE_TEORIA } from './teoria'
 import { CITAS_DE_VISOESPACIAL } from './visoespacial'
 
 /**
@@ -20,6 +21,7 @@ import { CITAS_DE_VISOESPACIAL } from './visoespacial'
  */
 export const CITAS = {
   ...CITAS_GENERALES,
+  ...CITAS_DE_TEORIA,
   ...CITAS_DE_LABERINTOS,
   ...CITAS_DE_SENALAMIENTO,
   ...CITAS_DE_ORDENAMIENTO,

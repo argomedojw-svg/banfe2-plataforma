@@ -91,7 +91,7 @@ export const FICHA_DE_CARTAS: Ficha = {
               },
               {
                 texto:
-                  'En cinco grupos, el código 1 del tiempo empieza más tarde: 607 segundos con 12-13 años, 688 con 10-11, 732 con 66-80, 760 con 16-30 y 795 con 31-55, estos dos con escolaridad 4-9.',
+                  'En cinco grupos, el código 1 del tiempo empieza más tarde: 607 segundos de 12 a 13 años, 688 de 10 a 11, 732 de 66 a 80, 760 de 16 a 30 y 795 de 31 a 55, estos dos con escolaridad de 4 a 9.',
                 fuente: { obra: 'manual', capitulo: 'A', seccion: 'tablas A-3, A-4, A-6, A-8 y A-9' },
               },
             ],

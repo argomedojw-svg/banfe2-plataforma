@@ -120,7 +120,10 @@ Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demá
 - `citas/`: el único lugar con texto literal. Una prueba busca cada cita en el Word, dentro de su sección, y anota su huella en `pruebas/citas-comprobadas.json`. En Vercel no está `material/`: allí se compara la huella. Al agregar o corregir una cita, con el Word presente: `APUNTAR_CITAS=1 npm test`.
 - `fichas/`: bloques con fuente o con «nota didáctica». Uno sin ninguna de las dos no compila.
 - `reglas/`: cada una con qué hacer, cómo se falla, su cita y la pantalla de la ficha que la explica. Los errores se guardan por regla, y de ahí sale lo que se propone repetir.
-- `silencios/`: lo que el manual no indica, qué hace entonces la aplicación y una nota didáctica con la salida razonada. En la práctica guiada la respuesta correcta es «el manual no lo indica». El usuario pidió escribir todas las notas: ninguna situación nueva entra sin la suya. Las lecturas derivadas se rotulan así.
+- `silencios/`: lo que el manual no indica, qué hace entonces la aplicación y una nota didáctica con la salida razonada. En la práctica guiada la respuesta correcta es «el manual no lo indica». El usuario pidió escribir todas las notas: ninguna situación nueva entra sin la suya. Las lecturas derivadas se rotulan así. `general.ts` reúne lo que afecta a toda la batería.
+- `teoria/`: las lecciones de los capítulos 1 a 4, un archivo por capítulo. Usan los mismos bloques que las fichas. `momento` dice si el capítulo se lee antes o después de las 15 subpruebas, y de ahí sale la ruta sugerida.
+- `areas.ts`: qué puntuaciones suma cada subprueba en cada área. Sale de `sumandos`, no se escribe a mano.
+- Toda cifra que cite una lección se calcula con el motor en `pruebas/teoria.test.ts`. Si agregas una, agrega ahí su comprobación.
 
 **Casos** (`src/practica/<subprueba>/`): se escriben una vez.
 - `casos.ts` dice qué hace la persona; `guion.ts` lo convierte en pasos con `abrirGuion`; `reto.ts` lo reproduce con cronómetro y sin ayudas; `mesa.ts`, la preparación. `index.ts` los une en una `Definicion`. Demostración, práctica guiada y reto son tres formas de recorrer los mismos pasos.
@@ -131,6 +134,7 @@ Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demá
 - La comparación señala todas las reglas que falló cada fila. Nada de «salió bien» si hubo un fallo de esa regla.
 
 **Pantallas** (`src/pantallas/subpruebas/`): `crearTaller(DEFINICION, { Mesa, Hoja })`. La mesa es lo que ve el evaluador; la hoja, el protocolo. Los dibujos de las fichas van en `src/pantallas/aprender/figuras/`, un archivo por subprueba.
+- `LeccionDeTeoria.tsx` muestra una lección; `EsquemaDeAreas.tsx`, las tres áreas y sus subpruebas. El dibujo del cerebro es un esquema propio que sitúa regiones: no lleva áreas numeradas ni límites que el manual no dé.
 - **Láminas:** solo en Aprender y Practicar, nunca como estímulo de Aplicar. El archivo se llama `lamina-N` y se publica en `/laminas/`. Agrega cada una a `RUTAS` en `scripts/comprobar-acceso.mjs`.
 - Lo que se dibuja encima de una lámina va dentro de `.sobre-lamina`: el papel sigue blanco en modo oscuro.
 - Las láminas 4 y 5 no son archivos: se escriben con las palabras y las tintas del motor (`LaminaStroop.tsx`). Su rosa y su verde no llegan al contraste AA porque son el estímulo impreso; la clave del protocolo, que sí es texto para leer, los lleva más oscuros.
@@ -143,6 +147,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - Cada pantalla va en `src/pantallas/` y lo que comparten, en `src/ui/`. Los nombres de las subpruebas y sus puntuaciones salen de `src/contenido/subpruebas.ts`, con los rótulos del protocolo.
 - `src/main.tsx` carga los estilos comunes, en orden. Cada pantalla importa después los suyos y puede ajustarlos: no importes un estilo común desde otro sitio, porque cambia ese orden.
 - Los cuatro signos del registro de cartas (`src/ui/Marca.tsx`) significan lo mismo en toda la aplicación.
+- Un código como A-9 o MP100-3 se escribe con `<SinPartir>` para que no se corte entre dos líneas. La letra no trae el guion de no separación.
 - La política de seguridad bloquea `data:`, los `<style>` y los guiones en línea. Los dibujos van como SVG dentro de la página o como archivo.
 - El resultado se imprime en cuatro hojas A4, dos verticales y dos apaisadas, cada una con la marca de borrador y con quién es. Lo comprueba un recorrido.
 

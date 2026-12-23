@@ -1,6 +1,7 @@
 import { CON_FICHA, FICHAS, NOMBRE_DE_PARTE } from '../contenido/fichas'
 import { REGLAS, type IdRegla } from '../contenido/reglas'
-import type { IdSubprueba, Pantalla, Parte } from '../contenido/tipos'
+import { LECCIONES, type LeccionSituada } from '../contenido/teoria'
+import type { Capitulo, IdSubprueba, Pantalla, Parte } from '../contenido/tipos'
 import { NIVELES, type Comparacion, type Nivel } from '../practica/tipos'
 import type { Estudio, Intento } from './base'
 
@@ -23,6 +24,8 @@ export const NOMBRE_DE_NIVEL: Record<Nivel, string> = {
 
 export const claveDePantalla = (subprueba: IdSubprueba, pantalla: string) =>
   `${subprueba}/${pantalla}`
+
+export const claveDeLeccion = (leccion: string) => `teoria/${leccion}`
 
 export function nivelesHechos(estudio: Estudio, subprueba: IdSubprueba, caso?: string): Nivel[] {
   return NIVELES.filter((nivel) =>
@@ -75,6 +78,12 @@ export function progresoDe(estudio: Estudio, subprueba: IdSubprueba): Progreso {
     calificacion: avance('calificacion'),
     practica: { hechas: nivelesHechos(estudio, subprueba).length, total: NIVELES.length },
   }
+}
+
+/** Lecciones leídas de un capítulo. */
+export function progresoDeCapitulo({ vistas }: Estudio, { lecciones }: Capitulo): Avance {
+  const leidas = lecciones.filter(({ id }) => vistas[claveDeLeccion(id)])
+  return { hechas: leidas.length, total: lecciones.length }
 }
 
 export interface PorRepetir {
@@ -132,15 +141,26 @@ export function reglasDeComparacion({ diferencias, aciertos }: Comparacion): Int
 }
 
 export type SiguientePaso =
+  | ({ tipo: 'leccion' } & LeccionSituada)
   | { tipo: 'leer'; subprueba: IdSubprueba; pantalla: Pantalla; parte: string }
   | { tipo: 'practicar'; subprueba: IdSubprueba; nivel: Nivel }
   | { tipo: 'repetir'; repetir: PorRepetir }
 
 /**
- * Ruta sugerida: la ficha en orden, después los tres niveles, y luego la subprueba siguiente.
- * Al final, lo que haya por repetir.
+ * Ruta sugerida: los capítulos 1 y 2; cada subprueba, con su ficha y sus tres niveles; y los
+ * capítulos 3 y 4, que explican qué valen los números. Al final, lo que haya por repetir.
  */
 export function siguientePaso(estudio: Estudio): SiguientePaso | null {
+  const leccionQueFalta = (momento: Capitulo['momento']): SiguientePaso | null => {
+    const falta = LECCIONES.find(
+      ({ capitulo, leccion }) =>
+        capitulo.momento === momento && !estudio.vistas[claveDeLeccion(leccion.id)],
+    )
+    return falta ? { tipo: 'leccion', ...falta } : null
+  }
+
+  const antes = leccionQueFalta('antes')
+  if (antes) return antes
   for (const subprueba of CON_FICHA) {
     const pantalla = FICHAS[subprueba].pantallas.find(
       ({ id }) => !estudio.vistas[claveDePantalla(subprueba, id)],
@@ -152,6 +172,8 @@ export function siguientePaso(estudio: Estudio): SiguientePaso | null {
     const nivel = NIVELES.find((uno) => !hechos.includes(uno))
     if (nivel) return { tipo: 'practicar', subprueba, nivel }
   }
+  const despues = leccionQueFalta('despues')
+  if (despues) return despues
   const [repetir] = porRepetir(estudio)
   return repetir ? { tipo: 'repetir', repetir } : null
 }

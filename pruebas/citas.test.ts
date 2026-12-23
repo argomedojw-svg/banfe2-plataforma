@@ -16,7 +16,34 @@ const huella = ({ texto, fuente }: Cita) =>
 
 /** Dónde empieza y acaba cada sección del manual, por sus títulos. */
 const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
-  '2 Estructura': [/^ESTRUCTURA$/, /^DESCRIPCIÓN DE LAS PRUEBAS/],
+  '1 Conceptos generales': [/^Esta segunda edición de la Batería/, /^INTRODUCCIÓN$/],
+  '1 Introducción': [/^INTRODUCCIÓN$/, /^NEUROANATOMÍA FUNCIONAL/],
+  '1 Neuroanatomía funcional de los lóbulos frontales': [
+    /^NEUROANATOMÍA FUNCIONAL/,
+    /^■ Neurodesarrollo de la corteza prefrontal$/,
+  ],
+  '1 Neurodesarrollo de la corteza prefrontal': [
+    /^■ Neurodesarrollo de la corteza prefrontal$/,
+    /^■ /,
+  ],
+  '1 Corteza prefrontal dorsolateral': [/^■ Corteza prefrontal dorsolateral$/, /^■ /],
+  '1 Corteza orbitofrontal': [/^■ Corteza orbitofrontal$/, /^■ /],
+  '1 Corteza frontomedial': [/^■ Corteza frontomedial$/, /^DIFERENCIAS HEMISFÉRICAS$/],
+  '1 Diferencias hemisféricas': [/^DIFERENCIAS HEMISFÉRICAS$/, /^EVALUACIÓN NEUROPSICOLÓGICA/],
+  '1 Evaluación neuropsicológica de las funciones ejecutivas': [
+    /^EVALUACIÓN NEUROPSICOLÓGICA/,
+    /^SENSIBILIDAD AL DESARROLLO$/,
+  ],
+  '1 Sensibilidad al desarrollo': [
+    /^SENSIBILIDAD AL DESARROLLO$/,
+    /^COMPLEJIDAD VS PRECISIÓN NEUROPSICOLÓGICA$/,
+  ],
+  '1 Complejidad vs precisión neuropsicológica': [
+    /^COMPLEJIDAD VS PRECISIÓN NEUROPSICOLÓGICA$/,
+    /^ESTRUCTURA$/,
+  ],
+  '2 Estructura': [/^ESTRUCTURA$/, /^MAPA CONCEPTUAL$/],
+  '2 Mapa conceptual': [/^MAPA CONCEPTUAL$/, /^DESCRIPCIÓN DE LAS PRUEBAS/],
   '2 Descripción de las pruebas Laberintos': [/^■ Laberintos$/, /^■ Juego de cartas$/],
   '2 Descripción de las pruebas Clasificación de cartas': [
     /^■ Clasificación de cartas$/,
@@ -52,6 +79,19 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^■ Metamemoria$/,
     /^CUESTIONARIO NEUROPSICOLÓGICO DE DAÑO FRONTAL$/,
   ],
+  '3 Confiabilidad y validez': [
+    /^CONFIABILIDAD Y VALIDEZ$/,
+    /^CARACTERÍSTICAS DE LA MUESTRA$/,
+  ],
+  '3 Características de la muestra': [
+    /^CARACTERÍSTICAS DE LA MUESTRA$/,
+    /^FUNCIONES EJECUTIVAS Y OTROS PROCESOS COGNITIVOS$/,
+  ],
+  '3 Funciones ejecutivas y otros procesos cognitivos': [
+    /^FUNCIONES EJECUTIVAS Y OTROS PROCESOS COGNITIVOS$/,
+    /^MATERIALES$/,
+  ],
+  '4 Criterios de aplicación': [/^CRITERIOS DE APLICACIÓN$/, /^TIEMPO DE APLICACIÓN$/],
   '4 Laberintos': [/^1\. Laberintos$/, /^2\. Señalamiento autodirigido$/],
   '4 Señalamiento autodirigido': [
     /^2\. Señalamiento autodirigido$/,
@@ -89,6 +129,15 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^CÁLCULO DE PUNTUACIONES NATURALES$/,
     /^CÁLCULO DE PUNTUACIONES NORMALIZADAS$/,
   ],
+  '4 Cálculo de puntuaciones normalizadas': [
+    /^CÁLCULO DE PUNTUACIONES NORMALIZADAS$/,
+    /^PERFIL GENERAL DE EJECUCIÓN$/,
+  ],
+  '4 Perfil general de ejecución': [
+    /^PERFIL GENERAL DE EJECUCIÓN$/,
+    /^CUESTIONARIO NEUROPSICOLÓGICO DE DAÑO FRONTAL$/,
+  ],
+  '4 Caso de estudio': [/^CASO DE ESTUDIO$/, /^Figura 4-1\./],
 }
 
 function seccionDe(fuente: Fuente): [RegExp, RegExp] {

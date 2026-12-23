@@ -55,8 +55,8 @@ export function decidirListas(caso: CasoDeOrdenamiento): Decision {
       'ordenamiento.listas',
       `${quien} ¿Qué listas le corresponden?`,
       si(tres, `Su grupo es ${nombrarGrupo(persona)}: se aplican las tres.`),
-      no(dos, 'Solo dos se aplican a los 8-9 años y a los 31-55 con escolaridad 4-9.'),
-      no(ninguna, 'Solo se deja de aplicar a los 6-7 años.'),
+      no(dos, 'Solo dos se aplican a los 8 y 9 años, y de 31 a 55 con escolaridad de 4 a 9.'),
+      no(ninguna, 'Solo se deja de aplicar a los 6 y 7 años.'),
     )
   }
   return preguntar(
@@ -74,7 +74,7 @@ export function decidirListas(caso: CasoDeOrdenamiento): Decision {
         ? 'La tercera se aplica desde los 10 años.'
         : 'La edad sola no basta: con 10 o más años de escolaridad sí serían tres.',
     ),
-    no(ninguna, 'Solo se deja de aplicar a los 6-7 años.'),
+    no(ninguna, 'Solo se deja de aplicar a los 6 y 7 años.'),
   )
 }
 

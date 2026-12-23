@@ -9,59 +9,34 @@ import {
 import type { IdSubprueba, Pantalla } from '../../contenido/tipos'
 import { estudio, useEstudio } from '../../estudio'
 import { claveDePantalla, PARTES } from '../../estudio/progreso'
-import { Marca, type Signo } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
 import { NoEncontrada } from '../Fallo'
 import { VistaDeBloque } from './Bloques'
+import { IndiceDeLectura } from './IndiceDeLectura'
 import './aprender.css'
 
-/** El mismo corte que en `aprender.css`: el índice deja de ir al lado y queda encima. */
-const INDICE_ENCIMA = '(max-width: 60rem)'
-
-/** Las pantallas de la ficha: círculo en la que estás, diagonal en las leídas. */
+/** Las pantallas de la ficha, por partes. */
 function Indice({ subprueba, actual }: { subprueba: IdSubprueba; actual: Pantalla }) {
   const { vistas } = useEstudio()
   const { pantallas } = FICHAS[subprueba]
-  const lista = PARTES.map((parte) => (
-    <li key={parte}>
-      <p className="menor secundario">{NOMBRE_DE_PARTE[parte]}</p>
-      <ol>
-        {pantallas
-          .filter((pantalla) => pantalla.parte === parte)
-          .map((pantalla) => {
-            const leida = vistas[claveDePantalla(subprueba, pantalla.id)] !== undefined
-            const signos: Signo[] = [
-              ...(leida ? (['diagonal'] as const) : []),
-              ...(pantalla === actual ? (['circulo'] as const) : []),
-            ]
-            return (
-              <li key={pantalla.id}>
-                <span className="numero-de-pantalla">
-                  <Marca signos={signos}>{pantallas.indexOf(pantalla) + 1}</Marca>
-                </span>
-                <Link
-                  to={`/aprender/${subprueba}/${pantalla.id}`}
-                  aria-current={pantalla === actual ? 'page' : undefined}
-                >
-                  {pantalla.titulo}
-                </Link>
-                {leida && <span className="solo-lector">, leída</span>}
-              </li>
-            )
-          })}
-      </ol>
-    </li>
-  ))
   return (
-    <nav className="indice-ficha" aria-label="Pantallas de la ficha">
-      <details open={!matchMedia(INDICE_ENCIMA).matches}>
-        <summary>
-          Pantalla {pantallas.indexOf(actual) + 1} de {pantallas.length}
-        </summary>
-        <ul>{lista}</ul>
-      </details>
-    </nav>
+    <IndiceDeLectura
+      rotulo="Pantallas de la ficha"
+      resumen={`Pantalla ${pantallas.indexOf(actual) + 1} de ${pantallas.length}`}
+      grupos={PARTES.map((parte) => ({
+        nombre: NOMBRE_DE_PARTE[parte],
+        entradas: pantallas
+          .filter((pantalla) => pantalla.parte === parte)
+          .map((pantalla) => ({
+            ruta: `/aprender/${subprueba}/${pantalla.id}`,
+            titulo: pantalla.titulo,
+            numero: pantallas.indexOf(pantalla) + 1,
+            leida: vistas[claveDePantalla(subprueba, pantalla.id)] !== undefined,
+            actual: pantalla === actual,
+          })),
+      }))}
+    />
   )
 }
 

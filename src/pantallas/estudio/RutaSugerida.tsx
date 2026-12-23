@@ -1,12 +1,19 @@
 import { Link } from 'react-router'
 import { subpruebaDe } from '../../contenido/fichas'
 import { REGLAS, subpruebaDeRegla } from '../../contenido/reglas'
+import { rutaDeLeccion } from '../../contenido/teoria'
 import { useEstudio } from '../../estudio'
 import { NOMBRE_DE_NIVEL, siguientePaso, type SiguientePaso } from '../../estudio/progreso'
 import { rutaDeRepaso } from './rutas'
 
 function describir(paso: SiguientePaso): { donde: string; que: string; ruta: string } {
   switch (paso.tipo) {
+    case 'leccion':
+      return {
+        donde: `Teoría · Capítulo ${paso.capitulo.numero}`,
+        que: paso.leccion.titulo,
+        ruta: rutaDeLeccion(paso.leccion.id),
+      }
     case 'leer':
       return {
         donde: `${subpruebaDe(paso.subprueba).nombre} · ${paso.parte}`,
@@ -30,7 +37,7 @@ function describir(paso: SiguientePaso): { donde: string; que: string; ruta: str
   }
 }
 
-/** El paso que sigue: la ficha en orden, los tres niveles y la subprueba siguiente. */
+/** El paso que sigue. El orden lo decide `siguientePaso`. */
 export function RutaSugerida() {
   const estado = useEstudio()
   if (!estado.cargado) return <div className="ruta-sugerida" aria-hidden="true" />
@@ -39,8 +46,8 @@ export function RutaSugerida() {
     return (
       <div className="ruta-sugerida">
         <p>
-          <strong>Terminaste la ruta.</strong> Leíste las fichas, pasaste por los tres niveles y no
-          tienes errores por repetir.
+          <strong>Terminaste la ruta.</strong> Leíste la teoría y las fichas, pasaste por los tres
+          niveles y no tienes errores por repetir.
         </p>
       </div>
     )
@@ -53,7 +60,7 @@ export function RutaSugerida() {
         <p className="ruta-paso">{que}</p>
       </div>
       <Link className="boton boton-principal" to={ruta}>
-        {paso.tipo === 'leer' ? 'Leer' : 'Practicar'}
+        {paso.tipo === 'leer' || paso.tipo === 'leccion' ? 'Leer' : 'Practicar'}
       </Link>
     </div>
   )

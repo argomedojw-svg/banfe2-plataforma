@@ -11,7 +11,7 @@ export const REGLAS_DE_ORDENAMIENTO = {
   'ordenamiento.listas': {
     nombre: 'Qué listas le corresponden',
     hacer:
-      'No se aplica a los 6-7 años. Solo las listas 1 y 2 a los 8-9 y a los 31-55 con escolaridad 4-9.',
+      'No se aplica a los 6 y 7 años. A los 8 y 9, y de 31 a 55 con escolaridad de 4 a 9, solo las listas 1 y 2.',
     fallo: 'Mirar solo la edad y olvidar la escolaridad entre los 31 y los 55.',
     cita: 'ordenamiento.a-quien',
     pantalla: 'quien',

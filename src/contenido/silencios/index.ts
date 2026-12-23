@@ -1,5 +1,6 @@
 import { SILENCIOS_DE_CARTAS } from './cartas'
 import { SILENCIOS_DE_FLUIDEZ } from './fluidez'
+import { SILENCIOS_GENERALES } from './general'
 import { SILENCIOS_DE_HANOI } from './hanoi'
 import { SILENCIOS_DE_JUEGO } from './juego'
 import { SILENCIOS_DE_LABERINTOS } from './laberintos'
@@ -15,6 +16,7 @@ import { SILENCIOS_DE_VISOESPACIAL } from './visoespacial'
 
 /** «El manual no lo indica»: cada situación, con su nota didáctica a un clic. */
 export const SILENCIOS = {
+  ...SILENCIOS_GENERALES,
   ...SILENCIOS_DE_LABERINTOS,
   ...SILENCIOS_DE_SENALAMIENTO,
   ...SILENCIOS_DE_ORDENAMIENTO,

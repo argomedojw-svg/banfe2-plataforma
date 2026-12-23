@@ -6,7 +6,10 @@ import type { IdRegla } from './reglas'
 export type Fuente =
   | { obra: 'manual'; capitulo: 1 | 2 | 3 | 4; seccion: string; parte?: string }
   | { obra: 'manual'; capitulo: 'A' | 'B'; seccion: string }
-  | { obra: 'protocolo' | 'láminas' | 'tarjetas'; seccion: string }
+  | { obra: 'protocolo' | 'láminas' | 'tarjetas' | 'perfiles'; seccion: string }
+
+/** Para la figura que no viene del manual: se dice donde iría la fuente. */
+export const NOTA_DIDACTICA = 'Nota didáctica'
 
 export interface Cita {
   /** Copia exacta del manual. Una prueba la busca en el Word. */
@@ -24,6 +27,12 @@ export type Bloque =
   | { tipo: 'consigna'; cuando: string; cita: IdCita }
   | { tipo: 'resumen'; texto: string; fuente: Fuente }
   | { tipo: 'datos'; filas: readonly (readonly [nombre: string, dato: string])[]; fuente: Fuente }
+  /** Dos o tres listas, una al lado de otra, para comparar. */
+  | {
+      tipo: 'columnas'
+      columnas: readonly { titulo: string; puntos: readonly string[] }[]
+      fuente: Fuente
+    }
   /** No viene del manual. */
   | { tipo: 'nota'; texto: string }
   /** Tampoco viene del manual, y dice en qué falla. */
@@ -35,7 +44,12 @@ export type Bloque =
       /** Cuál sigue la aplicación, y por qué. */
       manda: string
     }
-  | { tipo: 'figura'; figura: IdFigura; pie: string; fuente: Fuente }
+  | { tipo: 'figura'; figura: IdFigura; pie: string; fuente: Fuente | typeof NOTA_DIDACTICA }
+  /** Las tres áreas y qué subprueba pasa a cada una. Se elige un área y responde el dibujo. */
+  | { tipo: 'esquema' }
+  /** Las fichas donde se ve lo que se acaba de leer. */
+  | { tipo: 'subpruebas'; rotulo: string; subpruebas: readonly IdSubprueba[]; fuente: Fuente }
+  | { tipo: 'enlace'; texto: string; ruta: string }
   /** Reglas en las que es fácil fallar. La lista es nota didáctica; cada regla, del manual. */
   | { tipo: 'reglas'; reglas: readonly IdRegla[] }
   /** Se escriben desde los datos: qué puntuaciones pasan a la hoja de resumen y sus códigos. */
@@ -43,6 +57,12 @@ export type Bloque =
   | { tipo: 'codigos'; variables: readonly Variable[] }
   /** Una aplicación simulada ya calificada, calculada por el motor. */
   | { tipo: 'ejemplo'; caso: string }
+
+/** Los que no hablan de una subprueba en concreto: con estos se escribe una lección. */
+export type BloqueDeTeoria = Exclude<
+  Bloque,
+  { tipo: 'consigna' | 'reglas' | 'areas' | 'codigos' | 'ejemplo' }
+>
 
 /** Dibujos que acompañan a una explicación. */
 export type IdFigura =
@@ -90,6 +110,16 @@ export type IdFigura =
   | 'hanoi-errores'
   | 'metamemoria-hoja'
   | 'metamemoria-errores'
+  | 'regiones'
+  | 'maduracion'
+  | 'mapa-conceptual'
+  | 'grupos'
+  | 'de-cada-mil'
+  | 'quien-hace-cada-una'
+  | 'camino-del-numero'
+  | 'dos-reglas'
+  | 'sensibilidad'
+  | 'caso-del-manual'
 
 /** Situaciones que el manual no resuelve. */
 export type IdSilencio = keyof typeof import('./silencios').SILENCIOS
@@ -149,11 +179,34 @@ export interface Ficha {
   pantallas: readonly Pantalla[]
 }
 
-const ABREVIATURA = { protocolo: 'Protocolo', láminas: 'Láminas', tarjetas: 'Tarjetas' } as const
+/** Una pantalla de teoría: un solo concepto. */
+export interface Leccion {
+  id: string
+  titulo: string
+  bloques: readonly BloqueDeTeoria[]
+  detalle?: { titulo: string; bloques: readonly BloqueDeTeoria[] }
+}
+
+export interface Capitulo {
+  numero: 1 | 2 | 3 | 4
+  nombre: string
+  /** De qué tratan sus lecciones, en una línea. */
+  trata: string
+  /** En la ruta sugerida, qué mide la batería va antes de las subpruebas, y qué valen sus números, después. */
+  momento: 'antes' | 'despues'
+  lecciones: readonly Leccion[]
+}
+
+const OBRAS = {
+  protocolo: 'Protocolo',
+  láminas: 'Láminas',
+  tarjetas: 'Tarjetas',
+  perfiles: 'Perfiles de ejecución',
+} as const
 
 /** «Manual, cap. 4, «Laberintos», Registro». */
 export function escribirFuente(fuente: Fuente): string {
-  if (fuente.obra !== 'manual') return `${ABREVIATURA[fuente.obra]}, ${fuente.seccion}`
+  if (fuente.obra !== 'manual') return `${OBRAS[fuente.obra]}, ${fuente.seccion}`
   if (fuente.capitulo === 'A' || fuente.capitulo === 'B') {
     return `Manual, apéndice ${fuente.capitulo}, ${fuente.seccion}`
   }

@@ -38,6 +38,7 @@ export {
 export { leerNatural, type Natural, type Naturales } from './entrada'
 export { edadCumplida, elegirGrupo, type SeleccionDeGrupo } from './grupo'
 export { redondear, type CriterioMedio } from './redondeo'
+export { sensibilidad } from './sensibilidad'
 export {
   ACIERTOS_POR_SERIE,
   calificarCartas,
@@ -184,7 +185,7 @@ export {
   type FiguraSenalada,
   type NivelVisoespacial,
 } from './subpruebas/visoespacial'
-export type { Columna, GrupoNormativo, Nivel } from './tipos'
+export type { Columna, GrupoNormativo, IdGrupo, Nivel } from './tipos'
 export {
   esOrdenamiento,
   esVariable,

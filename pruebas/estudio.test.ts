@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest'
 import type { IdSubprueba } from '../src/contenido/tipos'
 import { FICHAS } from '../src/contenido/fichas'
 import type { IdRegla } from '../src/contenido/reglas'
+import { CAPITULOS, LECCIONES } from '../src/contenido/teoria'
 import { SIN_ESTUDIAR, type BaseDeEstudio, type Estudio, type Intento } from '../src/estudio/base'
 import {
+  claveDeLeccion,
   claveDePantalla,
   pendienteDe,
   porRepetir,
   progresoDe,
+  progresoDeCapitulo,
   reglasDeComparacion,
   siguientePaso,
   ultimoReto,
@@ -103,12 +106,34 @@ describe('progreso y ruta', () => {
       ),
     )
 
-  it('empieza por la primera pantalla de Laberintos', () => {
+  const capitulosLeidos = (...numeros: number[]) =>
+    Object.fromEntries(
+      LECCIONES.filter(({ capitulo }) => numeros.includes(capitulo.numero)).map(({ leccion }) => [
+        claveDeLeccion(leccion.id),
+        'hoy',
+      ]),
+    )
+  /** Con los capítulos 1 y 2 leídos, la ruta entra en las subpruebas. */
+  const DE_ENTRADA = capitulosLeidos(1, 2)
+
+  it('empieza por la primera lección, y tras dos capítulos entra en Laberintos', () => {
     expect(siguientePaso(SIN_ESTUDIAR)).toMatchObject({
+      tipo: 'leccion',
+      capitulo: { numero: 1 },
+      leccion: { id: 'lobulos-frontales' },
+    })
+    expect(siguientePaso(con({ vistas: capitulosLeidos(1) }))).toMatchObject({
+      tipo: 'leccion',
+      leccion: { id: 'tres-areas' },
+    })
+    expect(siguientePaso(con({ vistas: DE_ENTRADA }))).toMatchObject({
       tipo: 'leer',
       subprueba: 'laberintos',
       pantalla: { id: 'mide' },
     })
+    const [primero] = CAPITULOS
+    const vistas = { [claveDeLeccion('regiones')]: 'hoy' }
+    expect(progresoDeCapitulo(con({ vistas }), primero!)).toEqual({ hechas: 1, total: 8 })
     expect(progresoDe(SIN_ESTUDIAR, 'laberintos')).toEqual({
       teoria: { hechas: 0, total: 2 },
       consigna: { hechas: 0, total: 2 },
@@ -118,7 +143,7 @@ describe('progreso y ruta', () => {
   })
 
   it('tras la ficha, los niveles; después la subprueba siguiente', () => {
-    const vistas = leidas('laberintos')
+    const vistas = { ...DE_ENTRADA, ...leidas('laberintos') }
     expect(siguientePaso(con({ vistas }))).toEqual({
       tipo: 'practicar',
       subprueba: 'laberintos',
@@ -137,11 +162,16 @@ describe('progreso y ruta', () => {
     })
   })
 
-  it('con todo hecho propone repetir lo que falló, y si nada falló, nada', () => {
-    const vistas = leidas(...TODAS)
+  it('tras las quince, los capítulos 3 y 4; con todo hecho, repetir lo que falló', () => {
     const intentos = TODAS.flatMap((subprueba) =>
       (['demostracion', 'guiada', 'reto'] as const).map((nivel) => intento({ subprueba, nivel })),
     )
+    const sinElFinal = { ...DE_ENTRADA, ...leidas(...TODAS) }
+    expect(siguientePaso(con({ vistas: sinElFinal, intentos }))).toMatchObject({
+      tipo: 'leccion',
+      capitulo: { numero: 3 },
+    })
+    const vistas = { ...sinElFinal, ...capitulosLeidos(3, 4) }
     expect(siguientePaso(con({ vistas, intentos }))).toBeNull()
     const falla = intento({ reglas: { [mitad]: { bien: 0, mal: 1 } } })
     expect(siguientePaso(con({ vistas, intentos: [...intentos, falla] }))).toMatchObject({

@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
+import { AREAS, puntuacionesDe, puntuacionesEn } from '../../contenido/areas'
 import { CITAS } from '../../contenido/citas'
-import { subpruebaDe } from '../../contenido/fichas'
+import { FICHAS, subpruebaDe } from '../../contenido/fichas'
 import { REGLAS } from '../../contenido/reglas'
-import type { Bloque, IdSubprueba } from '../../contenido/tipos'
+import type { Bloque, BloqueDeTeoria, IdSubprueba } from '../../contenido/tipos'
 import {
   DATOS,
   describirGrupo,
@@ -11,40 +12,25 @@ import {
   NOMBRE_SECCION,
   tablaA,
   VARIABLES,
-  type Seccion,
   type Variable,
 } from '../../motor'
 import { useEstudio } from '../../estudio'
 import { historialDe } from '../../estudio/progreso'
+import { SinPartir } from '../../ui/SinPartir'
 import { conMinuscula, contar } from '../../ui/textos'
 import { CitaPlegada, DeDonde, Hueco, Literal } from '../estudio/Citas'
 import { EjemploResuelto } from './EjemploResuelto'
+import { EsquemaDeAreas } from './EsquemaDeAreas'
 import { Figura } from './figuras'
-
-/** Con el nombre de su tarea, si la subprueba tiene varias: «Lista 1: n.º de ensayo». */
-const puntuacionesDe = (subprueba: IdSubprueba) =>
-  subpruebaDe(subprueba).tareas.flatMap(({ nombre, puntuaciones }) =>
-    puntuaciones.map(({ variable, rotulo }) => ({
-      variable,
-      rotulo: nombre ? `${nombre}: ${conMinuscula(rotulo)}` : rotulo,
-    })),
-  )
 
 /** Qué puntuación de la subprueba va a cada área de la hoja de resumen. */
 function Areas({ subprueba }: { subprueba: IdSubprueba }) {
-  const puntuaciones = puntuacionesDe(subprueba)
-  const areas: { nombre: string; secciones: readonly Seccion[] }[] = [
-    { nombre: 'Orbitomedial', secciones: ['OM'] },
-    { nombre: 'Prefrontal anterior', secciones: ['PFA'] },
-    { nombre: 'Dorsolateral', secciones: ['MT', 'FE'] },
-  ]
   return (
     <figure>
       <div className="areas">
-        {areas.map(({ nombre, secciones }) => {
-          const suyas = puntuaciones.filter(({ variable }) =>
-            secciones.includes(VARIABLES[variable].seccion),
-          )
+        {AREAS.map((area) => {
+          const { nombre } = area
+          const suyas = puntuacionesEn(subprueba, area)
           const partes = [...new Set(suyas.map(({ variable }) => VARIABLES[variable].seccion))]
           return (
             <div key={nombre} data-vacia={suyas.length === 0 || undefined}>
@@ -157,7 +143,8 @@ function Reglas({ bloque }: { bloque: Extract<Bloque, { tipo: 'reglas' }> }) {
   )
 }
 
-export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba: IdSubprueba }) {
+/** Lo que no depende de una subprueba: con esto se arma una lección. */
+export function BloqueDeLectura({ bloque }: { bloque: BloqueDeTeoria }) {
   switch (bloque.tipo) {
     case 'cita':
       return (
@@ -170,22 +157,12 @@ export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba
           </figcaption>
         </figure>
       )
-    case 'consigna':
-      return (
-        <figure className="consigna">
-          <p className="rotulo-de-bloque">{bloque.cuando}, di:</p>
-          <blockquote>
-            <Literal cita={bloque.cita} enVozAlta />
-          </blockquote>
-          <figcaption>
-            <DeDonde fuente={CITAS[bloque.cita].fuente} />
-          </figcaption>
-        </figure>
-      )
     case 'resumen':
       return (
         <div>
-          <p>{bloque.texto}</p>
+          <p>
+            <SinPartir>{bloque.texto}</SinPartir>
+          </p>
           <DeDonde fuente={bloque.fuente} />
         </div>
       )
@@ -203,11 +180,31 @@ export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba
           <DeDonde fuente={bloque.fuente} />
         </div>
       )
+    case 'columnas':
+      return (
+        <div>
+          <div className="en-columnas">
+            {bloque.columnas.map(({ titulo, puntos }) => (
+              <div key={titulo}>
+                <h2>{titulo}</h2>
+                <ul>
+                  {puntos.map((punto) => (
+                    <li key={punto}>{punto}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <DeDonde fuente={bloque.fuente} />
+        </div>
+      )
     case 'nota':
       return (
         <div className="nota-didactica">
           <p className="rotulo-de-bloque">Nota didáctica</p>
-          <p>{bloque.texto}</p>
+          <p>
+            <SinPartir>{bloque.texto}</SinPartir>
+          </p>
         </div>
       )
     case 'analogia':
@@ -229,13 +226,15 @@ export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba
           <ul>
             {bloque.lecturas.map(({ texto, fuente }) => (
               <li key={texto}>
-                <p>{texto}</p>
+                <p>
+                  <SinPartir>{texto}</SinPartir>
+                </p>
                 <DeDonde fuente={fuente} />
               </li>
             ))}
           </ul>
           <p>
-            <strong>Aquí se usa:</strong> {bloque.manda}
+            <strong>Aquí se usa:</strong> <SinPartir>{bloque.manda}</SinPartir>
           </p>
         </div>
       )
@@ -244,8 +243,55 @@ export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba
         <figure>
           <Figura figura={bloque.figura} />
           <figcaption>
-            <p className="menor">{bloque.pie}</p>
+            <p className="menor">
+              <SinPartir>{bloque.pie}</SinPartir>
+            </p>
             <DeDonde fuente={bloque.fuente} />
+          </figcaption>
+        </figure>
+      )
+    case 'esquema':
+      return <EsquemaDeAreas />
+    case 'subpruebas':
+      return (
+        <div>
+          <p>
+            {bloque.rotulo}{' '}
+            {bloque.subpruebas.map((id, i) => (
+              <span key={id}>
+                {i > 0 && ', '}
+                <Link to={`/aprender/${id}/${FICHAS[id].pantallas[0]!.id}`}>
+                  {subpruebaDe(id).nombre}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
+          <DeDonde fuente={bloque.fuente} />
+        </div>
+      )
+    case 'enlace':
+      return (
+        <p className="botones enlaces">
+          <Link className="boton" to={bloque.ruta}>
+            {bloque.texto}
+          </Link>
+        </p>
+      )
+  }
+}
+
+export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba: IdSubprueba }) {
+  switch (bloque.tipo) {
+    case 'consigna':
+      return (
+        <figure className="consigna">
+          <p className="rotulo-de-bloque">{bloque.cuando}, di:</p>
+          <blockquote>
+            <Literal cita={bloque.cita} enVozAlta />
+          </blockquote>
+          <figcaption>
+            <DeDonde fuente={CITAS[bloque.cita].fuente} />
           </figcaption>
         </figure>
       )
@@ -269,5 +315,7 @@ export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba
           </p>
         </>
       )
+    default:
+      return <BloqueDeLectura bloque={bloque} />
   }
 }

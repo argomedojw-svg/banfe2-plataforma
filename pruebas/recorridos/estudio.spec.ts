@@ -7,10 +7,25 @@ const boton = (page: Page, nombre: string | RegExp) =>
 const elegir = (page: Page, texto: string) =>
   page.locator('.respuestas-posibles button', { hasText: texto }).click()
 
-test('de la primera pantalla de la ficha a los tres niveles, sin perder el progreso', async ({
-  page,
-}) => {
+test('de la primera lección a los tres niveles, sin perder el progreso', async ({ page }) => {
+  const h1 = page.getByRole('heading', { level: 1 })
+  const leida = page.getByRole('button', { name: /^Leída/ })
   await page.goto('/#/aprender')
+  await expect(page.locator('.ruta-sugerida')).toContainText('Teoría · Capítulo 1')
+  await page.getByRole('link', { name: 'Leer' }).click()
+  // Los capítulos 1 y 2 van seguidos; después, la ruta pasa a las subpruebas.
+  await expect(h1).toHaveText('Qué hacen los lóbulos frontales')
+  for (let lecciones = 1; (await h1.innerText()) !== 'Aprender'; lecciones += 1) {
+    expect(lecciones).toBeLessThanOrEqual(11)
+    const boton = await leida.innerText()
+    await leida.click()
+    await expect(h1).toHaveText(boton.match(/Sigue: (.*)/)?.[1] ?? 'Aprender')
+  }
+  const capitulos = page.locator('.capitulos > li')
+  await expect(capitulos.nth(0)).toContainText('8 de 8')
+  await expect(capitulos.nth(1)).toContainText('3 de 3')
+  await expect(capitulos.nth(2)).toContainText('0 de 5')
+
   await expect(page.locator('.ruta-sugerida')).toContainText('Laberintos · Teoría')
   await page.getByRole('link', { name: 'Leer' }).click()
   const titulos = [
@@ -24,10 +39,10 @@ test('de la primera pantalla de la ficha a los tres niveles, sin perder el progr
     'Ejemplo resuelto',
   ]
   for (const titulo of titulos) {
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo)
-    await page.getByRole('button', { name: /^Leída/ }).click()
+    await expect(h1).toHaveText(titulo)
+    await leida.click()
   }
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Laberintos')
+  await expect(h1).toHaveText('Laberintos')
 
   await page.goto('/#/aprender')
   await page.reload()
@@ -36,6 +51,31 @@ test('de la primera pantalla de la ficha a los tres niveles, sin perder el progr
   await expect(fila).toContainText('4 de 4')
   await expect(fila).toContainText('0 de 3')
   await expect(page.locator('.ruta-sugerida')).toContainText('Demostración')
+})
+
+test('el esquema de las tres áreas se recorre con el teclado', async ({ page }) => {
+  await page.goto('/#/aprender')
+  await page.getByRole('link', { name: 'Ver el esquema de las tres áreas' }).click()
+  const [explica, tabla] = [page.locator('.que-evalua'), page.locator('.tabla-de-areas')]
+  await expect(explica).toContainText('45 puntuaciones')
+  await page.getByRole('radio', { name: 'Las tres' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('radio', { name: 'Orbitomedial' })).toBeChecked()
+  await expect(explica).toContainText('10 de las 45 puntuaciones, de 5 subpruebas.')
+  await expect(tabla.locator('tbody tr:not([data-apagada])')).toHaveCount(5)
+  await expect(page.locator('.cerebro .region[data-elegida]')).toHaveCount(3)
+  await page.keyboard.press('ArrowRight')
+  await expect(explica).toContainText('5 de las 45 puntuaciones, de 3 subpruebas.')
+  await page.keyboard.press('ArrowRight')
+  await expect(explica).toContainText('30 de las 45 puntuaciones, de 10 subpruebas.')
+  await page.keyboard.press('ArrowRight')
+  await expect(tabla.locator('tbody tr:not([data-apagada])')).toHaveText([
+    /Laberintos.*Orbitomedial: atravesar.*Dorsolateral: sin salida/,
+    /Clasificación de cartas.*Orbitomedial: errores de mantenimiento/,
+    /Clasificaciones semánticas.*Prefrontal anterior: categorías abstractas/,
+  ])
+  await tabla.getByRole('link', { name: 'Clasificación de cartas' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qué mide')
 })
 
 test('la demostración llena el protocolo, vuelve atrás y se reproduce sola', async ({ page }) => {

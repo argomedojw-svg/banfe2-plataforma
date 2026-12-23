@@ -5,12 +5,14 @@ import { FIGURAS_DE_HANOI } from './hanoi'
 import { FIGURAS_DE_JUEGO } from './juego'
 import { FIGURAS_DE_LABERINTOS } from './laberintos'
 import { FIGURAS_DE_METAMEMORIA } from './metamemoria'
+import { FIGURAS_DE_NUMEROS } from './numeros'
 import { FIGURAS_DE_ORDENAMIENTO } from './ordenamiento'
 import { FIGURAS_DE_REFRANES } from './refranes'
 import { FIGURAS_DE_SEMANTICAS } from './semanticas'
 import { FIGURAS_DE_SENALAMIENTO } from './senalamiento'
 import { FIGURAS_DE_SERIES } from './series'
 import { FIGURAS_DE_STROOP } from './stroop'
+import { FIGURAS_DE_TEORIA } from './teoria'
 import { FIGURAS_DE_VISOESPACIAL } from './visoespacial'
 
 const FIGURAS: Record<IdFigura, () => React.JSX.Element | null> = {
@@ -27,6 +29,8 @@ const FIGURAS: Record<IdFigura, () => React.JSX.Element | null> = {
   ...FIGURAS_DE_HANOI,
   ...FIGURAS_DE_METAMEMORIA,
   ...FIGURAS_DE_VISOESPACIAL,
+  ...FIGURAS_DE_TEORIA,
+  ...FIGURAS_DE_NUMEROS,
 }
 
 export function Figura({ figura }: { figura: IdFigura }) {

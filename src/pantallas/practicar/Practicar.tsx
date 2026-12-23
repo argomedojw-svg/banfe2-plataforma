@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { CON_FICHA, NUMERO_DE, subpruebaDe } from '../../contenido/fichas'
-import { SUBPRUEBAS } from '../../contenido/subpruebas'
+import { CON_FICHA, subpruebaDe } from '../../contenido/fichas'
 import { estudio, useEstudio } from '../../estudio'
 import { NOMBRE_DE_NIVEL, nivelesHechos, porRepetir } from '../../estudio/progreso'
 import { NIVELES } from '../../practica/tipos'
@@ -18,8 +17,6 @@ export function Practicar() {
   const estado = useEstudio()
   const [borrando, setBorrando] = useState(false)
   const pendientes = porRepetir(estado)
-  const listas = new Set<number>(Object.values(NUMERO_DE))
-  const porLlegar = SUBPRUEBAS.filter(({ numero }) => !listas.has(numero))
   const hayAlgo = estado.intentos.length > 0 || Object.keys(estado.vistas).length > 0
 
   return (
@@ -72,9 +69,6 @@ export function Practicar() {
             )
           })}
         </ul>
-        <p className="menor secundario">
-          En la fase 5, las otras {porLlegar.length}: {porLlegar.map(({ nombre }) => nombre).join(' · ')}.
-        </p>
       </section>
       {hayAlgo && (
         <section className="seccion" aria-labelledby="titulo-borrar">
