@@ -14,8 +14,9 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
 | 2. Motor y pruebas | Aprobada |
 | 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
-| 4. Aprender y Practicar, muestra: Laberintos y Cartas | **Por revisar** |
-| 5. Las otras 13 · 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+| 4. Aprender y Practicar, muestra: Laberintos y Cartas | Aprobada |
+| 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | **En curso** |
+| 6. Registro detallado · 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
 
@@ -113,7 +114,7 @@ Impide valores imposibles y avisa de los improbables. Los tiempos se aceptan en 
 
 ## Aprender y Practicar
 
-Laberintos y Cartas son la muestra. Las otras 13 siguen el mismo molde cuando el usuario apruebe el formato.
+Laberintos y Cartas fueron la muestra. El usuario aprobó el formato: las otras 13 siguen el mismo molde.
 
 - **Citas literales, solo en `src/contenido/citas/`.** Una prueba las busca en el Word, dentro de su sección, y anota su huella en `pruebas/citas-comprobadas.json`. En Vercel no está `material/`: allí se compara la huella. Al agregar o corregir una cita, con el Word presente: `APUNTAR_CITAS=1 npm test`.
 - **Ficha** (`src/contenido/fichas/`): bloques con fuente o con «nota didáctica». Uno sin ninguna de las dos no compila.
