@@ -34,25 +34,6 @@ export const FICHAS: Record<IdSubprueba, Ficha> = {
   'stroop-b': FICHA_DE_STROOP_B,
 }
 
-/** Número en el protocolo de las subpruebas que ya tienen ficha y práctica. */
-export const NUMERO_DE: Record<IdSubprueba, number> = {
-  laberintos: 1,
-  senalamiento: 2,
-  ordenamiento: 3,
-  resta: 4,
-  suma: 5,
-  cartas: 6,
-  semanticas: 7,
-  'stroop-a': 8,
-  fluidez: 9,
-  juego: 10,
-  refranes: 11,
-  hanoi: 12,
-  metamemoria: 13,
-  visoespacial: 14,
-  'stroop-b': 15,
-}
-
 export const CON_FICHA = Object.keys(FICHAS) as IdSubprueba[]
 
 export function esSubprueba(id: string | undefined): id is IdSubprueba {
@@ -60,7 +41,7 @@ export function esSubprueba(id: string | undefined): id is IdSubprueba {
 }
 
 export function subpruebaDe(id: IdSubprueba) {
-  const subprueba = SUBPRUEBAS.find(({ numero }) => numero === NUMERO_DE[id])
+  const subprueba = SUBPRUEBAS.find((una) => una.id === id)
   if (!subprueba) throw new Error(`La subprueba ${id} no está en el protocolo`)
   return subprueba
 }

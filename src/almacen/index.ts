@@ -1,3 +1,4 @@
+import { SIN_DETALLE } from '../detalle/registro'
 import { DATOS } from '../motor'
 import { abrirBaseDelNavegador, SIN_COPIA, type Base } from './base'
 import type { EvaluacionGuardada } from './evaluacion'
@@ -19,6 +20,7 @@ export const EJEMPLO: EvaluacionGuardada = {
   edad,
   escolaridad,
   naturales,
+  ...SIN_DETALLE,
   elecciones: {},
   creada: '',
   modificada: '',

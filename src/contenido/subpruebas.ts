@@ -1,4 +1,5 @@
 import type { Variable } from '../motor'
+import type { IdSubprueba } from './tipos'
 
 /** Lo que se aplica de una vez y puede faltar por separado. */
 export interface Tarea {
@@ -8,6 +9,7 @@ export interface Tarea {
 }
 
 export interface Subprueba {
+  id: IdSubprueba
   numero: number
   nombre: string
   tareas: readonly Tarea[]
@@ -16,6 +18,7 @@ export interface Subprueba {
 /** Las 15 subpruebas, en el orden y con los rótulos de las hojas de registro del protocolo. */
 export const SUBPRUEBAS: readonly Subprueba[] = [
   {
+    id: 'laberintos',
     numero: 1,
     nombre: 'Laberintos',
     tareas: [
@@ -30,6 +33,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'senalamiento',
     numero: 2,
     nombre: 'Señalamiento autodirigido',
     tareas: [
@@ -44,6 +48,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'ordenamiento',
     numero: 3,
     nombre: 'Ordenamiento alfabético de palabras',
     tareas: [
@@ -62,6 +67,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'resta',
     numero: 4,
     nombre: 'Resta consecutiva',
     tareas: [
@@ -82,6 +88,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'suma',
     numero: 5,
     nombre: 'Suma consecutiva',
     tareas: [
@@ -95,6 +102,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'cartas',
     numero: 6,
     nombre: 'Clasificación de cartas',
     tareas: [
@@ -111,6 +119,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'semanticas',
     numero: 7,
     nombre: 'Clasificaciones semánticas',
     tareas: [
@@ -126,6 +135,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'stroop-a',
     numero: 8,
     nombre: 'Efecto Stroop, forma A',
     tareas: [
@@ -140,6 +150,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'fluidez',
     numero: 9,
     nombre: 'Fluidez verbal',
     tareas: [
@@ -153,6 +164,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'juego',
     numero: 10,
     nombre: 'Juego de cartas',
     tareas: [
@@ -166,6 +178,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'refranes',
     numero: 11,
     nombre: 'Selección de refranes',
     tareas: [
@@ -179,6 +192,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'hanoi',
     numero: 12,
     nombre: 'Torre de Hanoi',
     tareas: [
@@ -199,6 +213,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'metamemoria',
     numero: 13,
     nombre: 'Metamemoria',
     tareas: [
@@ -212,6 +227,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'visoespacial',
     numero: 14,
     nombre: 'Memoria de trabajo visoespacial',
     tareas: [
@@ -226,6 +242,7 @@ export const SUBPRUEBAS: readonly Subprueba[] = [
     ],
   },
   {
+    id: 'stroop-b',
     numero: 15,
     nombre: 'Efecto Stroop, forma B',
     tareas: [

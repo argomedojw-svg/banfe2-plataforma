@@ -8,7 +8,7 @@ import {
   type Area,
   type IdArea,
 } from '../../contenido/areas'
-import { CON_FICHA, FICHAS, NUMERO_DE, subpruebaDe } from '../../contenido/fichas'
+import { CON_FICHA, FICHAS, subpruebaDe } from '../../contenido/fichas'
 import type { IdSubprueba } from '../../contenido/tipos'
 import { conMinuscula, contar } from '../../ui/textos'
 import { DeDonde } from '../estudio/Citas'
@@ -90,7 +90,7 @@ function Fila({
   return (
     <tr data-apagada={!suya || undefined}>
       <th scope="row">
-        <span className="numero">{NUMERO_DE[id]}</span>
+        <span className="numero">{subpruebaDe(id).numero}</span>
         <div>
           <Link to={`/aprender/${id}/${FICHAS[id].pantallas[0]!.id}`}>{subpruebaDe(id).nombre}</Link>
           {nombradas.map((area) => (

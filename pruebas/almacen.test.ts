@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ClaveIncorrecta } from '../src/almacen/cifrado'
+import { cifrar, ClaveIncorrecta } from '../src/almacen/cifrado'
 import {
   abrirCopia,
   escribirCopia,
@@ -56,6 +56,22 @@ describe('evaluación que llega de un archivo', () => {
     expect(leerEvaluacion(JSON.parse(JSON.stringify(original)))).toEqual(original)
   })
 
+  it('trae sus hojas detalladas y lo corregido a mano', () => {
+    const con = guardada({
+      detalle: {
+        suma: { anotadas: { suma: [6, 11, null, 16] }, tiempos: { suma: 40 } },
+        hanoi: { tareas: {} },
+      },
+      corregidas: ['suma_aciertos'],
+    })
+    expect(leerEvaluacion(JSON.parse(JSON.stringify(con)))).toEqual(con)
+  })
+
+  it('las de antes de la fase 6 no tenían hojas, y se leen igual', () => {
+    const { detalle: _, corregidas: __, ...antigua } = guardada()
+    expect(leerEvaluacion(antigua)).toEqual(guardada({ ...antigua, detalle: {}, corregidas: [] }))
+  })
+
   it('descarta lo que no conoce', () => {
     const leida = leerEvaluacion({ ...guardada(), nombre: 'algo que no debería estar' })
     expect(leida).not.toHaveProperty('nombre')
@@ -70,6 +86,8 @@ describe('evaluación que llega de un archivo', () => {
     ['con una puntuación inventada', { naturales: { memoria: 3 } }, 'no existe la puntuación «memoria»'],
     ['con texto por número', { naturales: { suma_tiempo: '12' } }, 'la puntuación «suma_tiempo» no se entiende'],
     ['con una decisión rara', { elecciones: { x: 'quizá' } }, 'las decisiones no se entienden'],
+    ['con una hoja dañada', { detalle: { suma: { anotadas: 3 } } }, 'la hoja «suma» no se entiende'],
+    ['con una corrección inventada', { corregidas: ['memoria'] }, 'las correcciones a mano no se entienden'],
     ['con un cierre a medias', { cierre: { fecha: '2026-12-22', totales: { OM: 1 } } }, 'los totales del cierre no se entienden'],
   ])('rechaza una %s', (_, cambio, motivo) => {
     expect(() => leerEvaluacion({ ...guardada(), ...cambio })).toThrow(motivo)
@@ -117,6 +135,21 @@ describe('copia de seguridad', () => {
     expect(await abrirCopia(leerArchivo(texto), null)).toEqual(evaluaciones)
   })
 
+  it('se abren las de la versión anterior, con contraseña o sin ella', async () => {
+    const { detalle: _, corregidas: __, ...antigua } = guardada()
+    const esperada = guardada({ ...antigua, detalle: {}, corregidas: [] })
+    const cabecera = { formato: 'copia-banfe2', version: 1, creada: '2026-12-22T10:00:00.000Z' }
+    const cifrado = await cifrar(
+      JSON.stringify([antigua]),
+      'cañón 27',
+      'copia-banfe2/1/2026-12-22T10:00:00.000Z',
+    )
+    const abierta = JSON.stringify({ ...cabecera, cifrado: null, evaluaciones: [antigua] })
+    const cerrada = JSON.stringify({ ...cabecera, cifrado })
+    expect(await abrirCopia(leerArchivo(abierta), null)).toEqual([esperada])
+    expect(await abrirCopia(leerArchivo(cerrada), 'cañón 27')).toEqual([esperada])
+  })
+
   it('con contraseña no deja leer nada sin ella', async () => {
     const evaluaciones = [guardada({ persona: 'P-SECRETO-1' })]
     const { nombre, texto } = await escribirCopia(evaluaciones, 'cañón 27')
@@ -137,7 +170,7 @@ describe('copia de seguridad', () => {
     ['no es JSON', 'hola', /no se puede leer/],
     ['es otro archivo', '{"formato":"otro"}', /no es una copia de seguridad de esta aplicación/],
     ['es una lista', '[]', /no es una copia de seguridad de esta aplicación/],
-    ['es de una versión posterior', '{"formato":"copia-banfe2","creada":"2030-01-01","version":2}', /versión más nueva/], // revision: permitido
+    ['es de una versión posterior', '{"formato":"copia-banfe2","creada":"2030-01-01","version":3}', /versión más nueva/], // revision: permitido
   ])('rechaza un archivo que %s', (_, texto, motivo) => {
     expect(() => leerArchivo(texto)).toThrow(motivo)
   })

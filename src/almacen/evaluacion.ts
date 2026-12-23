@@ -1,3 +1,5 @@
+import { leerDetalle } from '../detalle/hojas'
+import { leerCorregidas, SIN_DETALLE, type Registro } from '../detalle/registro'
 import {
   escribirNormalizada,
   esVariable,
@@ -25,10 +27,11 @@ export interface Cierre {
 }
 
 /**
- * Una evaluación tal como se guarda: las naturales y las decisiones. El resultado se
- * recalcula siempre, y al cerrarla se conserva una foto para notar si el cálculo cambia.
+ * Una evaluación tal como se guarda: las naturales, las hojas de las que salen y las decisiones.
+ * El resultado se recalcula siempre, y al cerrarla se conserva una foto para notar si el cálculo
+ * cambia.
  */
-export interface EvaluacionGuardada extends Required<Evaluacion> {
+export interface EvaluacionGuardada extends Required<Evaluacion>, Registro {
   id: string
   /** Código de la persona, nunca su nombre. */
   persona: string
@@ -53,6 +56,7 @@ export function crearEvaluacion(datos: DatosDePersona): EvaluacionGuardada {
     ...datos,
     id: crypto.randomUUID(),
     naturales: {},
+    ...SIN_DETALLE,
     elecciones: {},
     creada: ahora,
     modificada: ahora,
@@ -178,6 +182,8 @@ export function leerEvaluacion(dato: unknown): EvaluacionGuardada {
     edad,
     escolaridad,
     naturales: dato.naturales as Naturales,
+    detalle: leerDetalle(dato.detalle),
+    corregidas: leerCorregidas(dato.corregidas),
     elecciones: dato.elecciones as Elecciones,
     creada,
     modificada,

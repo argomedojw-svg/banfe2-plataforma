@@ -1,6 +1,6 @@
 import type { IdCita } from '../contenido/citas'
 import { REGLAS, type IdRegla } from '../contenido/reglas'
-import { escribirNumero, escribirReloj } from '../ui/textos'
+import { escribirNumero, escribirReloj, esLaMismaCifra } from '../ui/textos'
 import type { Definicion } from './definicion'
 import {
   Cotejo,
@@ -104,16 +104,6 @@ export interface Reto<C, M, H extends HojaConTotales> {
   /** Compara lo anotado, fila por fila. Los tiempos, las decisiones y los totales van aparte. */
   cotejarHoja: (cotejo: Cotejo, caso: C, hoja: H) => void
   consignas: (caso: C) => readonly Consigna[]
-}
-
-/**
- * Si una cifra escrita es la que tocaba. Con decimales vale redondear o cortar donde se quiera:
- * 4.75 puede escribirse 4.8 o 4.7, pero no 4.72.
- */
-export function esLaMismaCifra(escrita: number, correcta: number): boolean {
-  const decimales = String(escrita).split('.')[1]?.length ?? 0
-  const diferencia = Math.abs(escrita - correcta)
-  return diferencia < 1e-9 || (decimales > 0 && diferencia < 10 ** -decimales - 1e-9)
 }
 
 export const vacio = (valor: number | null | undefined) =>

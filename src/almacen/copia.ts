@@ -2,7 +2,8 @@ import { cifrar, descifrar, type Cifrado } from './cifrado'
 import { leerEvaluacion, type EvaluacionGuardada } from './evaluacion'
 
 const FORMATO = 'copia-banfe2'
-const VERSION = 1
+/** Sube cuando cambia la forma de una evaluación. Las anteriores se siguen leyendo. */
+const VERSION = 2
 
 interface Cabecera {
   formato: typeof FORMATO

@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+import { SIN_DETALLE } from '../detalle/registro'
 import type { EvaluacionGuardada } from './evaluacion'
 
 /** Qué versión de cada evaluación está ya en una copia de seguridad. */
@@ -27,8 +28,10 @@ export interface Base {
   alCambiar(avisar: () => void): void
 }
 
-/** Almacén de las evaluaciones reales. El de estudio y práctica será otro, aparte. */
+/** Almacén de las evaluaciones reales. El de estudio y práctica es otro, aparte. */
 const NOMBRE = 'banfe2-evaluaciones'
+/** Sube cuando cambia la forma de una evaluación. La 2 trajo las hojas detalladas. */
+const VERSION = 2
 
 interface Esquema extends DBSchema {
   evaluaciones: { key: string; value: EvaluacionGuardada }
@@ -38,10 +41,18 @@ interface Esquema extends DBSchema {
 let conexion: Promise<IDBPDatabase<Esquema>> | null = null
 
 function abrir(): Promise<IDBPDatabase<Esquema>> {
-  conexion ??= openDB<Esquema>(NOMBRE, 1, {
-    upgrade(base) {
-      base.createObjectStore('evaluaciones', { keyPath: 'id' })
-      base.createObjectStore('copias')
+  conexion ??= openDB<Esquema>(NOMBRE, VERSION, {
+    async upgrade(base, anterior, _nueva, cambio) {
+      if (anterior < 1) {
+        base.createObjectStore('evaluaciones', { keyPath: 'id' })
+        base.createObjectStore('copias')
+        return
+      }
+      // Las guardadas antes no tenían hojas: sus puntuaciones se quedan como están.
+      const evaluaciones = cambio.objectStore('evaluaciones')
+      for (const guardada of await evaluaciones.getAll()) {
+        await evaluaciones.put({ ...SIN_DETALLE, ...guardada })
+      }
     },
     // Otra pestaña trae una versión más nueva: soltar la conexión le deja actualizar.
     blocking: soltar,

@@ -8,9 +8,9 @@ import {
   type FilaDeMarcas,
   type Respuesta,
 } from '../../practica/cartas/marcas'
-import { esLaMismaCifra } from '../../practica/reto'
 import { reglasDeDecision, type Decision, type Elegidas, type Opcion } from '../../practica/tipos'
 import { Marca } from '../../ui/Marca'
+import { esLaMismaCifra } from '../../ui/textos'
 import { CitaPlegada } from '../estudio/Citas'
 import type { Montaje } from '../estudio/montaje'
 import { Carriles } from './Carriles'

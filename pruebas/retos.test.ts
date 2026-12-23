@@ -11,7 +11,6 @@ import { REFRANES_EN_PRACTICA } from '../src/practica/refranes'
 import { RESTA } from '../src/practica/resta'
 import {
   compararReto,
-  esLaMismaCifra,
   type HojaConTotales,
   type Medida,
   type Momento,
@@ -24,6 +23,7 @@ import { STROOP_B } from '../src/practica/stroop-b'
 import { SUMA } from '../src/practica/suma'
 import type { DatosDelCaso } from '../src/practica/tipos'
 import { VISOESPACIAL } from '../src/practica/visoespacial'
+import { esLaMismaCifra } from '../src/ui/textos'
 
 const TOLERANCIA = 2
 

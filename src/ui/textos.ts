@@ -49,3 +49,13 @@ export function escribirReloj(segundos: number): string {
 export function escribirNumero(valor: number): string {
   return String(Math.round(valor * 100) / 100).replace('-', '−')
 }
+
+/**
+ * Si una cifra escrita es la que tocaba. Con decimales vale redondear o cortar donde se quiera:
+ * 4.75 puede escribirse 4.8 o 4.7, pero no 4.72.
+ */
+export function esLaMismaCifra(escrita: number, correcta: number): boolean {
+  const decimales = String(escrita).split('.')[1]?.length ?? 0
+  const diferencia = Math.abs(escrita - correcta)
+  return diferencia < 1e-9 || (decimales > 0 && diferencia < 10 ** -decimales - 1e-9)
+}

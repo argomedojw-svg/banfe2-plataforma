@@ -1,12 +1,14 @@
 import type { IdRegla } from '../contenido/reglas'
+import type { Ensayos } from '../detalle/ensayos'
 import { alinear } from './alinear'
 import type { HojaConTotales } from './reto'
 import type { Cotejo } from './tipos'
 
+export { claveDe, ensayosDe, leerClave } from '../detalle/ensayos'
+
 /** Una hoja con una columna por ensayo: en cada una, lo que dijo o señaló, en orden. */
 export interface HojaDeEnsayos extends HojaConTotales {
-  /** «2-3»: lista o nivel 2, ensayo 3. */
-  ensayos: Readonly<Record<string, readonly string[]>>
+  ensayos: Ensayos
   /** Dónde se anota ahora. `null` al calificar: se ve la hoja entera. */
   abierto: string | null
   /** Listas que no le corresponden: se cruzan con una raya. */
@@ -15,26 +17,12 @@ export interface HojaDeEnsayos extends HojaConTotales {
 
 export const HOJA_SIN_ENSAYOS: HojaDeEnsayos = { ensayos: {}, abierto: null, totales: {} }
 
-export const claveDe = (grupo: number, ensayo: number) => `${grupo}-${ensayo}`
-
-export function leerClave(clave: string): [grupo: number, ensayo: number] {
-  const [grupo, ensayo] = clave.split('-').map(Number)
-  return [grupo!, ensayo!]
-}
-
 export function anotarEnsayo<H extends HojaDeEnsayos>(
   hoja: H,
   clave: string,
   dicho: readonly string[],
 ): H {
   return { ...hoja, abierto: clave, ensayos: { ...hoja.ensayos, [clave]: dicho } }
-}
-
-/** Los ensayos de un grupo, en orden. Uno sin anotar cuenta como vacío: no adelanta a los demás. */
-export function ensayosDe(hoja: HojaDeEnsayos, grupo: number): (readonly string[])[] {
-  const anotados = Object.keys(hoja.ensayos).map(leerClave)
-  const ultimo = Math.max(0, ...anotados.filter(([suyo]) => suyo === grupo).map(([, n]) => n))
-  return Array.from({ length: ultimo }, (_, i) => hoja.ensayos[claveDe(grupo, i + 1)] ?? [])
 }
 
 /** Compara lo anotado en orden con lo que ocurrió en orden, sin arrastrar un olvido. */
