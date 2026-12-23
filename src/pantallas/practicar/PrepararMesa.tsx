@@ -4,7 +4,7 @@ import { esSubprueba, subpruebaDe } from '../../contenido/fichas'
 import { REGLAS } from '../../contenido/reglas'
 import type { IdSubprueba } from '../../contenido/tipos'
 import { estudio } from '../../estudio'
-import { MESAS } from '../../practica/mesas'
+import { PRACTICAS } from '../../practica'
 import { Marca } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
@@ -14,7 +14,7 @@ import './practicar.css'
 
 /** Qué se coloca y dónde, hasta donde lo dice el manual. */
 function Ejercicio({ subprueba }: { subprueba: IdSubprueba }) {
-  const { objetos, lugar, regla, silencio } = MESAS[subprueba]
+  const { objetos, lugar, regla, silencio } = PRACTICAS[subprueba].mesa
   const [puestos, setPuestos] = useState<readonly string[]>([])
   const [donde, setDonde] = useState<string | null>(null)
   const [corregido, setCorregido] = useState(false)

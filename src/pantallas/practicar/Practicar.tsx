@@ -10,7 +10,7 @@ import { Marca } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
 import { enumerar } from '../../ui/textos'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
-import { casosDe } from '../estudio/montaje'
+import { casosDe } from '../subpruebas'
 import { PorRepetir } from './PorRepetir'
 import './practicar.css'
 
@@ -79,7 +79,7 @@ export function Practicar() {
       {hayAlgo && (
         <section className="seccion" aria-labelledby="titulo-borrar">
           <h2 id="titulo-borrar">Empezar de cero</h2>
-          <p>Borra lo leído, lo practicado y las notas pedidas. No toca las evaluaciones.</p>
+          <p>Borra lo leído y lo practicado. No toca las evaluaciones.</p>
           <p className="botones enlaces">
             <button
               type="button"
@@ -100,8 +100,8 @@ export function Practicar() {
             alCancelar={() => setBorrando(false)}
           >
             <p>
-              Se borran las pantallas leídas, los intentos, los errores por repetir y las notas
-              pedidas. No se puede deshacer.
+              Se borran las pantallas leídas, los intentos y los errores por repetir. No se puede
+              deshacer.
             </p>
           </Confirmacion>
         </section>

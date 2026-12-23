@@ -49,12 +49,20 @@
   border: 1.5px dashed var(--linea);
 }
 
-.hueco .boton-discreto {
-  margin-left: -0.375rem;
+.nota-plegada {
+  font-size: var(--menor);
 }
 
-[aria-pressed='true'].boton {
-  background: var(--tinte);
+.nota-plegada summary {
+  width: fit-content;
+  padding-block: 0.1875rem;
+  color: var(--anotado);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nota-plegada p {
+  margin-top: 0.25rem;
 }
 
 /* ---------- Ruta sugerida ---------- */

@@ -25,6 +25,24 @@
   --margen: clamp(1rem, 3vw, 2rem);
 }
 
+/*
+ * Una lámina es papel blanco también en modo oscuro: lo que se escribe encima usa los tonos claros.
+ * Van repetidos porque las variables de :root ya llegan resueltas.
+ */
+.sobre-lamina {
+  color-scheme: light;
+  --casilla: #ffffff;
+  --impreso: #1a1e21;
+  --anotado: #1f3fa8;
+  --secundario: #536067;
+  --linea: #7b878c;
+  --filete: #d3dadc;
+  --tinte: #e4eaf8;
+
+  background: #ffffff;
+  color: var(--impreso);
+}
+
 :root[data-tema='claro'] {
   color-scheme: light;
 }

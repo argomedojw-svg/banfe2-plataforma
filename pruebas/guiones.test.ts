@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calificarLaberintos } from '../src/motor'
+import { PRACTICAS } from '../src/practica'
 import { CASOS_DE_CARTAS } from '../src/practica/cartas/casos'
 import { elegidasPorDefecto, guionDeCartas, pieDe } from '../src/practica/cartas/guion'
 import { CASOS_DE_LABERINTOS, filaDe, limiteDe } from '../src/practica/laberintos/casos'
@@ -11,13 +12,9 @@ import {
 import { guionDeLaberintos } from '../src/practica/laberintos/guion'
 import type { Decision, Paso } from '../src/practica/tipos'
 
-const GUIONES: [string, Paso<unknown>[]][] = [
-  ...CASOS_DE_LABERINTOS.map((caso): [string, Paso<unknown>[]] => [caso.id, guionDeLaberintos(caso)]),
-  ...CASOS_DE_CARTAS.map((caso): [string, Paso<unknown>[]] => [
-    caso.id,
-    guionDeCartas(caso, elegidasPorDefecto(caso)),
-  ]),
-]
+const GUIONES = Object.entries(PRACTICAS).flatMap(([subprueba, { casos, guion }]) =>
+  casos.map(({ id }): [string, readonly Paso<unknown>[]] => [`${subprueba}: ${id}`, guion(id)]),
+)
 
 describe.each(GUIONES)('guion de %s', (_, pasos) => {
   const decisiones = pasos.flatMap((paso) => paso.decisiones)
@@ -142,7 +139,7 @@ describe('comparación del reto de laberintos', () => {
       expect.objectContaining({
         regla: 'laberintos.limite',
         donde: 'Laberinto 4',
-        tuyo: 'Lo suspendiste a los 4:30',
+        tuyo: 'Suspendiste a los 4:30',
       }),
     )
   })

@@ -12,6 +12,8 @@ import { calificarLaberintos, pasaDeLaMitad } from '../src/motor/subpruebas/labe
 import { calificarMetamemoria } from '../src/motor/subpruebas/metamemoria'
 import { calificarSenalamiento, sonContiguas } from '../src/motor/subpruebas/senalamiento'
 import { calificarSerie } from '../src/motor/subpruebas/series'
+import { calificarLista, LISTAS, ordenar } from '../src/motor/subpruebas/ordenamiento'
+import { calificarVisoespacial } from '../src/motor/subpruebas/visoespacial'
 
 describe('laberintos', () => {
   const fila = (atraviesa: number, sinSalida: number, segundos: number | null) => ({
@@ -272,5 +274,90 @@ describe('metamemoria', () => {
       positivos: 5,
       negativos: 2,
     })
+  })
+})
+
+describe('ordenamiento alfabético', () => {
+  const [una, dos, tres] = [LISTAS[1], LISTAS[2], LISTAS[3]]
+
+  it('ordena las tres listas como el número impreso del protocolo', () => {
+    expect(ordenar(una)).toEqual(['Árbol', 'Eco', 'Imán', 'Oso', 'Uva'])
+    expect(ordenar(dos)).toEqual(['Beso', 'Casa', 'Dedo', 'Faro', 'Goma', 'Joya'])
+    expect(ordenar(tres)).toEqual(['Ajo', 'Bata', 'Carro', 'Dado', 'Edad', 'Feo', 'Gota'])
+  })
+
+  it('el ejemplo del manual: ensayo 4, dos errores de orden y una intrusión', () => {
+    // En su tercer ensayo dos palabras llevan el mismo número: aquí van en el orden que deja
+    // la cuenta impresa, dos errores en total.
+    const ejemplo = calificarLista(tres, [
+      ['Bata', 'Carro', 'Dedo', 'Gota'],
+      ['Ajo', 'Carro', 'Bata', 'Dado'],
+      ['Ajo', 'Bata', 'Carro', 'Dado', 'Feo', 'Edad'],
+      ['Ajo', 'Bata', 'Carro', 'Dado', 'Edad', 'Feo', 'Gota'],
+    ])
+    expect(ejemplo).toMatchObject({
+      ensayo: 4,
+      erroresDeOrden: 2,
+      perseveraciones: 0,
+      intrusiones: 1,
+    })
+  })
+
+  it('una palabra omitida no es un error de orden', () => {
+    expect(calificarLista(una, [['Árbol', 'Imán', 'Uva']])).toMatchObject({
+      ensayo: 0,
+      erroresDeOrden: 0,
+    })
+  })
+
+  it('la intrusión que vuelve en otro ensayo es perseveración, igual que repetir en el mismo', () => {
+    const { ensayos, intrusiones, perseveraciones } = calificarLista(una, [
+      ['Árbol', 'Isla', 'Oso'],
+      ['Árbol', 'Isla', 'Oso', 'Oso'],
+    ])
+    expect(ensayos[0]!.palabras[1]!.tipo).toBe('intrusión')
+    expect(ensayos[1]!.palabras.map(({ tipo }) => tipo)).toEqual([
+      'de la lista', 'perseveración', 'de la lista', 'perseveración',
+    ])
+    expect([intrusiones, perseveraciones]).toEqual([1, 2])
+  })
+
+  it('una intrusión repetida en su primer ensayo cuenta una vez de cada', () => {
+    const { ensayos } = calificarLista(una, [['Isla', 'Isla']])
+    expect(ensayos[0]!.palabras.map(({ tipo }) => tipo)).toEqual(['intrusión', 'perseveración'])
+  })
+
+  it('sin lograrla en cinco ensayos, la puntuación es 0; el ensayo en blanco también corre', () => {
+    const mal = ['Beso', 'Casa']
+    expect(calificarLista(dos, [mal, mal, mal, mal, mal]).ensayo).toBe(0)
+    expect(calificarLista(una, [[], ordenar(una)]).ensayo).toBe(2)
+  })
+})
+
+describe('memoria de trabajo visoespacial', () => {
+  it('clasifica cada figura una sola vez', () => {
+    const { ensayos } = calificarVisoespacial([
+      { nivel: 1, senaladas: ['casa', 'gato', 'gato', 'pantalón', 'casa'] },
+    ])
+    expect(ensayos[0]!.figuras.map(({ tipo }) => tipo)).toEqual([
+      'en su lugar', 'sustitución', 'perseveración', 'orden', 'perseveración',
+    ])
+  })
+
+  it('cambiar dos figuras de lugar son dos errores de orden', () => {
+    expect(
+      calificarVisoespacial([{ nivel: 1, senaladas: ['casa', 'martillo', 'pantalón', 'cinturón'] }]),
+    ).toMatchObject({ erroresDeOrden: 2, sustituciones: 0, perseveraciones: 0, secuenciaMaxima: 0 })
+  })
+
+  it('la secuencia máxima es el nivel más alto sin fallos; los errores se suman', () => {
+    expect(
+      calificarVisoespacial([
+        { nivel: 1, senaladas: ['casa', 'pantalón', 'cinturón', 'martillo'] },
+        { nivel: 1, senaladas: ['casa', 'pantalón', 'martillo', 'cinturón'] },
+        { nivel: 2, senaladas: ['mano', 'avión', 'mesa', 'casa', 'manzana'] },
+        { nivel: 2, senaladas: ['mano', 'avión', 'mesa', 'calceta'] },
+      ]),
+    ).toMatchObject({ secuenciaMaxima: 1, erroresDeOrden: 2, sustituciones: 1, perseveraciones: 0 })
   })
 })

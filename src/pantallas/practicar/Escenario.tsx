@@ -19,6 +19,7 @@ export function Escenario({
   donde: string
   titulo?: string
   segundo: number | null
+  /** `null` si ya no hay nada que mirar en ella: la hoja se queda con todo el ancho. */
   mesa: ReactNode
   hoja: ReactNode
   bajoMesa?: ReactNode
@@ -29,7 +30,11 @@ export function Escenario({
   children?: ReactNode
 }) {
   return (
-    <div className="escenario" data-decide={decide || undefined}>
+    <div
+      className="escenario"
+      data-decide={decide || undefined}
+      data-sin-mesa={(mesa === null && !bajoMesa) || undefined}
+    >
       <div className="lado">
         <section className="mesa" aria-label="La mesa">
           <header>
@@ -43,7 +48,7 @@ export function Escenario({
               </p>
             )}
           </header>
-          <div className="lienzo">{mesa}</div>
+          {mesa !== null && <div className="lienzo">{mesa}</div>}
         </section>
         {bajoMesa}
       </div>

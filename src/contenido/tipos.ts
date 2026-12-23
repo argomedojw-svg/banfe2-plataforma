@@ -58,9 +58,36 @@ export type IdFigura =
   | 'cartas-diferida'
   | 'cartas-mantenimiento'
   | 'cartas-doble'
+  | 'lamina-1'
+  | 'senalamiento-ejemplo'
+  | 'contiguas'
+  | 'listas-de-palabras'
+  | 'ordenamiento-ejemplo'
+  | 'secuencias'
+  | 'visoespacial-ejemplo'
 
 /** Situaciones que el manual no resuelve. */
 export type IdSilencio = keyof typeof import('./silencios').SILENCIOS
+
+export interface Silencio {
+  /** La situación que el manual no resuelve. */
+  situacion: string
+  /** Qué se hace en las prácticas de esta aplicación. */
+  aqui: string
+  /** Una salida razonada. No viene del manual, y se muestra con ese rótulo. */
+  nota: string
+}
+
+export interface Regla {
+  nombre: string
+  /** Qué hay que hacer, en una frase. */
+  hacer: string
+  /** Cómo se suele fallar. No viene del manual: es nota didáctica. */
+  fallo: string
+  cita: IdCita
+  /** Pantalla de la ficha que la explica. */
+  pantalla: string
+}
 
 /** Las tres partes en que se divide el estudio de una ficha. */
 export type Parte = 'teoria' | 'consigna' | 'calificacion'
@@ -74,7 +101,13 @@ export interface Pantalla {
   detalle?: { titulo: string; bloques: readonly Bloque[] }
 }
 
-export type IdSubprueba = 'laberintos' | 'cartas'
+/** En el orden del protocolo. */
+export type IdSubprueba =
+  | 'laberintos'
+  | 'senalamiento'
+  | 'ordenamiento'
+  | 'cartas'
+  | 'visoespacial'
 
 export interface Ficha {
   subprueba: IdSubprueba

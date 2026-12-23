@@ -1,0 +1,81 @@
+import type { Regla } from '../tipos'
+
+export const REGLAS_DE_SENALAMIENTO = {
+  'senalamiento.material': {
+    nombre: 'Material',
+    hacer: 'Lámina 1, lápiz, cronómetro y protocolo.',
+    fallo: 'Poner la lámina 3, la de los animales, que es de Clasificaciones semánticas.',
+    cita: 'senalamiento.material',
+    pantalla: 'mesa',
+  },
+  'senalamiento.consigna': {
+    nombre: 'Consigna literal',
+    hacer: 'Decirla completa, señalando la ardilla, el avión, la calceta y la casa.',
+    fallo: 'Decir «sin repetir» y olvidar que tampoco pueden estar juntas.',
+    cita: 'senalamiento.consigna',
+    pantalla: 'consigna',
+  },
+  'senalamiento.repita': {
+    nombre: 'Que repita la instrucción',
+    hacer: 'Pedir que la repita antes de empezar y volver a darla si faltó algo.',
+    fallo: 'Conformarse con un «sí, entendí».',
+    cita: 'senalamiento.repita',
+    pantalla: 'consigna',
+  },
+  'senalamiento.no-verbalizar': {
+    nombre: 'Señalar sin nombrar',
+    hacer: 'Procurar que no diga en voz alta lo que señala.',
+    fallo: 'Dejar que nombre las figuras: oírse le ayuda a recordarlas.',
+    cita: 'senalamiento.no-verbalizar',
+    pantalla: 'consigna',
+  },
+  'senalamiento.registro': {
+    nombre: 'Un número por señalamiento',
+    hacer: 'Escribir el número de orden junto a cada figura. Si la repite, lleva dos números.',
+    fallo: 'Mirar la lámina en vez de escribir, y perder el orden.',
+    cita: 'senalamiento.registro',
+    pantalla: 'registro',
+  },
+  'senalamiento.tiempo': {
+    nombre: 'Tiempo en segundos',
+    hacer: 'Medir hasta que termina de señalar y anotarlo en segundos.',
+    fallo: 'Escribir 134 al leer 1:34 en el cronómetro.',
+    cita: 'senalamiento.tiempo',
+    pantalla: 'registro',
+  },
+  'senalamiento.limite': {
+    nombre: 'Límite de cinco minutos',
+    hacer: 'Suspender la prueba a los cinco minutos, con cualquier edad.',
+    fallo: 'Dejar que termine porque le faltan pocas figuras.',
+    cita: 'senalamiento.limite',
+    pantalla: 'quien',
+  },
+  'senalamiento.contigua': {
+    nombre: 'Contigua al inicio: no es acierto',
+    hacer: 'No contar como acierto una figura pegada a la anterior, también en diagonal.',
+    fallo: 'Mirar solo a los lados y olvidar las diagonales.',
+    cita: 'senalamiento.contigua',
+    pantalla: 'calificacion',
+  },
+  'senalamiento.desde-12': {
+    nombre: 'Después de 12 señalamientos',
+    hacer: 'Desde el señalamiento 13, una figura contigua sí puede ser acierto.',
+    fallo: 'Contar 12 aciertos en vez de 12 señalamientos: los fallidos también cuentan.',
+    cita: 'senalamiento.desde-12',
+    pantalla: 'calificacion',
+  },
+  'senalamiento.perseveracion': {
+    nombre: 'Perseveración',
+    hacer: 'Contar una perseveración cada vez que vuelve a una figura ya señalada.',
+    fallo: 'Contar también la primera vez que la señaló.',
+    cita: 'senalamiento.perseveraciones',
+    pantalla: 'calificacion',
+  },
+  'senalamiento.omisiones': {
+    nombre: 'Omisiones',
+    hacer: 'Contar las figuras sin ningún número: 25 menos las distintas que señaló.',
+    fallo: 'Restar los señalamientos, que incluyen las repetidas.',
+    cita: 'senalamiento.omisiones',
+    pantalla: 'calificacion',
+  },
+} as const satisfies Record<`senalamiento.${string}`, Regla>

@@ -9,8 +9,13 @@ const PUBLICADAS = [
   'https://banfe2-plataforma.vercel.app',
   'https://banfe2-plataforma-git-vista-previa-brunoargomedo.vercel.app',
 ]
-/** La página, el archivo de baremos y una lámina. */
-export const RUTAS = ['/', '/datos/baremos.js', '/laminas/lamina-2.svg']
+/** La página, el archivo de baremos y las láminas. */
+export const RUTAS = [
+  '/',
+  '/datos/baremos.js',
+  '/laminas/lamina-1.png',
+  '/laminas/lamina-2.svg',
+]
 
 /**
  * Solo cuenta como protegida la respuesta que exige entrar: un 401 o el desvío a vercel.com.

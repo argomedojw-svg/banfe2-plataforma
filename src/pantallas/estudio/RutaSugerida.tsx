@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { subpruebaDe } from '../../contenido/fichas'
-import { REGLAS } from '../../contenido/reglas'
+import { REGLAS, subpruebaDeRegla } from '../../contenido/reglas'
 import { useEstudio } from '../../estudio'
 import { NOMBRE_DE_NIVEL, siguientePaso, type SiguientePaso } from '../../estudio/progreso'
 import { rutaDeRepaso } from './rutas'
@@ -20,11 +20,11 @@ function describir(paso: SiguientePaso): { donde: string; que: string; ruta: str
         ruta: `/practicar/${paso.subprueba}`,
       }
     case 'repetir': {
-      const { subprueba, nombre } = REGLAS[paso.repetir.regla]
+      const { regla } = paso.repetir
       return {
-        donde: `${subpruebaDe(subprueba).nombre} · Para repetir`,
-        que: nombre,
-        ruta: rutaDeRepaso(paso.repetir.regla),
+        donde: `${subpruebaDe(subpruebaDeRegla(regla)).nombre} · Para repetir`,
+        que: REGLAS[regla].nombre,
+        ruta: rutaDeRepaso(regla),
       }
     }
   }

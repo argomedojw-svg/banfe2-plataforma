@@ -26,10 +26,26 @@ export function contar(cantidad: number, singular: string, plural: string): stri
 
 /** «a, b y c» */
 export function enumerar(partes: readonly string[]): string {
-  return new Intl.ListFormat('es').format(partes)
+  // El navegador cambia «y» por «e» ante una i, pero no si la precede una comilla.
+  return new Intl.ListFormat('es').format(partes).replace(/ y («h?[ií][^e])/i, ' e $1')
+}
+
+/** Para empezar una frase con algo que se escribe en minúscula: «el martillo». */
+export function conMayuscula(texto: string): string {
+  return texto.replace(/\p{L}/u, (letra) => letra.toUpperCase())
+}
+
+/** Para seguir una frase con algo que se escribe en mayúscula: «N.º de ensayo». */
+export function conMinuscula(texto: string): string {
+  return texto.replace(/\p{L}/u, (letra) => letra.toLowerCase())
 }
 
 export function escribirReloj(segundos: number): string {
   const enteros = Math.round(segundos)
   return `${Math.floor(enteros / 60)}:${String(enteros % 60).padStart(2, '0')}`
+}
+
+/** Con punto decimal, como el manual, y dos decimales como mucho. */
+export function escribirNumero(valor: number): string {
+  return String(Math.round(valor * 100) / 100)
 }

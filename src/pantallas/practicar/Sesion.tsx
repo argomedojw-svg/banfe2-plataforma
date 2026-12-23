@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { esSubprueba, subpruebaDe } from '../../contenido/fichas'
-import { REGLAS, type IdRegla } from '../../contenido/reglas'
+import { REGLAS, subpruebaDeRegla, type IdRegla } from '../../contenido/reglas'
 import type { IdSubprueba } from '../../contenido/tipos'
 import { estudio, useEstudio, type Intento } from '../../estudio'
 import { NOMBRE_DE_NIVEL, pendienteDe, porRepetir } from '../../estudio/progreso'
@@ -10,13 +10,12 @@ import { paradasDe, repartir, type Parada } from '../../practica/repaso'
 import { NIVELES, type Modo, type Nivel } from '../../practica/tipos'
 import { Pagina } from '../../ui/Pagina'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
-import { montar, type Montaje } from '../estudio/montaje'
+import type { Montaje } from '../estudio/montaje'
 import { NoEncontrada } from '../Fallo'
+import { montar, TALLERES } from '../subpruebas'
 import { Balance } from './Balance'
 import { Demostracion } from './Demostracion'
 import { Guia, type Resultado, type Tramo } from './Guia'
-import { RetoDeCartas } from './RetoDeCartas'
-import { RetoDeLaberintos } from './RetoDeLaberintos'
 import './practicar.css'
 
 type Datos = Pick<Intento, 'subprueba' | 'caso'> & { nivel: Modo }
@@ -144,6 +143,7 @@ export function Sesion() {
 function SesionDeCaso({ montaje, nivel }: { montaje: Montaje; nivel: Nivel }) {
   const { subprueba, caso } = montaje
   const { nombre, edad, nota } = caso.persona
+  const { Reto } = TALLERES[subprueba]
   return (
     <Pagina
       titulo={`${nombre}, ${edad} años`}
@@ -167,10 +167,8 @@ function SesionDeCaso({ montaje, nivel }: { montaje: Montaje; nivel: Nivel }) {
         <Demostracion montaje={montaje} />
       ) : nivel === 'guiada' ? (
         <PracticaGuiada subprueba={subprueba} caso={caso.id} />
-      ) : subprueba === 'laberintos' ? (
-        <RetoDeLaberintos id={caso.id} />
       ) : (
-        <RetoDeCartas id={caso.id} />
+        <Reto id={caso.id} />
       )}
     </Pagina>
   )
@@ -181,7 +179,7 @@ const POR_REGLA = 5
 const EN_TOTAL = 12
 
 function RepasoDeReglas({ reglas }: { reglas: readonly IdRegla[] }) {
-  const subpruebas = new Set(reglas.map((regla) => REGLAS[regla].subprueba))
+  const subpruebas = new Set(reglas.map(subpruebaDeRegla))
   const [subprueba = null] = subpruebas.size === 1 ? subpruebas : []
   const { intento, guardar, contestar } = useIntento(() =>
     empezar({ subprueba, caso: null, nivel: 'repaso' }),

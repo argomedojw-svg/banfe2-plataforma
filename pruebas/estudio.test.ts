@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { IdSubprueba } from '../src/contenido/tipos'
 import { FICHAS } from '../src/contenido/fichas'
 import type { IdRegla } from '../src/contenido/reglas'
 import { SIN_ESTUDIAR, type BaseDeEstudio, type Estudio, type Intento } from '../src/estudio/base'
@@ -94,9 +95,12 @@ describe('volver a lo que se dejó', () => {
 })
 
 describe('progreso y ruta', () => {
-  const leidas = (subprueba: 'laberintos' | 'cartas') =>
+  const TODAS = Object.keys(FICHAS) as IdSubprueba[]
+  const leidas = (...subpruebas: IdSubprueba[]) =>
     Object.fromEntries(
-      FICHAS[subprueba].pantallas.map(({ id }) => [claveDePantalla(subprueba, id), 'hoy']),
+      subpruebas.flatMap((subprueba) =>
+        FICHAS[subprueba].pantallas.map(({ id }) => [claveDePantalla(subprueba, id), 'hoy']),
+      ),
     )
 
   it('empieza por la primera pantalla de Laberintos', () => {
@@ -129,13 +133,13 @@ describe('progreso y ruta', () => {
     const todos = (['demostracion', 'guiada', 'reto'] as const).map((nivel) => intento({ nivel }))
     expect(siguientePaso(con({ vistas, intentos: todos }))).toMatchObject({
       tipo: 'leer',
-      subprueba: 'cartas',
+      subprueba: TODAS[1],
     })
   })
 
   it('con todo hecho propone repetir lo que falló, y si nada falló, nada', () => {
-    const vistas = { ...leidas('laberintos'), ...leidas('cartas') }
-    const intentos = (['laberintos', 'cartas'] as const).flatMap((subprueba) =>
+    const vistas = leidas(...TODAS)
+    const intentos = TODAS.flatMap((subprueba) =>
       (['demostracion', 'guiada', 'reto'] as const).map((nivel) => intento({ subprueba, nivel })),
     )
     expect(siguientePaso(con({ vistas, intentos }))).toBeNull()
@@ -163,9 +167,6 @@ describe('tienda de estudio', () => {
           intentos: [...guardado.intentos.filter(({ id }) => id !== uno.id), uno],
         }
       },
-      pedir: async (silencio, quiere) => {
-        guardado = { ...guardado, pedidas: quiere ? [silencio] : [] }
-      },
       vaciar: async () => {
         guardado = SIN_ESTUDIAR
       },
@@ -174,7 +175,7 @@ describe('tienda de estudio', () => {
     return { base, disco: () => guardado, romper: (rota: boolean) => (falla = rota) }
   }
 
-  it('escribe lo leído, lo practicado y lo pedido', async () => {
+  it('escribe lo leído y lo practicado', async () => {
     const { base, disco } = enMemoria()
     const tienda = crearTiendaDeEstudio(base)
     await tienda.iniciar()
@@ -182,9 +183,7 @@ describe('tienda de estudio', () => {
     const uno = intento({ terminado: false })
     tienda.anotar(uno)
     tienda.anotar({ ...uno, terminado: true })
-    tienda.pedirNota('cartas.sexta', true)
-    await expect.poll(() => disco().pedidas).toEqual(['cartas.sexta'])
-    expect(disco().intentos).toEqual([{ ...uno, terminado: true }])
+    await expect.poll(() => disco().intentos).toEqual([{ ...uno, terminado: true }])
     expect(Object.keys(disco().vistas)).toEqual(['laberintos/mide'])
     tienda.vaciar()
     await expect.poll(disco).toEqual(SIN_ESTUDIAR)

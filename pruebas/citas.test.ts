@@ -23,7 +23,31 @@ const SECCIONES: Record<string, [desde: RegExp, hasta: RegExp]> = {
     /^Tabla 2-2\./,
   ],
   '2 Tabla 2-2': [/^Tabla 2-2\./, /^■ Clasificaciones semánticas$/],
+  '2 Descripción de las pruebas Señalamiento autodirigido': [
+    /^■ Señalamiento autodirigido$/,
+    /^■ Memoria de trabajo visoespacial$/,
+  ],
+  '2 Descripción de las pruebas Memoria de trabajo visoespacial': [
+    /^■ Memoria de trabajo visoespacial$/,
+    /^■ Ordenamiento alfabético de palabras$/,
+  ],
+  '2 Descripción de las pruebas Ordenamiento alfabético de palabras': [
+    /^■ Ordenamiento alfabético de palabras$/,
+    /^■ Clasificación de cartas$/,
+  ],
   '4 Laberintos': [/^1\. Laberintos$/, /^2\. Señalamiento autodirigido$/],
+  '4 Señalamiento autodirigido': [
+    /^2\. Señalamiento autodirigido$/,
+    /^3\. Ordenamiento alfabético de palabras$/,
+  ],
+  '4 Ordenamiento alfabético de palabras': [
+    /^3\. Ordenamiento alfabético de palabras$/,
+    /^4\. Resta consecutiva$/,
+  ],
+  '4 Memoria de trabajo visoespacial': [
+    /^14\. Memoria de trabajo visoespacial$/,
+    /^15\. Efecto Stroop Forma B$/,
+  ],
   '4 Clasificación de cartas': [
     /^6\. Clasificación de cartas$/,
     /^7\. Clasificaciones semánticas$/,

@@ -1,24 +1,24 @@
 import { CITAS, type IdCita } from '../../contenido/citas'
 import { SILENCIOS } from '../../contenido/silencios'
 import { escribirFuente, type Fuente, type IdSilencio } from '../../contenido/tipos'
-import { estudio, useEstudio } from '../../estudio'
+import { conMinuscula } from '../../ui/textos'
 
 export function DeDonde({ fuente }: { fuente: Fuente }) {
   return <p className="nota">{escribirFuente(fuente)}</p>
 }
 
-/**
- * Texto del manual. En lo que se dice en voz alta, lo que va entre paréntesis no se lee: es lo
- * que hace el evaluador mientras habla.
- */
+/** Lo que hace el evaluador mientras habla, o la otra versión de la frase: «(o del 100)». */
+const ACOTACION = /(\((?:se |señal|indic|o )[^)]*\))/
+
+/** Texto del manual. En lo que se dice en voz alta se apartan las acotaciones, que no se leen. */
 export function Literal({ cita, enVozAlta = false }: { cita: IdCita; enVozAlta?: boolean }) {
   const { texto } = CITAS[cita]
-  const partes = enVozAlta ? texto.split(/(\([^)]*\))/) : [texto]
+  const partes = enVozAlta ? texto.split(ACOTACION) : [texto]
   return (
     <>
       «
       {partes.map((parte, i) =>
-        enVozAlta && parte.startsWith('(') ? (
+        i % 2 === 1 ? (
           <span key={i} className="acotacion">
             {parte}
           </span>
@@ -43,17 +43,13 @@ export function CitaPlegada({ cita }: { cita: IdCita }) {
   )
 }
 
-export function PedirNota({ silencio }: { silencio: IdSilencio }) {
-  const pedida = useEstudio().pedidas.includes(silencio)
+/** Cómo salir del paso cuando el manual calla. No viene de él, y se dice. */
+export function NotaDelHueco({ silencio }: { silencio: IdSilencio }) {
   return (
-    <button
-      type="button"
-      className="boton boton-discreto"
-      aria-pressed={pedida}
-      onClick={() => estudio.pedirNota(silencio, !pedida)}
-    >
-      {pedida ? 'Nota didáctica pedida' : 'Quiero una nota didáctica'}
-    </button>
+    <details className="nota-plegada">
+      <summary>Ver la nota didáctica</summary>
+      <p>{SILENCIOS[silencio].nota}</p>
+    </details>
   )
 }
 
@@ -66,15 +62,13 @@ export function Hueco({
   /** Donde el título de la pantalla ya lo dice. */
   sinRotulo?: boolean
 }) {
-  const { situacion, mientras } = SILENCIOS[silencio]
+  const { situacion, aqui } = SILENCIOS[silencio]
   return (
     <div className="hueco">
       {!sinRotulo && <p className="rotulo-de-bloque">El manual no lo indica</p>}
       <p>{situacion}</p>
-      <p className="menor secundario">Mientras tanto: {minuscula(mientras)}</p>
-      <PedirNota silencio={silencio} />
+      <p className="menor secundario">En esta aplicación: {conMinuscula(aqui)}</p>
+      <NotaDelHueco silencio={silencio} />
     </div>
   )
 }
-
-const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1)

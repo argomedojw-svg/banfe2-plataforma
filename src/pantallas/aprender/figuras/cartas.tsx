@@ -1,16 +1,12 @@
-import { nombrarCarta } from '../../contenido/laminas/cartas'
-import lamina2 from '../../contenido/laminas/lamina-2.svg'
-import { NUMEROS_DE_LABERINTO } from '../../contenido/laminas/laberintos'
-import type { IdFigura } from '../../contenido/tipos'
-import { calificarCartas, CARTAS_BASE, LETRAS, TARJETAS, type Letra } from '../../motor'
-import { CASOS_DE_LABERINTOS } from '../../practica/laberintos/casos'
-import { NOMBRE_DE_CLASE } from '../../practica/cartas/guion'
-import { marcasDe } from '../../practica/cartas/marcas'
-import { Marca, type Signo } from '../../ui/Marca'
-import { enumerar } from '../../ui/textos'
-import { Carta } from '../estudio/Carta'
-import { LetraMarcada } from '../estudio/HojaDeCartas'
-import { Laberinto } from '../estudio/Laberinto'
+import { nombrarCarta } from '../../../contenido/laminas/cartas'
+import lamina2 from '../../../contenido/laminas/lamina-2.svg'
+import { calificarCartas, CARTAS_BASE, LETRAS, TARJETAS, type Letra } from '../../../motor'
+import { NOMBRE_DE_CLASE } from '../../../practica/cartas/guion'
+import { marcasDe } from '../../../practica/cartas/marcas'
+import { Marca, type Signo } from '../../../ui/Marca'
+import { enumerar } from '../../../ui/textos'
+import { Carta } from '../../estudio/Carta'
+import { LetraMarcada } from '../../estudio/HojaDeCartas'
 
 const SIGNOS: readonly { signo: Signo; nombre: string; registro: string; aqui: string }[] = [
   {
@@ -88,47 +84,7 @@ function Ensayos({ letras }: { letras: readonly (readonly Letra[])[] }) {
   )
 }
 
-/** Los tres registros de Mateo que ilustran las tres columnas. */
-function RegistroDeLaberintos() {
-  const mateo = CASOS_DE_LABERINTOS.find(({ id }) => id === 'mateo')
-  if (!mateo) return null
-  const leyendas = {
-    1: 'Atraviesa: la línea cruza la pared.',
-    2: 'Toca: roza la pared, sin cruzarla.',
-    3: 'Sin salida: pasa de la mitad del camino cerrado.',
-  }
-  const claseDe = { 1: 'atraviesa', 2: 'toca', 3: 'callejon' }
-  return (
-    <ul className="tres-laberintos">
-      {([1, 2, 3] as const).map((numero) => {
-        const recorrido = mateo.recorridos[numero - 1]!
-        const avance = recorrido.momentos.find(({ clase }) => clase === claseDe[numero])?.avance ?? 0
-        return (
-          <li key={numero}>
-            <Laberinto
-              numero={numero}
-              trazo={{ puntos: recorrido.puntos, largo: recorrido.largo, avance }}
-              senalar
-            />
-            <p className="menor">{leyendas[numero]}</p>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-const FIGURAS: Record<IdFigura, () => React.JSX.Element | null> = {
-  laberintos: () => (
-    <ul className="cinco-laberintos">
-      {NUMEROS_DE_LABERINTO.map((numero) => (
-        <li key={numero}>
-          <Laberinto numero={numero} />
-        </li>
-      ))}
-    </ul>
-  ),
-  'laberintos-registro': RegistroDeLaberintos,
+export const FIGURAS_DE_CARTAS = {
   'lamina-2': () => (
     <img
       className="lamina"
@@ -156,9 +112,4 @@ const FIGURAS: Record<IdFigura, () => React.JSX.Element | null> = {
   'cartas-diferida': () => <Ensayos letras={[['F'], ['N'], ['O'], ['F']]} />,
   'cartas-mantenimiento': () => <Ensayos letras={[['C'], ['C'], ['C'], ['C'], ['F']]} />,
   'cartas-doble': () => <Ensayos letras={[['F'], ['C'], ['C'], ['C'], ['F']]} />,
-}
-
-export function Figura({ figura }: { figura: IdFigura }) {
-  const Dibujo = FIGURAS[figura]
-  return <Dibujo />
 }

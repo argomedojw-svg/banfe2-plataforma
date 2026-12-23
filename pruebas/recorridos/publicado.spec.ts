@@ -22,13 +22,21 @@ test('los baremos viajan solo en el archivo cuyo acceso se comprueba', async ({
   }
 })
 
-test('la lámina se pide en la dirección cuyo acceso se comprueba', async ({ page }) => {
-  const [, , lamina] = RUTAS
-  const pedido = page.waitForResponse((respuesta) => new URL(respuesta.url()).pathname === lamina)
-  await page.goto('/#/aprender/cartas/mesa')
-  const respuesta = await pedido
-  expect(respuesta.status()).toBe(200)
-  expect(respuesta.headers()['content-type']).toContain('image/svg+xml')
+/** La ficha que muestra cada lámina, y de qué tipo es su imagen. */
+const LAMINAS = {
+  '/laminas/lamina-1.png': ['/aprender/senalamiento/mesa', 'image/png'],
+  '/laminas/lamina-2.svg': ['/aprender/cartas/mesa', 'image/svg+xml'],
+} as const
+
+test('las láminas se piden en las direcciones cuyo acceso se comprueba', async ({ page }) => {
+  expect(Object.keys(LAMINAS)).toEqual(RUTAS.filter((ruta) => ruta.startsWith('/laminas/')))
+  for (const [lamina, [ficha, tipo]] of Object.entries(LAMINAS)) {
+    const pedido = page.waitForResponse((respuesta) => new URL(respuesta.url()).pathname === lamina)
+    await page.goto(`/#${ficha}`)
+    const respuesta = await pedido
+    expect(respuesta.status(), lamina).toBe(200)
+    expect(respuesta.headers()['content-type'], lamina).toContain(tipo)
+  }
 })
 
 test('responde con las cabeceras que lo mantienen privado', async ({ request }) => {

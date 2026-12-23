@@ -1,8 +1,9 @@
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb'
 import type { IdRegla } from '../contenido/reglas'
-import type { IdSilencio, IdSubprueba } from '../contenido/tipos'
+import type { IdSubprueba } from '../contenido/tipos'
 import type { RegistroDelReto as RegistroDeCartas } from '../practica/cartas/comparar'
 import type { RegistroDelReto as RegistroDeLaberintos } from '../practica/laberintos/comparar'
+import type { HojaConTotales, RegistroEnVivo } from '../practica/reto'
 import type { Elegidas, Modo } from '../practica/tipos'
 
 /** Lo registrado en un reto, con lo que hace falta para volver a compararlo. */
@@ -10,6 +11,12 @@ export type RetoHecho =
   | { subprueba: 'laberintos'; registro: RegistroDeLaberintos; tolerancia: number }
   /** `tardo`: segundos reales de quien practica. */
   | { subprueba: 'cartas'; registro: RegistroDeCartas; tardo: number }
+  /** Las demás comparten el mismo reto en vivo; lo que cambia es su hoja. */
+  | {
+      subprueba: Exclude<IdSubprueba, 'laberintos' | 'cartas'>
+      registro: RegistroEnVivo<HojaConTotales>
+      tolerancia: number
+    }
 
 /** Una vez que se practicó algo. */
 export interface Intento {
@@ -34,18 +41,15 @@ export interface Estudio {
   /** `subprueba/pantalla` → cuándo se dio por leída. */
   vistas: Readonly<Record<string, string>>
   intentos: readonly Intento[]
-  /** Huecos del manual para los que se quiere una nota didáctica. */
-  pedidas: readonly IdSilencio[]
 }
 
-export const SIN_ESTUDIAR: Estudio = { vistas: {}, intentos: [], pedidas: [] }
+export const SIN_ESTUDIAR: Estudio = { vistas: {}, intentos: [] }
 
 /** Lo que la tienda de estudio necesita para guardar. Las pruebas usan una en memoria. */
 export interface BaseDeEstudio {
   leer(): Promise<Estudio>
   marcarVista(pantalla: string, fecha: string): Promise<void>
   guardarIntento(intento: Intento): Promise<void>
-  pedir(silencio: IdSilencio, quiere: boolean): Promise<void>
   vaciar(): Promise<void>
   alCambiar(avisar: () => void): void
 }
@@ -56,10 +60,9 @@ const NOMBRE = 'banfe2-estudio'
 interface Esquema extends DBSchema {
   vistas: { key: string; value: string }
   intentos: { key: string; value: Intento }
-  pedidas: { key: IdSilencio; value: true }
 }
 
-const ALMACENES = ['vistas', 'intentos', 'pedidas'] as const
+const ALMACENES = ['vistas', 'intentos'] as const
 
 type Escritura = IDBPTransaction<Esquema, typeof ALMACENES, 'readwrite'>
 
@@ -71,11 +74,14 @@ function soltar(): void {
 }
 
 function abrir(): Promise<IDBPDatabase<Esquema>> {
-  conexion ??= openDB<Esquema>(NOMBRE, 1, {
-    upgrade(base) {
-      base.createObjectStore('vistas')
-      base.createObjectStore('intentos', { keyPath: 'id' })
-      base.createObjectStore('pedidas')
+  conexion ??= openDB<Esquema>(NOMBRE, 2, {
+    upgrade(base, anterior) {
+      if (anterior < 1) {
+        base.createObjectStore('vistas')
+        base.createObjectStore('intentos', { keyPath: 'id' })
+      }
+      // La versión 1 guardaba qué notas didácticas se pedían. Ya están todas escritas.
+      if (anterior === 1) (base as IDBPDatabase<unknown>).deleteObjectStore('pedidas')
     },
     blocking: soltar,
     terminated: soltar,
@@ -104,16 +110,14 @@ export function abrirBaseDeEstudio(): BaseDeEstudio {
     async leer() {
       const lectura = (await abrir()).transaction(ALMACENES)
       const vistas = lectura.objectStore('vistas')
-      const [pantallas, fechas, intentos, pedidas] = await Promise.all([
+      const [pantallas, fechas, intentos] = await Promise.all([
         vistas.getAllKeys(),
         vistas.getAll(),
         lectura.objectStore('intentos').getAll(),
-        lectura.objectStore('pedidas').getAllKeys(),
       ])
       return {
         vistas: Object.fromEntries(pantallas.map((pantalla, i) => [pantalla, fechas[i]!])),
         intentos,
-        pedidas,
       }
     },
 
@@ -121,11 +125,6 @@ export function abrirBaseDeEstudio(): BaseDeEstudio {
       escribir((almacen) => almacen('vistas').put(fecha, pantalla)),
 
     guardarIntento: (intento) => escribir((almacen) => almacen('intentos').put(intento)),
-
-    pedir: (silencio, quiere) =>
-      escribir((almacen) =>
-        quiere ? almacen('pedidas').put(true, silencio) : almacen('pedidas').delete(silencio),
-      ),
 
     vaciar: () =>
       escribir((almacen) => Promise.all(ALMACENES.map((nombre) => almacen(nombre).clear()))),

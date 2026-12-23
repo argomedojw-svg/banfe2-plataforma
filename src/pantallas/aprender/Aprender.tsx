@@ -92,8 +92,8 @@ export function Aprender() {
       <section className="seccion" aria-labelledby="titulo-huecos">
         <h2 id="titulo-huecos">Lo que el manual no indica</h2>
         <p>
-          Situaciones que pueden pasar al aplicar y que el manual no resuelve. Puedes pedir una nota
-          didáctica para cada una.
+          Situaciones que pueden pasar al aplicar y que el manual no resuelve, cada una con su nota
+          didáctica.
         </p>
         <p className="botones enlaces">
           <Link className="boton" to="/aprender/huecos">

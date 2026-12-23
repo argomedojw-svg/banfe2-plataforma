@@ -1,4 +1,3 @@
-import type { IdSilencio } from '../contenido/tipos'
 import { SIN_ESTUDIAR, type BaseDeEstudio, type Estudio, type Intento } from './base'
 
 export interface EstadoDeEstudio extends Estudio {
@@ -70,13 +69,6 @@ export function crearTiendaDeEstudio(base: BaseDeEstudio) {
     anotar(intento: Intento): void {
       const otros = estado.intentos.filter(({ id }) => id !== intento.id)
       escribir({ intentos: [...otros, intento] }, () => base.guardarIntento(intento))
-    },
-
-    pedirNota(silencio: IdSilencio, quiere: boolean): void {
-      const otras = estado.pedidas.filter((una) => una !== silencio)
-      escribir({ pedidas: quiere ? [...otras, silencio] : otras }, () =>
-        base.pedir(silencio, quiere),
-      )
     },
 
     vaciar(): void {

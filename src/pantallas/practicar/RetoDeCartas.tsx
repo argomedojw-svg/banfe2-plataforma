@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ACIERTOS_POR_SERIE, TARJETAS, type ClaseDeError } from '../../motor'
+import { buscarCaso } from '../../practica/casos'
 import { CASOS_DE_CARTAS, LIMITE_DE_CARTAS, type CasoDeCartas } from '../../practica/cartas/casos'
 import {
   compararCartas,
@@ -331,8 +332,9 @@ function loQueElegiste({ jugadas }: CasoDeCartas, clases: Clases): Clases {
 
 /** Una aplicación completa, sin ayudas. */
 export function RetoDeCartas({ id }: { id: string }) {
-  const { hecho, terminar, repetir } = useReto('cartas', id)
-  const caso = CASOS_DE_CARTAS.find((uno) => uno.id === id)!
+  const { hecho: reto, terminar, repetir } = useReto('cartas', id)
+  const hecho = reto?.subprueba === 'cartas' ? reto : null
+  const caso = buscarCaso(CASOS_DE_CARTAS, id)
   if (!hecho) {
     return (
       <Aplicacion

@@ -1,7 +1,7 @@
 import type { IdCita } from '../contenido/citas'
 import type { IdRegla } from '../contenido/reglas'
-import type { IdSilencio } from '../contenido/tipos'
-import type { ClaseDeError } from '../motor'
+import type { Fuente, IdSilencio } from '../contenido/tipos'
+import type { ClaseDeError, Variable } from '../motor'
 
 export type Nivel = 'demostracion' | 'guiada' | 'reto'
 
@@ -32,13 +32,17 @@ export interface DatosDelCaso {
 /** Lo que dice el evaluador en un paso. */
 export type Dicho =
   | { clase: 'literal'; cita: IdCita }
+  /** Lo que se lee en voz alta del protocolo: una lista de palabras. */
+  | { clase: 'impreso'; texto: string; fuente: Fuente }
   /** Palabras que el manual no da: la aplicación lo avisa. */
   | { clase: 'propio'; texto: string }
   | { clase: 'silencio' }
 
-/** El porqué de un paso: una regla del manual, un hueco del manual o una nota didáctica. */
+/** El porqué de un paso: una regla o un texto del manual, un hueco o una nota didáctica. */
 export type Razon =
   | { texto: string; regla: IdRegla }
+  /** Algo que dice el manual y que no se practica como regla. */
+  | { texto: string; cita: IdCita }
   | { texto: string; silencio: IdSilencio }
   | { texto: string; nota: true }
 
@@ -56,6 +60,14 @@ export interface Opcion {
 /** Clase elegida, por número de carta, en los ensayos que cumplen dos. */
 export type Elegidas = Readonly<Record<number, ClaseDeError>>
 
+/** Una cifra equivocada que delata cómo se llegó a ella. */
+export interface Trampa {
+  valor: number
+  porque: string
+  /** La regla que rompe, si no es la de la cuenta. */
+  regla?: IdRegla
+}
+
 /** Lo que hay que resolver en la práctica guiada antes de ver el paso completo. */
 export type Decision =
   | { tipo: 'opcion'; regla: IdRegla; pregunta: string; opciones: readonly Opcion[] }
@@ -65,11 +77,18 @@ export type Decision =
       pregunta: string
       correcto: number
       porque: string
-      /** Respuestas equivocadas que se pueden explicar. */
-      trampas: readonly { valor: number; porque: string }[]
+      trampas: readonly Trampa[]
     }
   /** Marcar la fila de una carta y responder a la persona. */
   | { tipo: 'marcas'; ensayo: number }
+
+/** Una puntuación que pasa a la hoja de resumen. */
+export interface Puntuacion {
+  variable: Variable
+  rotulo: string
+  /** Dos valores cuando el manual no dice cuál: un decimal de 0.5 exacto. */
+  valores: readonly number[]
+}
 
 /** Un momento de la aplicación, con sus cuatro carriles. */
 export interface Paso<Escena> {
@@ -128,4 +147,11 @@ export class Cotejo {
     if (diferencia.tuyo === diferencia.correcto) this.bien(diferencia.regla)
     else this.mal(diferencia)
   }
+}
+
+/** Todo lo que se demuestra saber al contestar bien, y lo que se puede romper al fallar. */
+export function reglasDeDecision(decision: Exclude<Decision, { tipo: 'marcas' }>): IdRegla[] {
+  const respuestas = decision.tipo === 'opcion' ? decision.opciones : decision.trampas
+  const otras = respuestas.flatMap(({ regla }) => regla ?? [])
+  return [...new Set([decision.regla, ...otras])]
 }

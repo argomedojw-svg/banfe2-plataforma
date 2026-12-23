@@ -1,13 +1,6 @@
-import { describirGrupo, tablaA, type Variable } from '../../motor'
+import { describirGrupo, tablaA } from '../../motor'
 import { codigoDe, grupoDe, seSumaTalCual } from '../../practica/codigos'
-import type { Persona } from '../../practica/tipos'
-
-export interface FilaDeCodigo {
-  variable: Variable
-  rotulo: string
-  /** Dos valores cuando el manual no dice cuál: un promedio que acaba en 0.5 exacto. */
-  valores: readonly number[]
-}
+import type { Persona, Puntuacion } from '../../practica/tipos'
 
 /** Del natural al código, con la tabla del grupo de la persona. */
 export function CodigosDelCaso({
@@ -15,7 +8,7 @@ export function CodigosDelCaso({
   filas,
 }: {
   persona: Persona
-  filas: readonly FilaDeCodigo[]
+  filas: readonly Puntuacion[]
 }) {
   const grupo = grupoDe(persona)
   return (

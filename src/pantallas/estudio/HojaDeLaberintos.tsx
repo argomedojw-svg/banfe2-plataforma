@@ -1,11 +1,11 @@
 import { NUMEROS_DE_LABERINTO, type NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
 import {
   COLUMNAS,
-  escribirNumero,
   NOMBRE_DE_COLUMNA,
   type HojaDeLaberintos as Hoja,
 } from '../../practica/laberintos/guion'
 import { Marca } from '../../ui/Marca'
+import { escribirNumero } from '../../ui/textos'
 
 type Valor = number | 'suspendido' | null
 

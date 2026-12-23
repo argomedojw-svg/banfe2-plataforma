@@ -43,7 +43,7 @@ Estructura del JSON: `grupos[]` (11) con `edad`, `escolaridad` (null en menores 
 
 ## Motor de calificación
 
-TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Las pantallas importan solo de `src/motor/index.ts`: `calificar()` devuelve el resultado, los avisos y las decisiones pendientes; `cadenaDe()`, de dónde sale cada número. Las reglas del modo detallado van en `src/motor/subpruebas/`, una por subprueba (hechas: laberintos, señalamiento, restas y suma, clasificación de cartas, juego de cartas y metamemoria).
+TypeScript puro en `src/motor/`, sin interfaz, y con pruebas antes que cualquier pantalla. Las pantallas importan solo de `src/motor/index.ts`: `calificar()` devuelve el resultado, los avisos y las decisiones pendientes; `cadenaDe()`, de dónde sale cada número. Las reglas del modo detallado van en `src/motor/subpruebas/`, una por subprueba.
 
 1. **Grupo** según edad y, desde los 16 años, escolaridad. La edad se calcula en años cumplidos a la fecha de evaluación.
 2. **Codificar** cada variable de `codificadas` con la tabla A.
@@ -114,16 +114,25 @@ Impide valores imposibles y avisa de los improbables. Los tiempos se aceptan en 
 
 ## Aprender y Practicar
 
-Laberintos y Cartas fueron la muestra. El usuario aprobó el formato: las otras 13 siguen el mismo molde.
+Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demás siguen el mismo molde.
 
-- **Citas literales, solo en `src/contenido/citas/`.** Una prueba las busca en el Word, dentro de su sección, y anota su huella en `pruebas/citas-comprobadas.json`. En Vercel no está `material/`: allí se compara la huella. Al agregar o corregir una cita, con el Word presente: `APUNTAR_CITAS=1 npm test`.
-- **Ficha** (`src/contenido/fichas/`): bloques con fuente o con «nota didáctica». Uno sin ninguna de las dos no compila.
-- **Reglas** (`src/contenido/reglas.ts`): cada una con qué hacer, cómo se falla, su cita y la pantalla de la ficha que la explica. Los errores se guardan por regla, y de ahí sale lo que se propone repetir.
-- **Huecos** (`src/contenido/silencios.ts`): lo que el manual no indica. En la práctica guiada, la respuesta correcta es esa, y se pregunta si se quiere una nota didáctica. No la escribas sin que la pidan.
-- **Casos** (`src/practica/<subprueba>/`): se escriben una vez. `casos.ts` dice qué hace la persona; `guion.ts` lo convierte en pasos; `comparar.ts` coteja el reto. La clave la calcula el motor, y hay una prueba por ejemplo. Demostración, práctica guiada y reto son tres formas de recorrer los mismos pasos.
-- Cada pantalla con una persona ficticia lleva el rótulo «Ejemplo simulado».
-- La comparación del reto señala todas las reglas que falló cada fila. Nada de «salió bien» si hubo un fallo de esa regla.
-- **Láminas:** solo en Aprender y Practicar, nunca como estímulo de Aplicar. El archivo se llama `lamina-N.svg` y se publica en `/laminas/`. Agrega cada una a `RUTAS` en `scripts/comprobar-acceso.mjs`.
+**Contenido** (`src/contenido/`), un archivo por subprueba en cada carpeta y un `index.ts` que los reúne:
+- `citas/`: el único lugar con texto literal. Una prueba busca cada cita en el Word, dentro de su sección, y anota su huella en `pruebas/citas-comprobadas.json`. En Vercel no está `material/`: allí se compara la huella. Al agregar o corregir una cita, con el Word presente: `APUNTAR_CITAS=1 npm test`.
+- `fichas/`: bloques con fuente o con «nota didáctica». Uno sin ninguna de las dos no compila.
+- `reglas/`: cada una con qué hacer, cómo se falla, su cita y la pantalla de la ficha que la explica. Los errores se guardan por regla, y de ahí sale lo que se propone repetir.
+- `silencios/`: lo que el manual no indica, qué hace entonces la aplicación y una nota didáctica con la salida razonada. En la práctica guiada la respuesta correcta es «el manual no lo indica». El usuario pidió escribir todas las notas: ninguna situación nueva entra sin la suya. Las lecturas derivadas se rotulan así.
+
+**Casos** (`src/practica/<subprueba>/`): se escriben una vez.
+- `casos.ts` dice qué hace la persona; `guion.ts` lo convierte en pasos con `abrirGuion`; `reto.ts` lo reproduce con cronómetro y sin ayudas; `mesa.ts`, la preparación. `index.ts` los une en una `Definicion`. Demostración, práctica guiada y reto son tres formas de recorrer los mismos pasos.
+- La clave la calcula el motor. `pruebas/retos.test.ts` comprueba que un registro perfecto sale sin diferencias y que cada error previsible recibe su explicación: agrega ahí una línea por subprueba.
+- Los totales del reto se califican sobre la hoja de quien practica: un fallo al anotar no se cobra otra vez al sumar.
+- Cada escena trae su mesa y su hoja. `mesa: null` significa que ya no hay nada que mirar: la hoja ocupa todo el ancho.
+- La persona ficticia tiene edad y escolaridad con baremo, y ninguna repite nombre. Lleva siempre el rótulo «Ejemplo simulado».
+- La comparación señala todas las reglas que falló cada fila. Nada de «salió bien» si hubo un fallo de esa regla.
+
+**Pantallas** (`src/pantallas/subpruebas/`): `crearTaller(DEFINICION, { Mesa, Hoja })`. La mesa es lo que ve el evaluador; la hoja, el protocolo. Los dibujos de las fichas van en `src/pantallas/aprender/figuras/`, un archivo por subprueba.
+- **Láminas:** solo en Aprender y Practicar, nunca como estímulo de Aplicar. El archivo se llama `lamina-N` y se publica en `/laminas/`. Agrega cada una a `RUTAS` en `scripts/comprobar-acceso.mjs`.
+- Lo que se dibuja encima de una lámina va dentro de `.sobre-lamina`: el papel sigue blanco en modo oscuro.
 - Los signos van sobre una letra o una casilla, nunca sobre una frase: la tapan.
 
 ## Diseño: dirección A, «Protocolo»
@@ -160,7 +169,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
   `git config author.name argomedojw-svg` y `git config author.email 307681131+argomedojw-svg@users.noreply.github.com`
 - Antes de cada push se ejecuta sola la revisión de `scripts/revisar-antes-de-subir.mjs` (`npm install` la activa). No la saltes con `--no-verify`.
 - Vercel: **Vercel Authentication** con alcance **All Deployments**. *Standard Protection* no basta, porque deja abierta la producción. Sin enlaces compartidos ni excepciones. Si la opción desaparece, detente y avisa.
-- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Mira la portada, los baremos (`/datos/baremos.js`) y una lámina (`/laminas/lamina-2.svg`), que por eso se compilan con nombre fijo.
+- En cada publicación comprueba con `npm run acceso`, sin sesión iniciada, que la página principal y un archivo interno piden inicio de sesión, en producción y en vista previa. Mira la portada, los baremos (`/datos/baremos.js`) y las láminas (`/laminas/`), que por eso se compilan con nombre fijo.
 - Vercel guarda además el código, con los baremos, y lo muestra en `/_src`. Por defecto solo lo abre quien inicia sesión como miembro del equipo. Desde una sesión en la nube no se puede comprobar: lo mira el usuario en una ventana de incógnito.
 - `noindex` en la cabecera y en la página. No uses `robots.txt` para bloquear: impediría que los buscadores lean el `noindex`.
 

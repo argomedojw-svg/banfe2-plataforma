@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { escribirLamina2 } from '../src/contenido/laminas/cartas'
 import { CON_FICHA, FICHAS, pantallaDe, subpruebaDe } from '../src/contenido/fichas'
-import { REGLAS, reglasDe } from '../src/contenido/reglas'
+import { REGLAS, reglasDe, subpruebaDeRegla, type IdRegla } from '../src/contenido/reglas'
 import { SILENCIOS } from '../src/contenido/silencios'
 import type { Bloque } from '../src/contenido/tipos'
-import { DATOS, VARIABLES, type Variable } from '../src/motor'
-import { CASOS_DE_CARTAS } from '../src/practica/cartas/casos'
-import { CASOS_DE_LABERINTOS } from '../src/practica/laberintos/casos'
+import { DATOS } from '../src/motor'
+import { PRACTICAS } from '../src/practica'
+import { grupoDe } from '../src/practica/codigos'
 
 const bloquesDe = (id: (typeof CON_FICHA)[number]): Bloque[] =>
   FICHAS[id].pantallas.flatMap(({ bloques, detalle }) => [...bloques, ...(detalle?.bloques ?? [])])
@@ -32,52 +32,57 @@ describe('fichas', () => {
   })
 
   it('cada regla lleva a una pantalla que existe', () => {
-    for (const { subprueba, pantalla } of Object.values(REGLAS)) {
-      expect(pantallaDe(subprueba, pantalla), `${subprueba}/${pantalla}`).toBeDefined()
+    for (const regla of Object.keys(REGLAS) as IdRegla[]) {
+      expect(CON_FICHA).toContain(subpruebaDeRegla(regla))
+      expect(pantallaDe(subpruebaDeRegla(regla), REGLAS[regla].pantalla), regla).toBeDefined()
     }
-    for (const id of CON_FICHA) expect(reglasDe(id).length).toBeGreaterThan(10)
+    for (const id of CON_FICHA) expect(reglasDe(id).length, id).toBeGreaterThan(5)
   })
 
   it('cada hueco del manual se muestra en alguna ficha o en algún caso', () => {
-    const mostrados = new Set(
-      CON_FICHA.flatMap(bloquesDe).flatMap((bloque) =>
-        bloque.tipo === 'silencio' ? [bloque.silencio as string] : [],
-      ),
+    const enFichas = CON_FICHA.flatMap(bloquesDe).flatMap((bloque) =>
+      bloque.tipo === 'silencio' ? [bloque.silencio] : [],
     )
-    // Este solo aparece al suspender, en la práctica.
-    mostrados.add('cartas.ultima')
-    expect([...mostrados].sort()).toEqual(Object.keys(SILENCIOS).sort())
+    const enCasos = Object.values(PRACTICAS).flatMap(({ casos, guion }) =>
+      casos
+        .flatMap(({ id }) => guion(id))
+        .flatMap(({ razones }) => razones)
+        .flatMap((razon) => ('silencio' in razon ? [razon.silencio] : [])),
+    )
+    expect([...new Set([...enFichas, ...enCasos])].sort()).toEqual(Object.keys(SILENCIOS).sort())
   })
 
   it('cada ejemplo resuelto es un caso que existe, y cada subprueba tiene tres', () => {
-    const casos = { laberintos: CASOS_DE_LABERINTOS, cartas: CASOS_DE_CARTAS }
     for (const id of CON_FICHA) {
-      expect(casos[id].map(({ dificultad }) => dificultad)).toEqual([
+      const { casos } = PRACTICAS[id]
+      expect(casos.map(({ dificultad }) => dificultad)).toEqual([
         'Sin complicaciones',
         'Errores típicos',
         'Decisión difícil',
       ])
       for (const bloque of bloquesDe(id)) {
         if (bloque.tipo === 'ejemplo') {
-          expect(casos[id].map((caso) => caso.id as string)).toContain(bloque.caso)
+          expect(casos.map((caso) => caso.id)).toContain(bloque.caso)
         }
       }
     }
   })
 
-  it('las dos subpruebas están en los once grupos, como dice la ficha', () => {
+  it('ninguna persona hace una subprueba que no corresponde a su grupo', () => {
+    const nombres = new Set<string>()
     for (const id of CON_FICHA) {
       const variables = subpruebaDe(id).tareas.flatMap(({ puntuaciones }) =>
         puntuaciones.map(({ variable }) => variable),
       )
-      for (const { sumandos } of DATOS.grupos) {
-        const suyas = Object.values(sumandos).flatMap((area) => [
+      for (const { persona } of PRACTICAS[id].casos) {
+        const suyas = Object.values(grupoDe(persona).sumandos).flatMap((area) => [
           ...area.codificadas,
           ...area.naturales_directas,
         ])
-        expect(suyas).toEqual(expect.arrayContaining(variables))
+        expect(suyas.some((variable) => variables.includes(variable)), persona.nombre).toBe(true)
+        expect(nombres.has(persona.nombre), `${persona.nombre} se repite`).toBe(false)
+        nombres.add(persona.nombre)
       }
-      expect(variables.every((variable: Variable) => VARIABLES[variable])).toBe(true)
     }
   })
 

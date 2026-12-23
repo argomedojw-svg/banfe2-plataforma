@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { NUMEROS_DE_LABERINTO, type NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
-import { calificarLaberintos, redondear } from '../../motor'
+import { calificarLaberintos } from '../../motor'
+import { buscarCaso } from '../../practica/casos'
+import { valoresDeResumen } from '../../practica/codigos'
 import {
   avanceEn,
   CASOS_DE_LABERINTOS,
@@ -23,23 +25,22 @@ import {
   type FilaEnPapel,
   type HojaDeLaberintos as Hoja,
 } from '../../practica/laberintos/guion'
-import { escribirReloj } from '../../ui/textos'
 import { Hueco, Literal } from '../estudio/Citas'
 import { HojaDeLaberintos } from '../estudio/HojaDeLaberintos'
 import { Laberinto } from '../estudio/Laberinto'
-import { LaberintosTerminados } from '../estudio/montaje'
+import { LaberintosTerminados } from '../subpruebas/laberintos'
 import { Escenario } from './Escenario'
 import { FinDelReto, useReto } from './FinDelReto'
+import {
+  Contadores,
+  Cronometro,
+  DE_MAS,
+  TOLERANCIA,
+  useCronometro,
+  Velocidad,
+} from './Instrumentos'
 import { leerNumero } from './numeros'
 import { useRelojSimulado } from './reloj'
-
-const VELOCIDADES = [1, 2, 4] as const
-
-/** Segundos que se admiten de más o de menos al medir, a velocidad normal. */
-const TOLERANCIA = 2
-
-/** Cuánto espera la persona si nadie la detiene al cumplirse el límite. */
-const DE_MAS = 30
 
 type Filas = Partial<Record<NumeroDeLaberinto, FilaDelReto>>
 
@@ -51,11 +52,6 @@ const enPapel = ({ tiempo, suspendido, ...errores }: FilaDelReto): FilaEnPapel =
 function hojaCon(filas: Filas): Hoja {
   const anotadas = Object.entries(filas).map(([numero, fila]) => [numero, enPapel(fila)])
   return { ...HOJA_EN_BLANCO, filas: { ...HOJA_EN_BLANCO.filas, ...Object.fromEntries(anotadas) } }
-}
-
-interface Cronometro {
-  desde: number
-  hasta: number | null
 }
 
 /** Un laberinto en vivo: la línea avanza sola y hay que medir, contar y, si toca, suspender. */
@@ -77,7 +73,7 @@ function EnVivo({
   const { laberinto, puntos, largo, segundos } = recorrido
   const reloj = useRelojSimulado()
   const [empezo, setEmpezo] = useState(false)
-  const [cronometro, setCronometro] = useState<Cronometro | null>(null)
+  const cronometro = useCronometro(reloj)
   const [cuenta, setCuenta] = useState<Record<Columna, number>>({
     toca: 0,
     atraviesa: 0,
@@ -89,7 +85,7 @@ function EnVivo({
   const agotado = segundos === null && reloj.segundo >= limite + DE_MAS
   const parado = agotado || suspendido !== null
   const llego = segundos !== null && reloj.segundo >= segundos
-  const midiendo = cronometro !== null && cronometro.hasta === null
+  const { midiendo } = cronometro
   const puedeSeguir = empezo && (parado || (llego && !midiendo))
 
   // El botón de «Pasar al siguiente» desaparece: se sigue desde la instrucción nueva.
@@ -103,27 +99,21 @@ function EnVivo({
     if (agotado) pararTodo()
   }, [agotado])
 
-  const marcado = cronometro
-    ? Math.max(0, (cronometro.hasta ?? reloj.segundo) - cronometro.desde)
-    : 0
-
   function detener() {
-    if (!cronometro) return
-    setCronometro({ ...cronometro, hasta: reloj.ahora() })
+    cronometro.detener()
     if (llego) reloj.parar()
   }
 
   function suspender() {
-    const momento = reloj.ahora()
-    setSuspendido(momento)
-    if (midiendo) setCronometro({ ...cronometro, hasta: momento })
+    setSuspendido(reloj.ahora())
+    if (midiendo) cronometro.detener()
     reloj.parar()
   }
 
   const fila: FilaDelReto = {
     ...cuenta,
     tiempo: leerNumero(tiempo),
-    cronometro: cronometro && cronometro.hasta !== null ? marcado : null,
+    cronometro: cronometro.medido,
     suspendido,
   }
 
@@ -185,72 +175,25 @@ function EnVivo({
               {suspendido !== null && <p role="status">Laberinto suspendido.</p>}
             </>
           )}
-          <label className="velocidad menor">
-            Velocidad de la persona{' '}
-            <select
-              value={velocidad}
-              onChange={(evento) => {
-                const nueva = Number(evento.target.value)
-                alCambiarVelocidad(nueva)
-                reloj.cambiarVelocidad(nueva)
-              }}
-            >
-              {VELOCIDADES.map((una) => (
-                <option key={una} value={una}>
-                  {una}×
-                </option>
-              ))}
-            </select>
-          </label>
+          <Velocidad
+            valor={velocidad}
+            alCambiar={(nueva) => {
+              alCambiarVelocidad(nueva)
+              reloj.cambiarVelocidad(nueva)
+            }}
+          />
         </div>
       }
       bajoHoja={
         <div className="instrumentos">
-          <div className="cuentas" role="group" aria-label="Errores de este laberinto">
-            {COLUMNAS.map((columna) => (
-              <div key={columna}>
-                <button
-                  type="button"
-                  className="sumar"
-                  onClick={() => setCuenta({ ...cuenta, [columna]: cuenta[columna] + 1 })}
-                >
-                  <span>{NOMBRE_DE_COLUMNA[columna]}</span>
-                  <strong className="anotado numero">{cuenta[columna]}</strong>
-                  <span className="solo-lector">, sumar uno</span>
-                </button>
-                <button
-                  type="button"
-                  className="boton boton-discreto"
-                  disabled={cuenta[columna] === 0}
-                  onClick={() => setCuenta({ ...cuenta, [columna]: cuenta[columna] - 1 })}
-                >
-                  Quitar uno
-                  <span className="solo-lector"> de {NOMBRE_DE_COLUMNA[columna]}</span>
-                </button>
-              </div>
-            ))}
-          </div>
-          <div className="cronometro">
-            <p className="reloj">
-              <span className="solo-lector">Tu cronómetro: </span>
-              {escribirReloj(Math.floor(marcado))}
-            </p>
-            {cronometro === null ? (
-              <button
-                type="button"
-                className="boton"
-                disabled={parado}
-                onClick={() => setCronometro({ desde: reloj.ahora(), hasta: null })}
-              >
-                Poner en marcha
-              </button>
-            ) : (
-              <button type="button" className="boton" disabled={!midiendo} onClick={detener}>
-                Detener
-              </button>
-            )}
-          </div>
-          <div className="cierre-de-laberinto">
+          <Contadores
+            rotulo="Errores de este laberinto"
+            cuenta={cuenta}
+            nombres={COLUMNAS.map((columna) => [columna, NOMBRE_DE_COLUMNA[columna]] as const)}
+            alCambiar={setCuenta}
+          />
+          <Cronometro cronometro={cronometro} parado={parado} alDetener={detener} />
+          <div className="cierre-de-acto">
             <label className="campo">
               <span>Tiempo, en segundos</span>
               <input
@@ -358,19 +301,13 @@ function Calificar({
   )
 }
 
-/** Los naturales que pueden pasar a la hoja de resumen. Dos si el promedio acaba en 0.5. */
-function tiempoDeResumen(promedio: number): number[] {
-  const redondo = redondear(promedio, null)
-  return redondo === null ? [Math.floor(promedio), Math.ceil(promedio)] : [redondo]
-}
-
 function consecuenciasDe(caso: CasoDeLaberintos, registro: RegistroDelReto) {
   const { atravesar, sinSalida, tiempo } = calificarLaberintos(
     caso.recorridos.map((recorrido) => filaDe(recorrido)),
   )!
   const { redondeo, promedio } = registro
   const suyo =
-    redondeo === 'medio' ? tiempoDeResumen(promedio ?? 0) : redondeo === null ? [] : [redondeo]
+    redondeo === 'medio' ? valoresDeResumen(promedio ?? 0) : redondeo === null ? [] : [redondeo]
   const lista = (valor: number | null) => (valor === null ? [] : [valor])
   return [
     {
@@ -389,7 +326,7 @@ function consecuenciasDe(caso: CasoDeLaberintos, registro: RegistroDelReto) {
       variable: 'laberintos_tiempo',
       rotulo: 'Tiempo promedio',
       tuyas: suyo,
-      correctas: tiempoDeResumen(tiempo),
+      correctas: valoresDeResumen(tiempo),
     },
   ] as const
 }
@@ -434,8 +371,9 @@ function Aplicacion({
 
 /** Una aplicación completa con cronómetro y sin ayudas. */
 export function RetoDeLaberintos({ id }: { id: string }) {
-  const { hecho, terminar, repetir } = useReto('laberintos', id)
-  const caso = CASOS_DE_LABERINTOS.find((uno) => uno.id === id)!
+  const { hecho: reto, terminar, repetir } = useReto('laberintos', id)
+  const hecho = reto?.subprueba === 'laberintos' ? reto : null
+  const caso = buscarCaso(CASOS_DE_LABERINTOS, id)
   if (!hecho) {
     return (
       <Aplicacion

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { esSubprueba, FICHAS, subpruebaDe } from '../../contenido/fichas'
-import { REGLAS } from '../../contenido/reglas'
+import { subpruebaDeRegla } from '../../contenido/reglas'
 import { useEstudio } from '../../estudio'
 import {
   NOMBRE_DE_NIVEL,
@@ -13,8 +13,8 @@ import { NIVELES, type Nivel } from '../../practica/tipos'
 import { Marca } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
-import { casosDe } from '../estudio/montaje'
 import { NoEncontrada } from '../Fallo'
+import { casosDe } from '../subpruebas'
 import { PorRepetir } from './PorRepetir'
 import './practicar.css'
 
@@ -29,7 +29,7 @@ export function PracticaDeSubprueba() {
   const estado = useEstudio()
   if (!esSubprueba(subprueba)) return <NoEncontrada />
   const { nombre } = subpruebaDe(subprueba)
-  const pendientes = porRepetir(estado).filter(({ regla }) => REGLAS[regla].subprueba === subprueba)
+  const pendientes = porRepetir(estado).filter(({ regla }) => subpruebaDeRegla(regla) === subprueba)
   const mesaLista = estado.intentos.some(
     (intento) => intento.nivel === 'mesa' && intento.subprueba === subprueba,
   )

@@ -1,6 +1,6 @@
 import type { NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
 import { calificarLaberintos, redondear, type FilaDeLaberinto, type Variable } from '../../motor'
-import { escribirReloj } from '../../ui/textos'
+import { escribirNumero, escribirReloj } from '../../ui/textos'
 import { codigoDe, grupoDe, nombrarGrupo } from '../codigos'
 import type { Decision, Dicho, Opcion, Paso, Razon } from '../tipos'
 import {
@@ -394,11 +394,6 @@ function decisionDelPromedio(filas: readonly FilaDeLaberinto[], limite: number):
         : []),
     ],
   }
-}
-
-/** Con punto decimal, como el manual. */
-export function escribirNumero(valor: number): string {
-  return String(Math.round(valor * 100) / 100)
 }
 
 function decisionDelRedondeo(promedio: number): Decision {

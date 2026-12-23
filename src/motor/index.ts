@@ -63,8 +63,35 @@ export {
   type CalificacionLaberintos,
   type FilaDeLaberinto,
 } from './subpruebas/laberintos'
+export {
+  calificarLista,
+  ENSAYOS_POR_LISTA,
+  LISTAS,
+  ordenar,
+  type CalificacionDeLista,
+  type NumeroDeLista,
+  type PalabraDicha,
+} from './subpruebas/ordenamiento'
+export {
+  calificarSenalamiento,
+  LAMINA_1,
+  sonContiguas,
+  type CalificacionSenalamiento,
+  type Figura,
+  type Senalamiento,
+} from './subpruebas/senalamiento'
+export {
+  calificarEnsayoVisoespacial,
+  calificarVisoespacial,
+  SECUENCIAS_VISOESPACIALES,
+  type CalificacionVisoespacial,
+  type EnsayoVisoespacial,
+  type FiguraSenalada,
+  type NivelVisoespacial,
+} from './subpruebas/visoespacial'
 export type { Columna, GrupoNormativo, Nivel } from './tipos'
 export {
+  esOrdenamiento,
   esVariable,
   limiteDeTiempo,
   LISTA_DE_VARIABLES,

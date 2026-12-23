@@ -16,15 +16,15 @@ import { rutaDeRepaso } from '../estudio/rutas'
  * El reto terminado va en la dirección: al volver de una ficha o de un repaso, la comparación
  * sigue ahí.
  */
-export function useReto<S extends IdSubprueba>(subprueba: S, caso: string) {
+export function useReto(subprueba: IdSubprueba, caso: string) {
   const [parametros, setParametros] = useSearchParams()
   const { intentos } = useEstudio()
   const buscado = parametros.get('intento')
   const intento = intentos.find(({ id }) => id === buscado)
   const reto = intento?.caso === caso ? intento.reto : undefined
   return {
-    hecho: reto?.subprueba === subprueba ? (reto as Extract<RetoHecho, { subprueba: S }>) : null,
-    terminar(nuevo: Extract<RetoHecho, { subprueba: S }>, comparacion: Comparacion) {
+    hecho: reto?.subprueba === subprueba ? reto : null,
+    terminar(nuevo: RetoHecho, comparacion: Comparacion) {
       const id = crypto.randomUUID()
       estudio.anotar({
         id,

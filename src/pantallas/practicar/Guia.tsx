@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { REGLAS, type IdRegla } from '../../contenido/reglas'
+import { REGLAS, subpruebaDeRegla, type IdRegla } from '../../contenido/reglas'
 import {
   FILA_VACIA,
   reglasDelRenglon,
@@ -8,8 +8,7 @@ import {
   type FilaDeMarcas,
   type Respuesta,
 } from '../../practica/cartas/marcas'
-import { reglasDeDecision } from '../../practica/repaso'
-import type { Decision, Elegidas, Opcion } from '../../practica/tipos'
+import { reglasDeDecision, type Decision, type Elegidas, type Opcion } from '../../practica/tipos'
 import { Marca } from '../../ui/Marca'
 import { CitaPlegada } from '../estudio/Citas'
 import type { Montaje } from '../estudio/montaje'
@@ -158,7 +157,7 @@ function Corregido({ correccion: { bien, puntos } }: { correccion: Correccion })
                 {!bien && (
                   <p className="menor">
                     <Link
-                      to={`/aprender/${REGLAS[regla].subprueba}/${REGLAS[regla].pantalla}`}
+                      to={`/aprender/${subpruebaDeRegla(regla)}/${REGLAS[regla].pantalla}`}
                     >
                       Repasar en la ficha: {REGLAS[regla].nombre.toLowerCase()}
                     </Link>
@@ -182,10 +181,8 @@ function corregirCifra(
   if (valor === null) return { bien: false, puntos: [{ regla: null, texto: 'Escribe un número.' }] }
   if (Math.abs(valor - correcto) < CERCA) return { bien: true, puntos: [{ regla, texto: porque }] }
   const trampa = trampas.find((una) => Math.abs(una.valor - valor) < CERCA)
-  return {
-    bien: false,
-    puntos: [{ regla, texto: trampa?.porque ?? 'Ese no es el resultado. Revisa la hoja y prueba otra vez.' }],
-  }
+  const texto = trampa?.porque ?? 'Ese no es el resultado. Revisa la hoja y prueba otra vez.'
+  return { bien: false, puntos: [{ regla: trampa?.regla ?? regla, texto }] }
 }
 
 /** Tú decides y la corrección llega enseguida, con la regla del manual. */

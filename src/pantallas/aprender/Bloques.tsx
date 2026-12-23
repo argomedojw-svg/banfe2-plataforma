@@ -16,14 +16,23 @@ import {
 } from '../../motor'
 import { useEstudio } from '../../estudio'
 import { historialDe } from '../../estudio/progreso'
-import { contar } from '../../ui/textos'
+import { conMinuscula, contar } from '../../ui/textos'
 import { CitaPlegada, DeDonde, Hueco, Literal } from '../estudio/Citas'
 import { EjemploResuelto } from './EjemploResuelto'
-import { Figura } from './Figuras'
+import { Figura } from './figuras'
+
+/** Con el nombre de su tarea, si la subprueba tiene varias: «Lista 1: n.º de ensayo». */
+const puntuacionesDe = (subprueba: IdSubprueba) =>
+  subpruebaDe(subprueba).tareas.flatMap(({ nombre, puntuaciones }) =>
+    puntuaciones.map(({ variable, rotulo }) => ({
+      variable,
+      rotulo: nombre ? `${nombre}: ${conMinuscula(rotulo)}` : rotulo,
+    })),
+  )
 
 /** Qué puntuación de la subprueba va a cada área de la hoja de resumen. */
 function Areas({ subprueba }: { subprueba: IdSubprueba }) {
-  const puntuaciones = subpruebaDe(subprueba).tareas.flatMap((tarea) => tarea.puntuaciones)
+  const puntuaciones = puntuacionesDe(subprueba)
   const areas: { nombre: string; secciones: readonly Seccion[] }[] = [
     { nombre: 'Orbitomedial', secciones: ['OM'] },
     { nombre: 'Prefrontal anterior', secciones: ['PFA'] },
@@ -63,10 +72,8 @@ function Areas({ subprueba }: { subprueba: IdSubprueba }) {
   )
 }
 
-function rotuloDe(subprueba: IdSubprueba, variable: Variable): string {
-  const puntuaciones = subpruebaDe(subprueba).tareas.flatMap((tarea) => tarea.puntuaciones)
-  return puntuaciones.find((una) => una.variable === variable)?.rotulo ?? variable
-}
+const rotuloDe = (subprueba: IdSubprueba, variable: Variable): string =>
+  puntuacionesDe(subprueba).find((una) => una.variable === variable)?.rotulo ?? variable
 
 /** Los rangos de la tabla A en los once grupos, para ver cuánto pesa la edad. */
 function Codigos({
@@ -79,10 +86,16 @@ function Codigos({
   return (
     <>
       {variables.map((variable) => (
-        <div key={variable} className="tabla-ancha" tabIndex={0} role="region" aria-label={`Códigos de ${rotuloDe(subprueba, variable)}`}>
+        <div
+          key={variable}
+          className="tabla-ancha"
+          tabIndex={0}
+          role="region"
+          aria-label={`Códigos. ${rotuloDe(subprueba, variable)}`}
+        >
           <table className="tabla-codigos">
             <caption>
-              {rotuloDe(subprueba, variable)}: del natural al código
+              {rotuloDe(subprueba, variable)}, del natural al código
             </caption>
             <thead>
               <tr>
@@ -127,7 +140,7 @@ function Reglas({ bloque }: { bloque: Extract<Bloque, { tipo: 'reglas' }> }) {
             <p>{hacer}</p>
             <p className="menor">
               <strong className="rotulo-de-bloque">Nota didáctica</strong> Se falla así:{' '}
-              {fallo.charAt(0).toLowerCase() + fallo.slice(1)}
+              {conMinuscula(fallo)}
             </p>
             <CitaPlegada cita={cita} />
             {fallos + aciertos > 0 && (

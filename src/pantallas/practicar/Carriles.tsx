@@ -2,7 +2,7 @@ import { CITAS } from '../../contenido/citas'
 import { REGLAS } from '../../contenido/reglas'
 import { escribirFuente } from '../../contenido/tipos'
 import type { Dicho, Paso, Razon } from '../../practica/tipos'
-import { CitaPlegada, Literal, PedirNota } from '../estudio/Citas'
+import { CitaPlegada, Literal, NotaDelHueco } from '../estudio/Citas'
 
 function LoQueDice({ dicho }: { dicho: Dicho | null }) {
   if (!dicho) return <p className="secundario">–</p>
@@ -14,6 +14,13 @@ function LoQueDice({ dicho }: { dicho: Dicho | null }) {
         <>
           <p>«{dicho.texto}»</p>
           <p className="nota">Ejemplo: el manual no da las palabras.</p>
+        </>
+      )
+    case 'impreso':
+      return (
+        <>
+          <p>«{dicho.texto}»</p>
+          <p className="nota">Impreso. {escribirFuente(dicho.fuente)}</p>
         </>
       )
     case 'literal':
@@ -38,7 +45,8 @@ export function Porque({ razon }: { razon: Razon }) {
         {razon.texto}
       </p>
       {'regla' in razon && <CitaPlegada cita={REGLAS[razon.regla].cita} />}
-      {'silencio' in razon && <PedirNota silencio={razon.silencio} />}
+      {'cita' in razon && <CitaPlegada cita={razon.cita} />}
+      {'silencio' in razon && <NotaDelHueco silencio={razon.silencio} />}
     </li>
   )
 }

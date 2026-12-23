@@ -1,9 +1,10 @@
 import type { NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
 import { calificarLaberintos, redondear, type FilaDeLaberinto } from '../../motor'
-import { escribirReloj } from '../../ui/textos'
+import { escribirNumero, escribirReloj } from '../../ui/textos'
+import { cotejarCronometro, cotejarLimite, cotejarSegundos, vacio } from '../reto'
 import { Cotejo, type Comparacion } from '../tipos'
 import { filaDe, limiteDe, type CasoDeLaberintos, type Recorrido } from './casos'
-import { COLUMNAS, escribirNumero, NOMBRE_DE_COLUMNA, type Columna } from './guion'
+import { COLUMNAS, NOMBRE_DE_COLUMNA, type Columna } from './guion'
 
 /** Lo que quien practica dejó anotado de un laberinto en el reto. */
 export interface FilaDelReto {
@@ -39,8 +40,6 @@ const PORQUE_DE_COLUMNA: Record<Columna, string> = {
   sinSalida: 'Se cuenta solo si recorre más de la mitad del camino, llegue o no a la pared.',
 }
 
-const vacio = (valor: number | null) => (valor === null ? 'en blanco' : escribirNumero(valor))
-
 function cotejarFila(
   cotejo: Cotejo,
   recorrido: Recorrido,
@@ -49,55 +48,27 @@ function cotejarFila(
   tolerancia: number,
 ) {
   const donde = `Laberinto ${recorrido.laberinto}`
-  const { segundos } = recorrido
-  const suspendido = suya.suspendido
-  const debida = segundos === null ? 'Suspender' : 'No suspender'
-
-  if (segundos === null) {
-    const adelanto = suspendido === null ? 0 : limite - suspendido
-    cotejo.comparar({
-      regla: 'laberintos.limite',
+  const { segundos: termina } = recorrido
+  const { cronometro, suspendido, tiempo: escrito } = suya
+  const termino = cotejarLimite(cotejo, {
+    donde,
+    termina,
+    limite,
+    suspendido,
+    tolerancia,
+    regla: 'laberintos.limite',
+    porque: `Con esta edad, el límite es ${escribirReloj(limite)} por laberinto.`,
+  })
+  if (termino && termina !== null) {
+    cotejarCronometro(cotejo, {
       donde,
-      tuyo:
-        suspendido === null
-          ? 'No lo suspendiste'
-          : Math.abs(adelanto) <= tolerancia
-            ? debida
-            : `Lo suspendiste a los ${escribirReloj(suspendido)}`,
-      correcto: debida,
-      porque: `Con esta edad, el límite es ${escribirReloj(limite)} por laberinto.`,
+      termina,
+      cronometro,
+      tolerancia,
+      regla: 'laberintos.cronometro',
+      porque: 'Se pone en marcha al decir «Comience» y se detiene cuando llega a la «S».',
     })
-  } else if (suspendido !== null) {
-    cotejo.mal({
-      regla: 'laberintos.limite',
-      donde,
-      tuyo: `Lo suspendiste a los ${escribirReloj(suspendido)}`,
-      correcto: `Lo resolvió en ${escribirReloj(segundos)}`,
-      porque: `Con esta edad, el límite es ${escribirReloj(limite)} por laberinto.`,
-    })
-  } else {
-    const marca = suya.cronometro
-    if (marca !== null && Math.abs(marca - segundos) <= tolerancia) cotejo.bien('laberintos.cronometro')
-    else {
-      cotejo.mal({
-        regla: 'laberintos.cronometro',
-        donde,
-        tuyo: marca === null ? 'Sin medir' : escribirReloj(marca),
-        correcto: escribirReloj(segundos),
-        porque: 'Se pone en marcha al decir «Comience» y se detiene cuando llega a la «S».',
-      })
-    }
-    // Se compara con su propio cronómetro: medir mal y convertir mal son errores distintos.
-    if (marca !== null && (marca >= 60 || suya.tiempo === null || Math.abs(suya.tiempo - marca) > 1)) {
-      const convertido = suya.tiempo !== null && Math.abs(suya.tiempo - marca) <= 1
-      cotejo.comparar({
-        regla: 'laberintos.segundos',
-        donde,
-        tuyo: convertido ? 'Bien convertido' : vacio(suya.tiempo),
-        correcto: convertido ? 'Bien convertido' : `${Math.round(marca)}`,
-        porque: `Tu cronómetro marcaba ${escribirReloj(marca)}, que son ${Math.round(marca)} segundos.`,
-      })
-    }
+    cotejarSegundos(cotejo, { donde, regla: 'laberintos.segundos', marca: cronometro, escrito })
   }
 
   const correcta = filaDe(recorrido, suspendido ?? Infinity)

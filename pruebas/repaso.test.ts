@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { REGLAS, type IdRegla } from '../src/contenido/reglas'
+import { REGLAS, subpruebaDeRegla, type IdRegla } from '../src/contenido/reglas'
+import { PRACTICAS } from '../src/practica'
 import { CASOS_DE_CARTAS } from '../src/practica/cartas/casos'
 import { elegidasPorDefecto, guionDeCartas } from '../src/practica/cartas/guion'
-import { MESAS } from '../src/practica/mesas'
 import { paradasDe, repartir } from '../src/practica/repaso'
 
 const TODAS = Object.keys(REGLAS) as IdRegla[]
-const DE_LA_MESA = Object.values(MESAS).map(({ regla }) => regla)
+const DE_LA_MESA = Object.values(PRACTICAS).map(({ mesa }) => mesa.regla)
 
 describe('repaso de una regla', () => {
   it.each(TODAS.filter((regla) => !DE_LA_MESA.includes(regla)))(
@@ -14,7 +14,7 @@ describe('repaso de una regla', () => {
     (regla) => {
       const paradas = paradasDe(regla)
       expect(paradas.length).toBeGreaterThan(0)
-      expect(paradas.every(({ subprueba }) => subprueba === REGLAS[regla].subprueba)).toBe(true)
+      expect(paradas.every(({ subprueba }) => subprueba === subpruebaDeRegla(regla))).toBe(true)
       expect(paradas.every(({ decisiones }) => decisiones.length > 0)).toBe(true)
     },
   )
@@ -42,7 +42,7 @@ describe('repaso de una regla', () => {
 })
 
 describe('preparar la mesa', () => {
-  it.each(Object.entries(MESAS))('%s: hay qué poner, qué dejar fuera y un solo lugar', (_, mesa) => {
+  it.each(Object.entries(PRACTICAS))('%s: hay qué poner, qué dejar fuera y un solo lugar', (_, { mesa }) => {
     expect(mesa.objetos.some(({ va }) => va)).toBe(true)
     expect(mesa.objetos.some(({ va }) => !va)).toBe(true)
     expect(mesa.lugar.opciones.filter(({ correcta }) => correcta)).toHaveLength(1)

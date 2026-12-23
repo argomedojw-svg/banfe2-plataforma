@@ -1,0 +1,377 @@
+/*
+ * La mesa y la hoja de cada subprueba. En la mesa, lo que hace la persona va en gris grafito y lo
+ * que hace el evaluador, en azul: el mismo de lo que anota.
+ */
+
+.lamina-1 {
+  position: relative;
+  container-type: inline-size;
+}
+
+.lamina-1 > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lamina-1 > ul {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(5, 1fr) / repeat(5, 1fr);
+}
+
+.lamina-1 li {
+  position: relative;
+  min-width: 0;
+}
+
+/* Cabe entera en el lienzo: su ancho sale del alto disponible. */
+.lienzo .lamina-1 {
+  width: min(100%, calc((var(--alto-lienzo) - 2rem) * 1620 / 1171));
+  margin-inline: auto;
+}
+
+.senalando {
+  --dedo: #56616a;
+
+  display: grid;
+  gap: 0.75rem;
+}
+
+.senalando[data-de='evaluador'] .lamina-1 {
+  --dedo: var(--anotado);
+}
+
+.dedo {
+  position: absolute;
+  inset: 4%;
+  border: 0.1875rem solid var(--dedo);
+  border-radius: 50%;
+}
+
+.dedo b {
+  position: absolute;
+  top: -0.25rem;
+  left: -0.25rem;
+  min-width: 1.7em;
+  padding: 0 0.35em;
+  border-radius: 0.85em;
+  background: var(--dedo);
+  color: var(--casilla);
+  font-size: clamp(0.75rem, 3cqi, 0.875rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.contiguas .lamina-1 {
+  --dedo: var(--impreso);
+}
+
+.es-contigua {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--anotado) 18%, transparent);
+}
+
+.se-oye {
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dedo:has(b),
+  .palabras-dichas > li {
+    animation: aparecer 160ms calc(var(--turno) * 380ms) ease-out backwards;
+  }
+}
+
+/* ---------- Señalamiento: la lámina del protocolo, con sus números ---------- */
+
+.lamina-numerada {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+/* Con su pie, llega hasta donde llega la mesa. */
+.hoja-senalamiento {
+  width: min(100%, calc((var(--alto-lienzo, 60rem) - 4.5rem) * 1620 / 1171));
+}
+
+.lamina-numerada .lamina-1 {
+  width: 100%;
+  border: 1px solid var(--linea);
+}
+
+.lamina-numerada li b {
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  padding: 0 0.25rem;
+  background: var(--casilla);
+  font-size: clamp(0.75rem, 3.2cqi, 1.125rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.lamina-numerada button:not(.boton) {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 1px solid var(--filete);
+  background: transparent;
+}
+
+.lamina-numerada button:not(.boton):hover {
+  border: 2px solid var(--anotado);
+}
+
+/* ---------- El pie de las hojas ---------- */
+
+/* Cada casilla pisa el borde de la vecina: los filetes salen simples aunque la fila se parta. */
+.pie-de-hoja {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 1px 1px 0;
+}
+
+.pie-de-hoja > div {
+  display: grid;
+  flex: 1 1 5.25rem;
+  align-content: space-between;
+  margin: 0 -1px -1px 0;
+  padding: 0.25rem 0.4375rem 0.375rem;
+  border: 1px solid var(--linea);
+  background: var(--casilla);
+}
+
+.pie-de-hoja dt {
+  font-size: var(--nota);
+  font-weight: 600;
+  font-stretch: 80%;
+  line-height: 1.25;
+}
+
+.pie-de-hoja dd {
+  min-height: 1.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75rem;
+}
+
+.hoja {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ---------- Listas con varios ensayos ---------- */
+
+.tablas-de-ensayos {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.grupo-de-ensayos {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.tabla-de-ensayos {
+  width: 100%;
+  background: var(--casilla);
+  table-layout: fixed;
+}
+
+.tabla-de-ensayos caption,
+.titulo-de-lista {
+  padding-bottom: 0.375rem;
+  font-weight: 700;
+  font-stretch: 92%;
+  text-align: start;
+}
+
+/* La raya con la que se cruza en el papel lo que no se aplica. */
+.lista-tachada {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--anotado);
+  font-weight: 600;
+}
+
+.lista-tachada::after {
+  content: '';
+  flex: 1;
+  height: 0.125rem;
+  background: currentcolor;
+}
+
+.tabla-de-ensayos th,
+.tabla-de-ensayos td {
+  height: 2.375rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--linea);
+  text-align: center;
+}
+
+.tabla-de-ensayos thead :is(th, td) {
+  height: 1.75rem;
+  font-size: var(--nota);
+}
+
+/* La primera fila fija los anchos. */
+.tabla-de-ensayos thead td {
+  width: 8.5rem;
+  color: var(--secundario);
+  text-align: end;
+}
+
+.tabla-de-ensayos tbody th {
+  font-weight: 500;
+}
+
+.tabla-de-ensayos tbody th > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tabla-de-ensayos small {
+  color: var(--secundario);
+  font-size: var(--nota);
+}
+
+.tabla-de-ensayos tbody td.anotado {
+  font-weight: 650;
+}
+
+.tabla-de-ensayos [aria-current],
+.tabla-de-ensayos [data-abierta] {
+  background: var(--tinte);
+}
+
+/* Al dictado no hay tiempo de apuntar: se acierta pulsando en cualquier sitio de la fila. */
+.tabla-de-ensayos tr:has(button) {
+  position: relative;
+}
+
+.tabla-de-ensayos tr:has(button):hover {
+  background: var(--tinte);
+}
+
+.tabla-de-ensayos button {
+  width: 100%;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+}
+
+.tabla-de-ensayos button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tabla-de-ensayos button:focus-visible {
+  outline: none;
+}
+
+.tabla-de-ensayos button:focus-visible::after {
+  outline: 2px solid var(--anotado);
+  outline-offset: -2px;
+}
+
+.tres-listas {
+  --ancho-de-lista: 9.5rem;
+}
+
+/* Todas a la vez, en menos alto: ya no se escribe en ellas, se leen. */
+.tablas-de-ensayos[data-todas] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ancho-de-lista, 24rem)), 1fr));
+  gap: 1.25rem 1.5rem;
+}
+
+.tablas-de-ensayos[data-todas] :is(th, td) {
+  height: 1.625rem;
+}
+
+.tablas-de-ensayos[data-todas] tbody {
+  font-size: var(--menor);
+}
+
+/* Con dos ensayos, un nivel ocupa la mitad que una lista de cinco. */
+.hoja-visoespacial {
+  --ancho-de-lista: 17rem;
+}
+
+/* ---------- Lo que se oye ---------- */
+
+.oido {
+  display: grid;
+  gap: 1.75rem;
+  padding: 0.5rem 1rem;
+}
+
+.palabras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.375rem;
+  font-size: 1.25rem;
+  font-stretch: 92%;
+  line-height: 1.4;
+}
+
+.palabras-dichas {
+  font-size: 1.625rem;
+  font-weight: 650;
+}
+
+.aparte {
+  margin-top: 0.375rem;
+  font-size: 1.25rem;
+}
+
+.oido[data-al-paso] {
+  min-height: 6rem;
+  align-content: center;
+  justify-items: center;
+}
+
+.ultima-palabra {
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-stretch: 86%;
+  line-height: 1.15;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ultima-palabra {
+    animation: aparecer 120ms ease-out;
+  }
+}
+
+@media (max-width: 48rem) {
+  .lienzo .lamina-1,
+  .hoja-senalamiento {
+    width: 100%;
+  }
+
+
+  .oido {
+    padding-inline: 0.25rem;
+  }
+
+  .ultima-palabra {
+    font-size: 2rem;
+  }
+}

@@ -27,6 +27,15 @@
   gap: 1rem;
 }
 
+/* Recogida la mesa, la hoja se extiende. */
+.escenario[data-sin-mesa] > .lado {
+  grid-column: 1 / -1;
+}
+
+.escenario[data-sin-mesa] .protocolo {
+  padding-top: 0;
+}
+
 .mesa {
   display: grid;
   gap: 0.5rem;
@@ -366,7 +375,7 @@
 }
 
 .cronometro,
-.cierre-de-laberinto {
+.cierre-de-acto {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
@@ -418,7 +427,7 @@
 }
 
 .casillas .campo > span,
-.cierre-de-laberinto .campo > span {
+.cierre-de-acto .campo > span {
   font-size: var(--menor);
   font-weight: 600;
   font-stretch: 94%;
