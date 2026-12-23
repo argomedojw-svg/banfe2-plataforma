@@ -72,6 +72,10 @@ export function Ajustes() {
             No se sincronizan entre equipos, entre navegadores ni entre direcciones web distintas. La
             copia de seguridad es la única forma de llevarlas de un sitio a otro.
           </p>
+          <p>
+            Tu progreso en Aprender y Practicar también se queda en este navegador, en otro almacén.
+            No entra en la copia de seguridad.
+          </p>
           <p>{DONDE[ENTORNO]}</p>
           <p className="nota">
             {NOMBRE_ENTORNO[ENTORNO]} · versión {__VERSION_COMPILADA__}

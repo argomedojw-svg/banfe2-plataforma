@@ -16,6 +16,9 @@ import { NoEncontrada } from '../Fallo'
 import { VistaDeBloque } from './Bloques'
 import './aprender.css'
 
+/** El mismo corte que en `aprender.css`: el índice deja de ir al lado y queda encima. */
+const INDICE_ENCIMA = '(max-width: 60rem)'
+
 /** Las pantallas de la ficha: círculo en la que estás, diagonal en las leídas. */
 function Indice({ subprueba, actual }: { subprueba: IdSubprueba; actual: Pantalla }) {
   const { vistas } = useEstudio()
@@ -52,7 +55,7 @@ function Indice({ subprueba, actual }: { subprueba: IdSubprueba; actual: Pantall
   ))
   return (
     <nav className="indice-ficha" aria-label="Pantallas de la ficha">
-      <details open>
+      <details open={!matchMedia(INDICE_ENCIMA).matches}>
         <summary>
           Pantalla {pantallas.indexOf(actual) + 1} de {pantallas.length}
         </summary>

@@ -230,6 +230,19 @@ export function Repaso() {
   return <RepasoElegido key={regla} regla={regla} />
 }
 
+function NadaPorRepetir() {
+  return (
+    <Pagina titulo="Nada por repetir" antetitulo={<Link to="/practicar">Practicar</Link>}>
+      <p>No hay fallos pendientes. Lo que falles al practicar aparecerá aquí.</p>
+      <p className="botones enlaces">
+        <Link className="boton" to="/practicar">
+          Volver a Practicar
+        </Link>
+      </p>
+    </Pagina>
+  )
+}
+
 function RepasoElegido({ regla }: { regla: string | null }) {
   const estado = useEstudio()
   // Se fija al entrar: al acertar, la regla sale de la lista y no debe desaparecer de aquí.
@@ -239,7 +252,7 @@ function RepasoElegido({ regla }: { regla: string | null }) {
     ),
   )
   const [primera] = reglas
-  if (!primera) return <NoEncontrada />
+  if (!primera) return regla ? <NoEncontrada /> : <NadaPorRepetir />
   return (
     <Pagina
       titulo={reglas.length === 1 ? REGLAS[primera].nombre : 'Lo que falló'}

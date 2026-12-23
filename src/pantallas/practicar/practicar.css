@@ -263,6 +263,12 @@
   gap: 0.375rem;
 }
 
+/* Altos como para acertar con el dedo: van pegados a la cita que se despliega. */
+.corregido a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
 .marcador {
   display: grid;
   gap: 1rem;

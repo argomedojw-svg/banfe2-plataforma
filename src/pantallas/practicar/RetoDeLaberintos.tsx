@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { NUMEROS_DE_LABERINTO, type NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
 import { calificarLaberintos, redondear } from '../../motor'
 import {
@@ -92,6 +92,12 @@ function EnVivo({
   const midiendo = cronometro !== null && cronometro.hasta === null
   const puedeSeguir = empezo && (parado || (llego && !midiendo))
 
+  // El botón de «Pasar al siguiente» desaparece: se sigue desde la instrucción nueva.
+  const instruccion = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (laberinto > 1) instruccion.current?.focus({ preventScroll: true })
+  }, [laberinto])
+
   const pararTodo = useEffectEvent(() => reloj.parar())
   useEffect(() => {
     if (agotado) pararTodo()
@@ -142,7 +148,7 @@ function EnVivo({
         <HojaDeLaberintos hoja={hojaCon({ ...filas, [laberinto]: fila })} actual={laberinto} />
       }
       bajoMesa={
-        <div className="instruccion">
+        <div ref={instruccion} tabIndex={-1} className="instruccion">
           {!empezo ? (
             <>
               <p>
@@ -225,7 +231,8 @@ function EnVivo({
             ))}
           </div>
           <div className="cronometro">
-            <p className="reloj" aria-label="Tu cronómetro">
+            <p className="reloj">
+              <span className="solo-lector">Tu cronómetro: </span>
               {escribirReloj(Math.floor(marcado))}
             </p>
             {cronometro === null ? (
@@ -454,10 +461,10 @@ export function RetoDeLaberintos({ id }: { id: string }) {
       <details className="detalle">
         <summary>La consigna, para comparar con la que dijiste</summary>
         <p>
-          <Literal cita="laberintos.consigna" />
+          <Literal cita="laberintos.consigna" enVozAlta />
         </p>
         <p>
-          Al pasar al 2 y al 3: <Literal cita="laberintos.siguiente" />
+          Al pasar al 2 y al 3: <Literal cita="laberintos.siguiente" enVozAlta />
         </p>
         <Hueco silencio="laberintos.frase-4-5" />
       </details>

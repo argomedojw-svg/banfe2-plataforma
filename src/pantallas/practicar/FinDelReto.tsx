@@ -10,6 +10,7 @@ import type { Comparacion, DatosDelCaso, Diferencia } from '../../practica/tipos
 import { Marca } from '../../ui/Marca'
 import { contar } from '../../ui/textos'
 import { CitaPlegada } from '../estudio/Citas'
+import { rutaDeRepaso } from '../estudio/rutas'
 
 /**
  * El reto terminado va en la dirección: al volver de una ficha o de un repaso, la comparación
@@ -178,7 +179,7 @@ export function FinDelReto({
                   <CitaPlegada cita={cita} />
                   <p className="menor">
                     <Link to={`/aprender/${subprueba}/${pantalla}`}>Ver en la ficha</Link> ·{' '}
-                    <Link to={`/practicar/repaso?regla=${regla}`}>Repasar esta regla</Link>
+                    <Link to={rutaDeRepaso(regla)}>Repasar esta regla</Link>
                   </p>
                 </div>
                 <div>

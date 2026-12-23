@@ -37,7 +37,8 @@ export function Escenario({
               <span className="secundario">{donde}</span> <strong>{titulo}</strong>
             </p>
             {segundo !== null && (
-              <p className="reloj" aria-label="Cronómetro">
+              <p className="reloj">
+                <span className="solo-lector">Cronómetro: </span>
                 {escribirReloj(segundo)}
               </p>
             )}

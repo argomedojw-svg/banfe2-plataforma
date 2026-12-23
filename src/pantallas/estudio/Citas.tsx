@@ -7,14 +7,18 @@ export function DeDonde({ fuente }: { fuente: Fuente }) {
   return <p className="nota">{escribirFuente(fuente)}</p>
 }
 
-/** Texto del manual. Lo que va entre paréntesis no se dice: es lo que hace el evaluador. */
-export function Literal({ cita }: { cita: IdCita }) {
-  const partes = CITAS[cita].texto.split(/(\([^)]*\))/)
+/**
+ * Texto del manual. En lo que se dice en voz alta, lo que va entre paréntesis no se lee: es lo
+ * que hace el evaluador mientras habla.
+ */
+export function Literal({ cita, enVozAlta = false }: { cita: IdCita; enVozAlta?: boolean }) {
+  const { texto } = CITAS[cita]
+  const partes = enVozAlta ? texto.split(/(\([^)]*\))/) : [texto]
   return (
     <>
       «
       {partes.map((parte, i) =>
-        parte.startsWith('(') ? (
+        enVozAlta && parte.startsWith('(') ? (
           <span key={i} className="acotacion">
             {parte}
           </span>

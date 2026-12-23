@@ -67,7 +67,7 @@
 
 .indice-ficha ol li {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1fr);
   align-items: baseline;
   border-bottom: 1px solid var(--filete);
 }
@@ -191,6 +191,12 @@
   font-weight: 600;
 }
 
+/* Primer nivel bajo el título de la pantalla, pero con el cuerpo de un rótulo. */
+.bloques h2 {
+  font-size: 1.0625rem;
+  font-stretch: 92%;
+}
+
 .areas {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -206,7 +212,7 @@
   border-top-color: var(--gris);
 }
 
-.areas [data-vacia] h3 {
+.areas [data-vacia] h2 {
   color: var(--secundario);
   font-weight: 500;
 }

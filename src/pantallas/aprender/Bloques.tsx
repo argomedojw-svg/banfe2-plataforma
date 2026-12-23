@@ -39,7 +39,7 @@ function Areas({ subprueba }: { subprueba: IdSubprueba }) {
           const partes = [...new Set(suyas.map(({ variable }) => VARIABLES[variable].seccion))]
           return (
             <div key={nombre} data-vacia={suyas.length === 0 || undefined}>
-              <h3>{nombre}</h3>
+              <h2>{nombre}</h2>
               {suyas.length === 0 ? (
                 <p className="secundario">No aporta</p>
               ) : (
@@ -123,7 +123,7 @@ function Reglas({ bloque }: { bloque: Extract<Bloque, { tipo: 'reglas' }> }) {
         const { fallos, aciertos } = historialDe(estado, id)
         return (
           <li key={id}>
-            <h3>{nombre}</h3>
+            <h2>{nombre}</h2>
             <p>{hacer}</p>
             <p className="menor">
               <strong className="rotulo-de-bloque">Nota didáctica</strong> Se falla así:{' '}
@@ -162,7 +162,7 @@ export function VistaDeBloque({ bloque, subprueba }: { bloque: Bloque; subprueba
         <figure className="consigna">
           <p className="rotulo-de-bloque">{bloque.cuando}, di:</p>
           <blockquote>
-            <Literal cita={bloque.cita} />
+            <Literal cita={bloque.cita} enVozAlta />
           </blockquote>
           <figcaption>
             <DeDonde fuente={CITAS[bloque.cita].fuente} />

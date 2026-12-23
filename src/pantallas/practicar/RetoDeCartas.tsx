@@ -366,7 +366,7 @@ export function RetoDeCartas({ id }: { id: string }) {
       <details className="detalle">
         <summary>La consigna, para comparar con la que dijiste</summary>
         <p>
-          <Literal cita="cartas.consigna" />
+          <Literal cita="cartas.consigna" enVozAlta />
         </p>
       </details>
     </FinDelReto>

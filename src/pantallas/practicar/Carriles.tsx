@@ -20,7 +20,7 @@ function LoQueDice({ dicho }: { dicho: Dicho | null }) {
       return (
         <>
           <p>
-            <Literal cita={dicho.cita} />
+            <Literal cita={dicho.cita} enVozAlta />
           </p>
           <p className="nota">Literal. {escribirFuente(CITAS[dicho.cita].fuente)}</p>
         </>
