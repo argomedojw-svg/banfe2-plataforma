@@ -14,7 +14,12 @@ export {
   type ResultadoSinBaremo,
   type Sumando,
 } from './calificar'
-export { escribirNivelPerfil, escribirNormalizada, type Normalizada } from './clasificar'
+export {
+  clasificarTotal,
+  escribirNivelPerfil,
+  escribirNormalizada,
+  type Normalizada,
+} from './clasificar'
 export { comparar, type CambioDePuntuacion, type Comparacion } from './comparar'
 export {
   DATOS,

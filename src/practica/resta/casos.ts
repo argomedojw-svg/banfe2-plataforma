@@ -76,4 +76,4 @@ export const CASOS_DE_RESTA: readonly CasoDeSerie[] = [
 ]
 
 /** A los 8 y 9 años se aplica solo la tarea A. */
-export const leTocaLaB = ({ persona }: CasoDeSerie): boolean => persona.edad >= 10
+export const leTocaLaB = ({ persona }: Pick<CasoDeSerie, 'persona'>): boolean => persona.edad >= 10

@@ -12,5 +12,6 @@ export const REFRANES_EN_PRACTICA: Definicion<CasoDeRefranes, MesaDeRefranes, Ho
   mesa: MESA_DE_REFRANES,
   resumen: RESUMEN_DE_REFRANES,
   enBlanco: () => HOJA_DE_REFRANES,
+  sinCalificar: (hoja) => ({ ...hoja, puntos: HOJA_DE_REFRANES.puntos }),
   reto: RETO_DE_REFRANES,
 }

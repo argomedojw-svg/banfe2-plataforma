@@ -341,7 +341,7 @@ function decisionDeContinuar(laberinto: NumeroDeLaberinto): Decision {
   }
 }
 
-function sumarColumna(
+export function sumarColumna(
   columna: 'atraviesa' | 'sinSalida',
   filas: readonly FilaDeLaberinto[],
   donde: string,
@@ -368,7 +368,10 @@ function sumarColumna(
   }
 }
 
-function decisionDelPromedio(filas: readonly FilaDeLaberinto[], limite: number): Decision {
+export function decisionDelPromedio(
+  filas: readonly FilaDeLaberinto[],
+  limite: number,
+): Decision {
   const tiempos = filas.flatMap(({ segundos }) => (segundos === null ? [] : [segundos]))
   const suma = tiempos.reduce((total, uno) => total + uno, 0)
   const correcto = suma / tiempos.length

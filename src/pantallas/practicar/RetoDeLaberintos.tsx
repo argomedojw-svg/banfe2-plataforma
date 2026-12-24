@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { NUMEROS_DE_LABERINTO, type NumeroDeLaberinto } from '../../contenido/laminas/laberintos'
 import { calificarLaberintos } from '../../motor'
-import { buscarCaso } from '../../practica/casos'
 import { valoresDeResumen } from '../../practica/codigos'
 import {
   avanceEn,
@@ -25,6 +24,7 @@ import {
   type FilaEnPapel,
   type HojaDeLaberintos as Hoja,
 } from '../../practica/laberintos/guion'
+import { traerCaso } from '../../practica/personas'
 import { Hueco, Literal } from '../estudio/Citas'
 import { HojaDeLaberintos } from '../estudio/HojaDeLaberintos'
 import { Laberinto } from '../estudio/Laberinto'
@@ -373,7 +373,7 @@ function Aplicacion({
 export function RetoDeLaberintos({ id }: { id: string }) {
   const { hecho: reto, terminar, repetir } = useReto('laberintos', id)
   const hecho = reto?.subprueba === 'laberintos' ? reto : null
-  const caso = buscarCaso(CASOS_DE_LABERINTOS, id)
+  const caso = traerCaso('laberintos', CASOS_DE_LABERINTOS, id)
   if (!hecho) {
     return (
       <Aplicacion

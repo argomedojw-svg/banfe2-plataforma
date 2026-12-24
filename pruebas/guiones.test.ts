@@ -4,7 +4,7 @@ import { PRACTICAS } from '../src/practica'
 import { CASOS_DE_CARTAS } from '../src/practica/cartas/casos'
 import { elegidasPorDefecto, guionDeCartas, pieDe } from '../src/practica/cartas/guion'
 import { abrirGuion, no, preguntar, si } from '../src/practica/guion'
-import { CASOS_DE_LABERINTOS, filaDe, limiteDe } from '../src/practica/laberintos/casos'
+import { CASOS_DE_LABERINTOS, filaDe } from '../src/practica/laberintos/casos'
 import {
   compararLaberintos,
   type FilaDelReto,
@@ -12,6 +12,7 @@ import {
 } from '../src/practica/laberintos/comparar'
 import { guionDeLaberintos } from '../src/practica/laberintos/guion'
 import type { Decision, Paso } from '../src/practica/tipos'
+import { perfectoDeLaberintos } from './registros'
 
 const GUIONES = Object.entries(PRACTICAS).flatMap(([subprueba, { casos, guion }]) =>
   casos.map(({ id }): [string, readonly Paso<unknown>[]] => [`${subprueba}: ${id}`, guion(id)]),
@@ -108,29 +109,7 @@ describe('el guion termina donde dice el motor', () => {
 describe('comparación del reto de laberintos', () => {
   const caso = (id: string) => CASOS_DE_LABERINTOS.find((uno) => uno.id === id)!
 
-  function perfecto(id: string): RegistroDelReto {
-    const uno = caso(id)
-    const filas = Object.fromEntries(
-      uno.recorridos.map((recorrido) => {
-        const { segundos, ...errores } = filaDe(recorrido)
-        const fila: FilaDelReto = {
-          ...errores,
-          tiempo: segundos,
-          cronometro: segundos,
-          suspendido: segundos === null ? limiteDe(uno) : null,
-        }
-        return [recorrido.laberinto, fila]
-      }),
-    ) as RegistroDelReto['filas']
-    const clave = calificarLaberintos(uno.recorridos.map((recorrido) => filaDe(recorrido)))!
-    return {
-      filas,
-      atraviesa: clave.atravesar,
-      sinSalida: clave.sinSalida,
-      promedio: clave.tiempo,
-      redondeo: { camila: 26, mateo: 105, elvira: 'medio' as const }[id]!,
-    }
-  }
+  const perfecto = (id: string) => perfectoDeLaberintos(caso(id))
   const reglas = (id: string, registro: RegistroDelReto) =>
     compararLaberintos(caso(id), registro, 2).diferencias.map(({ regla }) => regla)
 

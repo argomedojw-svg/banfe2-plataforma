@@ -228,11 +228,14 @@ export const CASOS_DE_HANOI: readonly CasoDeHanoi[] = [
 export const nombreDeTarea = (discos: DiscosDeHanoi) => `Torre de ${discos} discos`
 
 /** Con 6 y 7 años son cinco minutos. Desde los 8, cuatro, y aquí en cada tarea. */
-export function limiteDe({ persona }: CasoDeHanoi, discos: DiscosDeHanoi): number {
+export function limiteDe(
+  { persona }: Pick<CasoDeHanoi, 'persona'>,
+  discos: DiscosDeHanoi,
+): number {
   return limiteDeTiempo(discos === 3 ? 'hanoi3_tiempo' : 'hanoi4_tiempo', persona.edad)!
 }
 
-export const leCorrespondenCuatro = ({ persona }: CasoDeHanoi) =>
+export const leCorrespondenCuatro = ({ persona }: Pick<CasoDeHanoi, 'persona'>) =>
   persona.edad >= EDAD_DE_CUATRO_DISCOS
 
 export interface MovimientoConHora extends MovimientoHecho {

@@ -136,7 +136,7 @@ describe('mis errores y la calibración', () => {
   })
 
   it('cada tanda mezcla errores con preguntas nuevas, y las acertadas quedan para el final', () => {
-    const azar = sembrar(1)
+    const azar = sembrar('una semilla')
     const cuatro = elegirPreguntas(ids, intentos, 4, azar)
     expect(cuatro).toHaveLength(4)
     expect(cuatro).toEqual(expect.arrayContaining(['b', 'c']))

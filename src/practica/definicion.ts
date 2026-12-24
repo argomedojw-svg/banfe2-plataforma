@@ -1,8 +1,9 @@
 import type { IdSubprueba } from '../contenido/tipos'
-import { buscarCaso } from './casos'
 import type { FilaDeResumen } from './codigos'
+import { cuentasDe, type CuentasDeLaHoja } from './cuentas'
 import type { Escena } from './guion'
 import type { Mesa } from './mesa'
+import { traerCaso } from './personas'
 import type { HojaConTotales, Reto } from './reto'
 import type { DatosDelCaso, Decision, Paso } from './tipos'
 import type { IdRegla } from '../contenido/reglas'
@@ -20,13 +21,20 @@ export interface Definicion<C extends DatosDelCaso, M, H extends HojaConTotales>
   /** Qué totales pasan a la hoja de resumen. */
   resumen: readonly FilaDeResumen[]
   enBlanco: (caso: C) => H
+  /** Quita de la hoja terminada las marcas que se ponen al calificar, si las hay. */
+  sinCalificar?: (hoja: H, caso: C) => H
   reto: Reto<C, M, H>
 }
 
-/** Lo que tiene una subprueba para practicarse: tres casos, sus guiones y la mesa. */
+/**
+ * Lo que tiene una subprueba para practicarse: tres casos, sus guiones y la mesa. Con el `id` de
+ * una persona inventada, el guion y las cuentas son los de esa persona.
+ */
 export interface Practica {
   casos: readonly DatosDelCaso[]
   guion: (id: string) => readonly Paso<unknown>[]
+  /** Lo que hay que sacar de la hoja de registro, calculado con el motor. */
+  cuentas: (id: string) => CuentasDeLaHoja
   mesa: Mesa
   /** Si las marcas de una carta ponen a prueba una regla. Solo en Clasificación de cartas. */
   marcasDeRegla?: (
@@ -36,10 +44,15 @@ export interface Practica {
   ) => boolean
 }
 
-export function practicaDe<C extends DatosDelCaso, M, H extends HojaConTotales>({
-  casos,
-  guion,
-  mesa,
-}: Definicion<C, M, H>): Practica {
-  return { casos, mesa, guion: (id) => guion(buscarCaso(casos, id)) }
+export function practicaDe<C extends DatosDelCaso, M, H extends HojaConTotales>(
+  definicion: Definicion<C, M, H>,
+): Practica {
+  const { subprueba, casos, guion, mesa } = definicion
+  const traer = (id: string) => traerCaso(subprueba, casos, id)
+  return {
+    casos,
+    mesa,
+    guion: (id) => guion(traer(id)),
+    cuentas: (id) => cuentasDe(definicion, traer(id)),
+  }
 }

@@ -13,6 +13,7 @@ import {
   type Variable,
 } from '../../motor'
 import { contar, enumerar, escribirReloj } from '../../ui/textos'
+import { pasarASegundos } from '../cierre'
 import { codigoDe, grupoDe, nombrarGrupo } from '../codigos'
 import type { Decision, Elegidas, Opcion, Paso, Razon } from '../tipos'
 import { type CasoDeCartas, type Jugada } from './casos'
@@ -307,7 +308,7 @@ const NOMBRE_DE_CASILLA = {
   mantenimiento: 'errores de mantenimiento',
 } as const
 
-function decisionDeConteo(
+export function decisionDeConteo(
   casilla: keyof typeof NOMBRE_DE_CASILLA,
   conteo: CalificacionCartas,
 ): Decision {
@@ -342,22 +343,12 @@ function decisionDeConteo(
   }
 }
 
-function decisionDelTiempo(segundos: number): Decision {
-  const reloj = escribirReloj(segundos)
-  return {
-    tipo: 'numero',
-    regla: 'cartas.tiempo',
-    pregunta: `El cronómetro marca ${reloj}. ¿Cuántos segundos son, para la tabla A?`,
-    correcto: segundos,
-    porque: `${Math.floor(segundos / 60)} × 60 + ${segundos % 60} = ${segundos}.`,
-    trampas: [
-      {
-        valor: Number(reloj.replace(':', '')),
-        porque: 'Uniste minutos y segundos. Un minuto son 60 segundos, no 100.',
-      },
-    ],
-  }
-}
+const decisionDelTiempo = (segundos: number): Decision =>
+  pasarASegundos(
+    'cartas.tiempo',
+    segundos,
+    `El cronómetro marca ${escribirReloj(segundos)}. ¿Cuántos segundos son, para la tabla A?`,
+  )
 
 const CONSIGNA: Decision = {
   tipo: 'opcion',

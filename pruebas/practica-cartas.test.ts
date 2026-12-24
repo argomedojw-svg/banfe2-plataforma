@@ -4,13 +4,13 @@ import { codigoDe, grupoDe } from '../src/practica/codigos'
 import { CASOS_DE_CARTAS, type CasoDeCartas } from '../src/practica/cartas/casos'
 import {
   compararCartas,
-  contarHoja,
   type FilaDelReto,
   type RegistroDelReto,
 } from '../src/practica/cartas/comparar'
 import { elegidasPorDefecto, pieDe } from '../src/practica/cartas/guion'
 import { FILA_VACIA, marcasDe, revisarMarcas } from '../src/practica/cartas/marcas'
-import type { ClaseDeError, Criterio } from '../src/motor'
+import type { Criterio } from '../src/motor'
+import { perfectoDeCartas } from './registros'
 
 const caso = (id: string): CasoDeCartas => CASOS_DE_CARTAS.find((uno) => uno.id === id)!
 
@@ -152,30 +152,16 @@ describe('corrección de una fila', () => {
 })
 
 describe('comparación del reto', () => {
-  /** El registro perfecto de un caso. */
-  function perfecto(uno: CasoDeCartas): RegistroDelReto {
-    const filas = uno.jugadas.map(({ letras, criterio, abreSerie }) =>
-      marcasDe(letras, criterio, abreSerie),
-    )
-    const clases = Object.fromEntries(
-      uno.jugadas.flatMap(({ numero, clases: unas }) =>
-        unas[0] ? [[numero, unas[0].clase] as const] : [],
-      ),
-    ) as Record<number, ClaseDeError>
-    const registro = { filas, clases, pie: pieDe(uno, {}) }
-    return { ...registro, pie: { ...contarHoja(registro), tiempo: uno.segundos } }
-  }
-
   it.each(CASOS_DE_CARTAS.map((uno) => [uno.id, uno] as const))(
     '%s: un registro correcto no tiene diferencias',
     (_, uno) => {
-      expect(compararCartas(uno, perfecto(uno)).diferencias).toEqual([])
+      expect(compararCartas(uno, perfectoDeCartas(uno)).diferencias).toEqual([])
     },
   )
 
   it('no notar un cambio de criterio es un error, no uno por carta', () => {
     const uno = caso('diego')
-    const bueno = perfecto(uno)
+    const bueno = perfectoDeCartas(uno)
     // Sigue con Color desde la carta 16 hasta que encierra la N en la 31.
     const filas = bueno.filas.map((fila, i) =>
       i >= 15 && i < 30 ? marcasDe(uno.jugadas[i]!.letras, 'C', false) : fila,
@@ -193,7 +179,7 @@ describe('comparación del reto', () => {
 
   it('si pasa al criterio nuevo pero olvida el círculo, solo falta el círculo', () => {
     const uno = caso('diego')
-    const bueno = perfecto(uno)
+    const bueno = perfectoDeCartas(uno)
     const filas = bueno.filas.map((fila, i) =>
       i === 30 ? { ...fila, marcas: { ...fila.marcas, circulo: null } } : fila,
     )
@@ -204,7 +190,7 @@ describe('comparación del reto', () => {
 
   it('una carta mal anotada por dos motivos es una diferencia, pero no un acierto en ninguno', () => {
     const uno = caso('diego')
-    const bueno = perfecto(uno)
+    const bueno = perfectoDeCartas(uno)
     // La carta 3 solo coincide en forma. Darla por acierto falla la marca y la respuesta.
     const filas = bueno.filas.map((fila, i) =>
       i === 2 ? { marcas: { circulo: null, signos: { C: 'diagonal' } }, respuesta: 'nada' } : fila,
@@ -221,7 +207,7 @@ describe('comparación del reto', () => {
 
   it('cuenta también la casilla de errores, que está impresa en el protocolo', () => {
     const uno = caso('diego')
-    const bueno = perfecto(uno)
+    const bueno = perfectoDeCartas(uno)
     const { diferencias } = compararCartas(uno, { ...bueno, pie: { ...bueno.pie, errores: null } })
     expect(diferencias).toMatchObject([
       { regla: 'cartas.conteo', donde: 'Errores', tuyo: 'En blanco', correcto: '8' },
@@ -230,7 +216,7 @@ describe('comparación del reto', () => {
 
   it('señala la clase equivocada, la carta de más y el tiempo mal convertido', () => {
     const uno = caso('ramon')
-    const bueno = perfecto(uno)
+    const bueno = perfectoDeCartas(uno)
     const registro: RegistroDelReto = {
       filas: [...bueno.filas, marcasDe(['N'], 'F', false)],
       clases: { ...bueno.clases, 8: 'error' },

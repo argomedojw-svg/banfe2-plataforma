@@ -41,7 +41,8 @@ export interface CasoDeCartas extends DatosDelCaso {
 /** Cada cuánto coloca una carta: tras un «incorrecto» tarda más en decidirse. */
 const PAUSA_TRAS_ERROR = 1.8
 
-function jugar(montones: string, segundos: number, ultima = segundos): Jugada[] {
+/** «1312…»: en qué montón, del 1 al 4, cae cada carta. */
+export function jugar(montones: string, segundos: number, ultima = segundos): Jugada[] {
   const elegidos = [...montones].map((monton) => Number(monton) - 1)
   const letras = elegidos.map((monton, i) => coincidencias(TARJETAS[i]!, CARTAS_BASE[monton]!))
   const ensayos = calificarCartas(letras)

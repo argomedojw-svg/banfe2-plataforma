@@ -13,5 +13,9 @@ export const FLUIDEZ: Definicion<CasoDeFluidez, MesaDeVoz, HojaDeFluidez> = {
   mesa: MESA_DE_FLUIDEZ,
   resumen: RESUMEN_DE_FLUIDEZ,
   enBlanco: () => HOJA_DE_FLUIDEZ,
+  sinCalificar: (hoja) => ({
+    ...hoja,
+    lineas: hoja.lineas.map(({ palabra }) => ({ palabra, marca: null })),
+  }),
   reto: RETO_DE_FLUIDEZ,
 }

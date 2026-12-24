@@ -1,13 +1,14 @@
-import { buscarCaso } from '../../practica/casos'
 import { CASOS_DE_CARTAS, type CasoDeCartas } from '../../practica/cartas/casos'
 import {
   elegidasPorDefecto,
   guionDeCartas,
+  PIE_EN_BLANCO,
   pieDe,
   VARIABLES_DE_CARTAS,
   type EscenaDeCartas,
 } from '../../practica/cartas/guion'
 import { FILA_VACIA, marcasDe } from '../../practica/cartas/marcas'
+import { traerCaso } from '../../practica/personas'
 import type { Elegidas, Paso } from '../../practica/tipos'
 import { HojaDeCartas, type FilaDeRegistro } from '../estudio/HojaDeCartas'
 import { MesaDeCartas } from '../estudio/MesaDeCartas'
@@ -22,8 +23,10 @@ export function filasDeCartas({ jugadas }: CasoDeCartas, elegidas: Elegidas): Fi
   }))
 }
 
+const traer = (id: string) => traerCaso('cartas', CASOS_DE_CARTAS, id)
+
 export function montarCartas(id: string, suyas: Elegidas = {}): Montaje {
-  const caso = buscarCaso(CASOS_DE_CARTAS, id)
+  const caso = traer(id)
   const elegidas = { ...elegidasPorDefecto(caso), ...suyas }
   const pasos: Paso<EscenaDeCartas>[] = guionDeCartas(caso, elegidas)
   const filas = filasDeCartas(caso, elegidas)
@@ -65,4 +68,10 @@ export function montarCartas(id: string, suyas: Elegidas = {}): Montaje {
       return { numero, letras, criterio, abreSerie }
     },
   }
+}
+
+/** La matriz ya respondida, con el pie en blanco. */
+export function ProtocoloDeCartas({ id }: { id: string }) {
+  const caso = traer(id)
+  return <HojaDeCartas filas={filasDeCartas(caso, elegidasPorDefecto(caso))} pie={PIE_EN_BLANCO} />
 }

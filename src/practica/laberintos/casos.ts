@@ -40,7 +40,6 @@ export interface Recorrido {
 }
 
 export interface CasoDeLaberintos extends DatosDelCaso {
-  id: Trazador
   recorridos: readonly Recorrido[]
 }
 

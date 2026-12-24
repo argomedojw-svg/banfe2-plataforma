@@ -1,10 +1,10 @@
-import { buscarCaso } from '../../practica/casos'
 import { CASOS_DE_LABERINTOS, type CasoDeLaberintos } from '../../practica/laberintos/casos'
 import {
   guionDeLaberintos,
   HOJA_EN_BLANCO,
   VARIABLES_DE_LABERINTOS,
 } from '../../practica/laberintos/guion'
+import { traerCaso } from '../../practica/personas'
 import { HojaDeLaberintos } from '../estudio/HojaDeLaberintos'
 import { Laberinto } from '../estudio/Laberinto'
 import type { Montaje } from '../estudio/montaje'
@@ -22,8 +22,10 @@ export function LaberintosTerminados({ caso }: { caso: CasoDeLaberintos }) {
   )
 }
 
+const traer = (id: string) => traerCaso('laberintos', CASOS_DE_LABERINTOS, id)
+
 export function montarLaberintos(id: string): Montaje {
-  const caso = buscarCaso(CASOS_DE_LABERINTOS, id)
+  const caso = traer(id)
   const pasos = guionDeLaberintos(caso)
   const { totales } = pasos.at(-1)!.escena.hoja
   return {
@@ -63,4 +65,10 @@ export function montarLaberintos(id: string): Montaje {
       }
     },
   }
+}
+
+/** La tabla ya respondida, con los totales en blanco. */
+export function ProtocoloDeLaberintos({ id }: { id: string }) {
+  const { filas } = guionDeLaberintos(traer(id)).at(-1)!.escena.hoja
+  return <HojaDeLaberintos hoja={{ ...HOJA_EN_BLANCO, filas }} />
 }

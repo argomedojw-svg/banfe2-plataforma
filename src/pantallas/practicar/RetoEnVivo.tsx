@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
-import { buscarCaso } from '../../practica/casos'
 import { puntuacionesDe } from '../../practica/codigos'
 import type { Definicion } from '../../practica/definicion'
+import { traerCaso } from '../../practica/personas'
 import {
   compararReto,
   type Acto,
@@ -384,7 +384,7 @@ export function RetoEnVivo<C extends DatosDelCaso, M, H extends HojaConTotales>(
 }: Pick<Comun<C, M, H>, 'definicion' | 'piezas'> & { id: string }) {
   const { subprueba, casos, guion, resumen, reto } = definicion
   const { hecho, terminar, repetir } = useReto(subprueba, id)
-  const caso = buscarCaso(casos, id)
+  const caso = traerCaso(subprueba, casos, id)
   if (!hecho || !('tolerancia' in hecho) || hecho.subprueba === 'laberintos') {
     return (
       <Aplicacion

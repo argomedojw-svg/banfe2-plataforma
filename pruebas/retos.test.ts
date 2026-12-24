@@ -9,13 +9,7 @@ import { METAMEMORIA } from '../src/practica/metamemoria'
 import { ORDENAMIENTO } from '../src/practica/ordenamiento'
 import { REFRANES_EN_PRACTICA } from '../src/practica/refranes'
 import { RESTA } from '../src/practica/resta'
-import {
-  compararReto,
-  type HojaConTotales,
-  type Medida,
-  type Momento,
-  type RegistroEnVivo,
-} from '../src/practica/reto'
+import { compararReto, type HojaConTotales, type RegistroEnVivo } from '../src/practica/reto'
 import { SEMANTICAS } from '../src/practica/semanticas'
 import { SENALAMIENTO } from '../src/practica/senalamiento'
 import { STROOP_A } from '../src/practica/stroop-a'
@@ -24,30 +18,9 @@ import { SUMA } from '../src/practica/suma'
 import type { DatosDelCaso } from '../src/practica/tipos'
 import { VISOESPACIAL } from '../src/practica/visoespacial'
 import { esLaMismaCifra } from '../src/ui/textos'
+import { acertar, medir } from './registros'
 
 const TOLERANCIA = 2
-
-const acertar = (momentos: readonly Momento[]): RegistroEnVivo<unknown>['decidido'] =>
-  Object.fromEntries(
-    momentos.flatMap((momento, i) => {
-      if (momento.tipo !== 'decision') return []
-      return [[i, momento.pregunta.opciones.find(({ correcta }) => correcta)!.texto]]
-    }),
-  )
-
-/** Medir hasta que la persona termina, o detenerla justo en el límite. */
-const medir = (momentos: readonly Momento[]): Record<number, Medida> =>
-  Object.fromEntries(
-    momentos.flatMap((momento, i) => {
-      if (momento.tipo !== 'acto' || !momento.reloj) return []
-      const { termina, reloj } = momento
-      const seCumple = reloj.limite !== null && (termina === null || termina > reloj.limite)
-      const medida: Medida = seCumple
-        ? { cronometro: reloj.limite, suspendido: reloj.limite }
-        : { cronometro: termina, suspendido: null }
-      return [[i, medida]]
-    }),
-  )
 
 /** Una variable con dos valores es una decisión que el manual deja abierta. */
 type Clave = Partial<Record<Variable, number | readonly number[]>>
