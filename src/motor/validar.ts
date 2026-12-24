@@ -192,7 +192,7 @@ export function revisarCoherencia(naturales: Naturales): Incoherencia[] {
   ) {
     incoherencias.push({
       variables: ['semantica_total_categorias', 'semantica_promedio_animales'],
-      texto: `${categorias} categorías y un promedio de ${promedio} animales no encajan: cada categoría que cuenta tiene al menos dos`,
+      texto: `Un total de categorías de ${categorias} y un promedio de animales de ${promedio} no encajan: cada categoría que cuenta tiene al menos dos`,
       fuente: semanticas,
     })
   }

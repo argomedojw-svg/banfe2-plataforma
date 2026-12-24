@@ -16,8 +16,9 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
 | 4. Aprender y Practicar, muestra: Laberintos y Cartas | Aprobada |
 | 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | Aprobada |
-| 6. Registro detallado en las evaluaciones | **En revisión** |
-| 7. Repaso, laboratorio y simulacro · 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+| 6. Registro detallado en las evaluaciones | Aprobada |
+| 7. Tarjetas, preguntas, laboratorio de calificación y simulacro completo | **En revisión** |
+| 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
 
 Actualiza esta tabla al cerrar cada fase.
 
@@ -153,6 +154,26 @@ Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demá
 - Las láminas 4 y 5 no son archivos: se escriben con las palabras y las tintas del motor (`LaminaStroop.tsx`). Su rosa y su verde no llegan al contraste AA porque son el estímulo impreso; la clave del protocolo, que sí es texto para leer, los lleva más oscuros.
 - Los signos van sobre una letra o una casilla, nunca sobre una frase: la tapan.
 
+## Repaso, laboratorio y simulacro
+
+**Tarjetas** (`src/contenido/tarjetas/`, calendario en `src/estudio/tarjetas.ts`). Las consignas salen de las citas y las cifras, de los datos. Los intervalos de repaso son una decisión propia: no se apoyan en bibliografía ni se presentan como si la tuvieran.
+
+**Preguntas** (`src/practica/preguntas/`). Cada opción equivocada explica por qué lo es, y cada pregunta lleva su regla o su silencio. Se pide la seguridad antes de corregir.
+
+**Personas inventadas** (`src/practica/personas/`). Tienen todas las subpruebas de su grupo y no se escriben: el identificador (`31-55_esc10-24.7`, grupo y número) es la semilla, y el mismo número da siempre la misma persona con las mismas respuestas.
+- Los 45 casos de `casos.ts` enseñan una situación; las inventadas dan un protocolo entero. Las dos pasan por el mismo guion, así que `/practicar/<subprueba>/<persona>/reto` funciona con ambas.
+- Cambiar un generador cambia a las personas ya usadas, y un simulacro guardado se compararía con otras respuestas. `pruebas/laboratorio.test.ts` guarda la clave de tres y falla si eso ocurre.
+- `PERSONAS=100 npm test` revisa cien por grupo en vez de tres. Úsalo al tocar un generador.
+- `cuentas(id)`, en `PRACTICAS[subprueba]`, da lo que hay que contar en su hoja. La clave la calcula el motor.
+
+**Laboratorio** (`src/practica/laboratorio/`): `clave.ts` reúne el protocolo y `corregir.ts` lo corrige en cinco pasos: conteo, código, suma, tabla y clasificación.
+- Cada paso se corrige con los números de quien califica: un error se señala donde nació y después solo se dice qué arrastra.
+- Solo propone protocolos que se pueden cerrar sin decisiones pendientes, salvo el 0.5, donde valen las dos lecturas.
+
+**Simulacro** (`src/estudio/simulacro.ts`): la misma persona en todas las subpruebas de su grupo, en orden, con el reto de cada una. No guarda nada propio: se reconstruye con los últimos retos de esa persona. Su evaluación se arma en memoria y nunca entra en `banfe2-evaluaciones`. Las erratas y el 0.5 exacto se deciden, como en una evaluación. Falta el informe, que llega con la fase 9.
+
+**Ruta sugerida** (`src/estudio/ruta.ts`): capítulos 1 y 2, las 15 subpruebas, capítulos 3 y 4, lo que haya por repetir, las preguntas, un protocolo y un simulacro.
+
 ## Diseño: dirección A, «Protocolo»
 
 El color dice quién puso el dato: negro, impreso en el manual; azul, anotado por el usuario; recuadro, calculado. El rojo es solo para erratas y correcciones, nunca para calificar a la persona. Una familia tipográfica, Archivo. Detalle en `docs/plan.md`, sección 5.
@@ -162,7 +183,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - Los cuatro signos del registro de cartas (`src/ui/Marca.tsx`) significan lo mismo en toda la aplicación.
 - Un código como A-9 o MP100-3 se escribe con `<SinPartir>` para que no se corte entre dos líneas. La letra no trae el guion de no separación.
 - Una barra fija o pegada al borde necesita su `scroll-padding`: sin él, tapa lo que se enfoca con el teclado. Lo comprueba un recorrido.
-- Cada pantalla cabe a lo ancho hasta 320 px. Queda para la fase 10: en celulares estrechos algunos textos se salen unos píxeles de su casilla (el registro, las lecciones «No todo se aplica a todas las edades» y «Cuánto mueve un solo punto», y la hoja de Stroop B).
+- Cada pantalla cabe a lo ancho hasta 320 px. Queda para la fase 10: en celulares estrechos algunos textos se salen unos píxeles de su casilla (el registro, las lecciones «No todo se aplica a todas las edades» y «Cuánto mueve un solo punto», y la hoja de Stroop B). Y el rótulo «Alteración leve-moderada» de la escala de resultados queda cruzado por una línea a 320 px.
 - La política de seguridad bloquea `data:`, los `<style>` y los guiones en línea. Los dibujos van como SVG dentro de la página o como archivo.
 - El resultado se imprime en cuatro hojas A4, dos verticales y dos apaisadas, cada una con la marca de borrador y con quién es. Lo comprueba un recorrido.
 

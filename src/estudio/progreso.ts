@@ -1,7 +1,6 @@
-import { CON_FICHA, FICHAS, NOMBRE_DE_PARTE } from '../contenido/fichas'
+import { FICHAS } from '../contenido/fichas'
 import { REGLAS, type IdRegla } from '../contenido/reglas'
-import { LECCIONES, type LeccionSituada } from '../contenido/teoria'
-import type { Capitulo, IdSubprueba, Pantalla, Parte } from '../contenido/tipos'
+import type { Capitulo, IdSubprueba, Parte } from '../contenido/tipos'
 import { NIVELES, type Comparacion, type Nivel } from '../practica/tipos'
 import type { Estudio, Intento } from './base'
 
@@ -138,42 +137,4 @@ export function reglasDeComparacion({ diferencias, aciertos }: Comparacion): Int
     }
   }
   return reglas
-}
-
-export type SiguientePaso =
-  | ({ tipo: 'leccion' } & LeccionSituada)
-  | { tipo: 'leer'; subprueba: IdSubprueba; pantalla: Pantalla; parte: string }
-  | { tipo: 'practicar'; subprueba: IdSubprueba; nivel: Nivel }
-  | { tipo: 'repetir'; repetir: PorRepetir }
-
-/**
- * Ruta sugerida: los capítulos 1 y 2; cada subprueba, con su ficha y sus tres niveles; y los
- * capítulos 3 y 4, que explican qué valen los números. Al final, lo que haya por repetir.
- */
-export function siguientePaso(estudio: Estudio): SiguientePaso | null {
-  const leccionQueFalta = (momento: Capitulo['momento']): SiguientePaso | null => {
-    const falta = LECCIONES.find(
-      ({ capitulo, leccion }) =>
-        capitulo.momento === momento && !estudio.vistas[claveDeLeccion(leccion.id)],
-    )
-    return falta ? { tipo: 'leccion', ...falta } : null
-  }
-
-  const antes = leccionQueFalta('antes')
-  if (antes) return antes
-  for (const subprueba of CON_FICHA) {
-    const pantalla = FICHAS[subprueba].pantallas.find(
-      ({ id }) => !estudio.vistas[claveDePantalla(subprueba, id)],
-    )
-    if (pantalla) {
-      return { tipo: 'leer', subprueba, pantalla, parte: NOMBRE_DE_PARTE[pantalla.parte] }
-    }
-    const hechos = nivelesHechos(estudio, subprueba)
-    const nivel = NIVELES.find((uno) => !hechos.includes(uno))
-    if (nivel) return { tipo: 'practicar', subprueba, nivel }
-  }
-  const despues = leccionQueFalta('despues')
-  if (despues) return despues
-  const [repetir] = porRepetir(estudio)
-  return repetir ? { tipo: 'repetir', repetir } : null
 }

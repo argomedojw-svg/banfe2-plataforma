@@ -90,7 +90,8 @@ h3 {
   font-stretch: 92%;
 }
 
-h1:focus {
+/* Reciben el foco al cambiar de paso, para quien no ve la pantalla: no se pulsan. */
+:is(h1, h2):focus {
   outline: none;
 }
 

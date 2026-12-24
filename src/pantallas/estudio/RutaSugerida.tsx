@@ -3,7 +3,9 @@ import { subpruebaDe } from '../../contenido/fichas'
 import { REGLAS, subpruebaDeRegla } from '../../contenido/reglas'
 import { rutaDeLeccion } from '../../contenido/teoria'
 import { useEstudio } from '../../estudio'
-import { NOMBRE_DE_NIVEL, siguientePaso, type SiguientePaso } from '../../estudio/progreso'
+import { NOMBRE_DE_NIVEL } from '../../estudio/progreso'
+import { siguientePaso, type SiguientePaso } from '../../estudio/ruta'
+import { contar } from '../../ui/textos'
 import { rutaDeRepaso } from './rutas'
 
 function describir(paso: SiguientePaso): { donde: string; que: string; ruta: string } {
@@ -34,6 +36,24 @@ function describir(paso: SiguientePaso): { donde: string; que: string; ruta: str
         ruta: rutaDeRepaso(regla),
       }
     }
+    case 'preguntas':
+      return {
+        donde: 'Toda la batería · Preguntas',
+        que: contar(paso.quedan, 'pregunta sin contestar', 'preguntas sin contestar'),
+        ruta: '/aprender/preguntas',
+      }
+    case 'laboratorio':
+      return {
+        donde: 'Toda la batería · Práctica',
+        que: 'Laboratorio de calificación',
+        ruta: '/practicar/laboratorio',
+      }
+    case 'simulacro':
+      return {
+        donde: 'Toda la batería · Práctica',
+        que: 'Simulacro completo',
+        ruta: '/practicar/simulacro',
+      }
   }
 }
 
@@ -47,7 +67,8 @@ export function RutaSugerida() {
       <div className="ruta-sugerida">
         <p>
           <strong>Terminaste la ruta.</strong> Leíste la teoría y las fichas, pasaste por los tres
-          niveles y no tienes errores por repetir.
+          niveles, contestaste las preguntas, calificaste un protocolo e hiciste un simulacro. No
+          tienes errores por repetir.
         </p>
       </div>
     )

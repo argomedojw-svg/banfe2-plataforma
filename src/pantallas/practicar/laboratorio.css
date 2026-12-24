@@ -33,11 +33,6 @@
   scroll-margin-top: 1rem;
 }
 
-.laboratorio h2:focus,
-.fin-del-reto h2:focus {
-  outline: none;
-}
-
 .pasos-del-laboratorio ol {
   display: flex;
   flex-wrap: wrap;
@@ -196,7 +191,6 @@
 
 .por-codificar td.gris {
   background: var(--gris);
-  color: var(--secundario);
   font-size: var(--menor);
 }
 

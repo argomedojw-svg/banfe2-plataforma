@@ -224,10 +224,6 @@ html:has(.mandos) {
   margin-left: -0.375rem;
 }
 
-.pregunta h2:focus {
-  outline: none;
-}
-
 .respuestas-posibles {
   display: grid;
   gap: 0.5rem;
@@ -562,7 +558,7 @@ html:has(.mandos) {
 
 .consecuencias th,
 .consecuencias td {
-  padding: 0.375rem 2rem 0.375rem 0;
+  padding: 0.375rem clamp(0.75rem, 3vw, 2rem) 0.375rem 0;
   border-top: 1px solid var(--filete);
 }
 

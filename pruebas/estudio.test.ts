@@ -3,7 +3,14 @@ import type { IdSubprueba } from '../src/contenido/tipos'
 import { FICHAS } from '../src/contenido/fichas'
 import type { IdRegla } from '../src/contenido/reglas'
 import { CAPITULOS, LECCIONES } from '../src/contenido/teoria'
-import { SIN_ESTUDIAR, type BaseDeEstudio, type Estudio, type Intento } from '../src/estudio/base'
+import {
+  SIN_ESTUDIAR,
+  type BaseDeEstudio,
+  type Estudio,
+  type Intento,
+  type RetoHecho,
+} from '../src/estudio/base'
+import type { Marcador } from '../src/estudio/laboratorio'
 import {
   claveDeLeccion,
   claveDePantalla,
@@ -12,10 +19,13 @@ import {
   progresoDe,
   progresoDeCapitulo,
   reglasDeComparacion,
-  siguientePaso,
   ultimoReto,
 } from '../src/estudio/progreso'
+import { siguientePaso } from '../src/estudio/ruta'
 import { crearTiendaDeEstudio } from '../src/estudio/tienda'
+import { subpruebasDe } from '../src/practica/laboratorio/clave'
+import { SIN_RESPONDER } from '../src/practica/laboratorio/corregir'
+import { PREGUNTAS } from '../src/practica/preguntas'
 
 let cuenta = 0
 const intento = (cambio: Partial<Intento>): Intento => ({
@@ -162,7 +172,7 @@ describe('progreso y ruta', () => {
     })
   })
 
-  it('tras las quince, los capítulos 3 y 4; con todo hecho, repetir lo que falló', () => {
+  it('tras las quince, los capítulos 3 y 4; después lo que falló y lo que las junta', () => {
     const intentos = TODAS.flatMap((subprueba) =>
       (['demostracion', 'guiada', 'reto'] as const).map((nivel) => intento({ subprueba, nivel })),
     )
@@ -172,12 +182,44 @@ describe('progreso y ruta', () => {
       capitulo: { numero: 3 },
     })
     const vistas = { ...sinElFinal, ...capitulosLeidos(3, 4) }
-    expect(siguientePaso(con({ vistas, intentos }))).toBeNull()
     const falla = intento({ reglas: { [mitad]: { bien: 0, mal: 1 } } })
     expect(siguientePaso(con({ vistas, intentos: [...intentos, falla] }))).toMatchObject({
       tipo: 'repetir',
       repetir: { regla: mitad },
     })
+
+    const contestadas = (preguntas: typeof PREGUNTAS) =>
+      intento({
+        subprueba: null,
+        caso: null,
+        nivel: 'preguntas',
+        preguntas: Object.fromEntries(
+          preguntas.map(({ id }) => [id, { bien: true, seguridad: 'segura' as const }]),
+        ),
+      })
+    const casiTodas = [...intentos, contestadas(PREGUNTAS.slice(2))]
+    expect(siguientePaso(con({ vistas, intentos: casiTodas }))).toEqual({
+      tipo: 'preguntas',
+      quedan: 2,
+    })
+
+    // Un protocolo a medias no cuenta; al corregirlo, sí.
+    const laboratorio = { alcance: 'PFA', respuestas: SIN_RESPONDER } as const
+    const deLaboratorio = { subprueba: null, caso: '6-7.1', nivel: 'laboratorio' } as const
+    const conPreguntas = [...intentos, contestadas(PREGUNTAS)]
+    const aMedias = intento({ ...deLaboratorio, terminado: false, laboratorio })
+    expect(siguientePaso(con({ vistas, intentos: [...conPreguntas, aMedias] }))).toEqual({
+      tipo: 'laboratorio',
+    })
+    const marcador = { conteo: { bien: 5, mal: 0 } } as unknown as Marcador
+    const corregido = intento({ ...deLaboratorio, laboratorio: { ...laboratorio, marcador } })
+
+    const simulacro = subpruebasDe('6-7').map((subprueba) =>
+      intento({ subprueba, caso: '6-7.1', nivel: 'reto', reto: { subprueba } as RetoHecho }),
+    )
+    const casi = [...conPreguntas, corregido, ...simulacro.slice(1)]
+    expect(siguientePaso(con({ vistas, intentos: casi }))).toEqual({ tipo: 'simulacro' })
+    expect(siguientePaso(con({ vistas, intentos: [...casi, simulacro[0]!] }))).toBeNull()
   })
 })
 

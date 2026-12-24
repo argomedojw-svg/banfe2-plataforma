@@ -44,7 +44,7 @@
   line-height: 1.2;
 }
 
-.tarjeta-de-repaso :is(h2, .respuesta-de-tarjeta):focus {
+.respuesta-de-tarjeta:focus {
   outline: none;
 }
 

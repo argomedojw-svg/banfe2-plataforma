@@ -15,12 +15,13 @@ import {
 import { estudio, useEstudio } from '../../estudio'
 import { claveDeLeccion, claveDePantalla } from '../../estudio/progreso'
 import {
+  CAJA_APRENDIDA,
   contarTarjetas,
+  INTERVALOS,
   NUEVAS_POR_DIA,
   proximoDia,
   repasar,
   sesionDeHoy,
-  sumarDias,
   type Recuerdo,
   type Repaso,
 } from '../../estudio/tarjetas'
@@ -395,7 +396,7 @@ function Portada({ alEmpezar }: { alEmpezar: (ids: readonly string[]) => void })
         </table>
         <p className="nota">
           Se da por aprendida la que recordaste tres veces, cada una más separada que la anterior:
-          vuelve a los {decirCuando(sumarDias(dia, 4), dia).replace('en ', '')} o más.
+          vuelve a los {INTERVALOS[CAJA_APRENDIDA]} días o más.
         </p>
       </section>
     </>
