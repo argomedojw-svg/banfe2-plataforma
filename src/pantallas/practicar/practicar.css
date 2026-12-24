@@ -792,3 +792,15 @@ html:has(.mandos) {
     display: none;
   }
 }
+
+.formas-de-practicar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.formas-de-practicar li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}

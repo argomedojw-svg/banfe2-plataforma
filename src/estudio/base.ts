@@ -5,6 +5,7 @@ import type { RegistroDelReto as RegistroDeCartas } from '../practica/cartas/com
 import type { RegistroDelReto as RegistroDeLaberintos } from '../practica/laberintos/comparar'
 import type { HojaConTotales, RegistroEnVivo } from '../practica/reto'
 import type { Elegidas, Modo } from '../practica/tipos'
+import type { Laboratorio } from './laboratorio'
 import type { RespuestaDada } from './preguntas'
 import type { Repaso } from './tarjetas'
 
@@ -23,7 +24,7 @@ export type RetoHecho =
 /** Una vez que se practicó algo. */
 export interface Intento {
   id: string
-  /** `null` al repasar reglas de varias. */
+  /** `null` al repasar reglas de varias y en el laboratorio. */
   subprueba: IdSubprueba | null
   /** `null` al preparar la mesa y al repasar reglas sueltas. */
   caso: string | null
@@ -39,6 +40,8 @@ export interface Intento {
   reto?: RetoHecho
   /** En una sesión de preguntas, lo que se contestó a cada una, por su `id`. */
   preguntas?: Readonly<Record<string, RespuestaDada>>
+  /** En el laboratorio, `caso` es la persona inventada y esto, lo que se calificó de ella. */
+  laboratorio?: Laboratorio
 }
 
 export interface Estudio {

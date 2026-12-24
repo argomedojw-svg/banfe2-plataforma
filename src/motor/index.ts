@@ -34,6 +34,7 @@ export {
 } from './datos'
 export {
   estaTomada,
+  ID_REDONDEO,
   type DecisionPendiente,
   type DecisionTomada,
   type Eleccion,

@@ -127,3 +127,37 @@ export async function salePerfecto(page: Page) {
   await expect(resultado).toBeVisible()
   await expect(page.locator('.consecuencias')).not.toContainText('distinta')
 }
+
+/**
+ * Aplica un reto sin mirar: contesta lo primero, no anota nada y escribe un 1 en cada total. Sirve
+ * para llegar al final de un simulacro. Necesita `page.clock.install()`.
+ */
+export async function aplicarSinMirar(page: Page) {
+  const uno = (selector: string) => page.locator(selector).first()
+  const empezar = '.cierre-de-nivel .boton-principal, .instruccion .boton-principal'
+  const seguir = '.instrumentos .boton-principal'
+  const parar = uno('button:text-is("Suspender la prueba"):enabled')
+  await expect(uno(`${empezar}, .respuestas-posibles button`)).toBeVisible()
+  while (!(await page.locator('.totales-del-reto').count())) {
+    if (await page.locator('.respuestas-posibles').count()) {
+      await uno('.respuestas-posibles button').click()
+    } else if (await parar.count()) {
+      await parar.click()
+    } else if (await boton(page, 'No decir nada').count()) {
+      await boton(page, 'No decir nada').click()
+    } else if (await boton(page, 'Error').count()) {
+      await boton(page, 'Error').click()
+    } else {
+      await uno(empezar).click()
+      if (await page.locator(seguir).count()) {
+        await page.clock.fastForward(900_000)
+        await page.locator(seguir).click()
+      }
+    }
+  }
+  for (const casilla of await page.locator('.totales-del-reto input.entrada').all()) {
+    await casilla.fill('1')
+  }
+  await boton(page, 'Comparar con el registro correcto').click()
+  await expect(page.locator('.fin-del-reto')).toBeVisible()
+}

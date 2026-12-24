@@ -5,6 +5,7 @@ import {
   calificar,
   variablesDelGrupo,
   type Area,
+  type CriterioMedio,
   type IdGrupo,
   type Naturales,
   type Resultado,
@@ -35,6 +36,10 @@ export interface Protocolo extends PersonaCompleta {
   hojas: readonly HojaRespondida[]
 }
 
+/** Las que se aplican en un grupo, en el orden del protocolo. */
+export const subpruebasDe = (grupo: IdGrupo): IdSubprueba[] =>
+  CON_FICHA.filter((una) => alcanceDe(una, grupo) !== 'no')
+
 const protocolos = new Map<string, Protocolo>()
 
 /** `null` si ese identificador no es el de una persona inventada. */
@@ -44,30 +49,34 @@ export function buscarProtocolo(id: string): Protocolo | null {
   const quien = buscarPersona(id)
   if (!quien) return null
   const pedidas = new Map(variablesDelGrupo(quien.grupo).map((una) => [una.variable, una]))
-  const hojas = CON_FICHA.filter((una) => alcanceDe(una, quien.grupo.id) !== 'no').map(
-    (subprueba): HojaRespondida => {
-      const { resumen, cuentas } = PRACTICAS[subprueba].cuentas(id)
-      return {
-        subprueba,
-        cuentas,
-        porContar: resumen.flatMap(({ variable, rotulo, clave }) => {
-          const pedida = pedidas.get(variable)
-          const cuenta = cuentas.find((una) => una.clave === clave)
-          return pedida && cuenta ? [{ ...pedida, rotulo, cuenta }] : []
-        }),
-      }
-    },
-  )
+  const hojas = subpruebasDe(quien.grupo.id).map((subprueba): HojaRespondida => {
+    const { resumen, cuentas } = PRACTICAS[subprueba].cuentas(id)
+    return {
+      subprueba,
+      cuentas,
+      porContar: resumen.flatMap(({ variable, rotulo, clave }) => {
+        const pedida = pedidas.get(variable)
+        const cuenta = cuentas.find((una) => una.clave === clave)
+        return pedida && cuenta ? [{ ...pedida, rotulo, cuenta }] : []
+      }),
+    }
+  })
   const nuevo = { ...quien, hojas }
   protocolos.set(id, nuevo)
   return nuevo
 }
 
-/** Las naturales correctas. De un 0.5 exacto, la de abajo: el manual no dice cuál. */
-export const naturalesDe = ({ hojas }: Pick<Protocolo, 'hojas'>): Naturales =>
+/** Las naturales correctas. Hacia dónde va un 0.5 exacto lo elige quien califica. */
+export const naturalesDe = (
+  { hojas }: Pick<Protocolo, 'hojas'>,
+  medio: CriterioMedio = 'baja',
+): Naturales =>
   Object.fromEntries(
     hojas.flatMap(({ porContar }) =>
-      porContar.map(({ variable, cuenta }) => [variable, valoresDeResumen(cuenta.valor)[0]!]),
+      porContar.map(({ variable, cuenta }) => {
+        const valores = valoresDeResumen(cuenta.valor)
+        return [variable, valores.at(medio === 'baja' ? 0 : -1)!]
+      }),
     ),
   )
 
@@ -77,14 +86,15 @@ export const resultadoDe = (
 ): Resultado => calificar({ edad, escolaridad, naturales })
 
 /** Si se califica de principio a fin sin tocar una errata ni salirse de las tablas. */
-export function seCierra(protocolo: Protocolo): boolean {
-  const resultado = resultadoDe(protocolo, naturalesDe(protocolo))
-  if (resultado.tipo !== 'con-baremo') return false
-  const { areas, total } = resultado
-  return [areas.OM, areas.PFA, areas.DL, total].every(
-    ({ estado, normalizada }) => estado === 'completa' && normalizada?.tipo === 'exacta',
-  )
-}
+export const seCierra = (protocolo: Protocolo): boolean =>
+  (['baja', 'sube'] as const).every((medio) => {
+    const resultado = resultadoDe(protocolo, naturalesDe(protocolo, medio))
+    if (resultado.tipo !== 'con-baremo') return false
+    const { areas, total } = resultado
+    return [areas.OM, areas.PFA, areas.DL, total].every(
+      ({ estado, normalizada }) => estado === 'completa' && normalizada?.tipo === 'exacta',
+    )
+  })
 
 /** Alguien de ese grupo que no se haya visto, y cuyo protocolo se pueda cerrar. */
 export function inventarProtocolo(grupo: IdGrupo, vistos: ReadonlySet<string>): Protocolo {

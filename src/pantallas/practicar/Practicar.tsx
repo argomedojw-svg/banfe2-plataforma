@@ -41,6 +41,27 @@ export function Practicar() {
           )}
         </section>
       )}
+      <section className="seccion" aria-labelledby="titulo-bateria">
+        <h2 id="titulo-bateria">Con todo el protocolo</h2>
+        <ul className="formas-de-practicar">
+          <li>
+            <h3>
+              <Link to="/practicar/laboratorio">Laboratorio de calificación</Link>
+            </h3>
+            <p className="menor">
+              Hojas ya respondidas para que las califiques. Te dice en qué paso te equivocaste.
+            </p>
+          </li>
+          <li>
+            <h3>
+              <Link to="/practicar/simulacro">Simulacro completo</Link>
+            </h3>
+            <p className="menor">
+              Todas las subpruebas de un grupo de edad, en orden, hasta la hoja de resumen.
+            </p>
+          </li>
+        </ul>
+      </section>
       <section className="seccion" aria-labelledby="titulo-subpruebas">
         <h2 id="titulo-subpruebas">Subpruebas</h2>
         <ul className="subpruebas-con-practica">

@@ -6,6 +6,7 @@ import type { IdSubprueba } from '../../contenido/tipos'
 import { estudio, useEstudio } from '../../estudio'
 import { NOMBRE_DE_NIVEL, pendienteDe, porRepetir } from '../../estudio/progreso'
 import { nombrarGrupo } from '../../practica/codigos'
+import { buscarPersona } from '../../practica/personas'
 import { paradasDe, repartir, type Parada } from '../../practica/repaso'
 import { NIVELES, type Nivel } from '../../practica/tipos'
 import { Pagina } from '../../ui/Pagina'
@@ -109,10 +110,17 @@ function SesionDeCaso({ montaje, nivel }: { montaje: Montaje; nivel: Nivel }) {
     <Pagina
       titulo={`${nombre}, ${edad} años`}
       antetitulo={
-        <>
-          <Link to={`/practicar/${subprueba}`}>{subpruebaDe(subprueba).nombre}</Link> ·{' '}
-          {NOMBRE_DE_NIVEL[nivel]}
-        </>
+        buscarPersona(caso.id) && nivel === 'reto' ? (
+          <>
+            <Link to={`/practicar/simulacro/${caso.id}`}>Simulacro</Link> ·{' '}
+            {subpruebaDe(subprueba).nombre}
+          </>
+        ) : (
+          <>
+            <Link to={`/practicar/${subprueba}`}>{subpruebaDe(subprueba).nombre}</Link> ·{' '}
+            {NOMBRE_DE_NIVEL[nivel]}
+          </>
+        )
       }
       acciones={
         <p className="menor persona-ficticia">

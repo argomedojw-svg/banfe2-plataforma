@@ -155,8 +155,8 @@ function corregirConteo(
   const arrastra = () => {
     if (suyo === undefined) return undefined
     if (via === 'directa') {
-      const diferencia = suyo - valor
-      return `Se suma tal cual: el área queda con ${contar(Math.abs(diferencia), 'punto', 'puntos')} ${diferencia > 0 ? 'de más' : 'de menos'}.`
+      const [diferencia] = naturales.map((uno) => suyo - uno).sort((a, b) => Math.abs(a) - Math.abs(b))
+      return `Se suma tal cual: el área queda con ${contar(Math.abs(diferencia!), 'punto', 'puntos')} ${diferencia! > 0 ? 'de más' : 'de menos'}.`
     }
     const [suCodigo] = codigosDe(grupo, variable, suyo)
     const buenos = codigosDe(grupo, variable, valor)
@@ -222,22 +222,21 @@ function explicarSuma(
   const directas = sumandos.filter(({ via }) => via === 'directa')
   const deCodigos = sumar(sumandos.filter(({ via }) => via === 'codigo').map(({ aporta }) => aporta))
   const cuantos = sumandos.length - directas.length
-  const cuenta = [
-    cuantos > 0 && `${contar(cuantos, 'código', 'códigos')}, que suman ${deCodigos}`,
-    ...directas.map(({ rotulo, aporta }) => `${aporta} de ${rotulo}`),
-  ].filter((uno) => uno !== false)
-  const detalle = `Son ${enumerar(cuenta)}: ${buena}.`
+  const sueltas = directas.map(({ rotulo, aporta }) => `${aporta} de «${rotulo}»`)
+  const detalle =
+    `Los ${cuantos} códigos suman ${deCodigos}.` +
+    (sueltas.length > 0 ? ` Con ${enumerar(sueltas)}, son ${buena}.` : '')
   if (suya === undefined) return detalle
   if (directas.length > 0 && suya === deCodigos) {
     return `Sumaste solo los códigos. Las que no pasan por la tabla A también entran. ${detalle}`
   }
-  if (cuantos > 0 && suya === sumar(sumandos.map(({ natural }) => natural))) {
+  if (suya === sumar(sumandos.map(({ natural }) => natural))) {
     return `Sumaste las puntuaciones naturales. Primero se cambian por su código. ${detalle}`
   }
   const olvidada = directas.find(({ aporta }) => aporta === buena - suya && aporta > 5)
-  if (olvidada) return `Te falta ${olvidada.rotulo}, que son ${olvidada.aporta} puntos. ${detalle}`
+  if (olvidada) return `Te falta «${olvidada.rotulo}», que son ${olvidada.aporta} puntos. ${detalle}`
   const repetida = directas.find(({ aporta }) => aporta === suya - buena && aporta > 5)
-  if (repetida) return `Sumaste dos veces ${repetida.rotulo}. ${detalle}`
+  if (repetida) return `Sumaste dos veces «${repetida.rotulo}». ${detalle}`
   return detalle
 }
 

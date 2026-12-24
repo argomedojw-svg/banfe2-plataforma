@@ -27,6 +27,16 @@ const datos = JSON.parse(
 
 export const CASO = datos.caso_manual
 
+/** Las mismas personas inventadas en cada pasada: así un fallo se puede repetir. */
+export const fijarElAzar = (page: Page) =>
+  page.addInitScript(() => {
+    let ultimo = 2026
+    Math.random = () => {
+      ultimo = (ultimo * 16_807) % 2_147_483_647
+      return ultimo / 2_147_483_647
+    }
+  })
+
 interface Persona {
   persona: string
   edad: number

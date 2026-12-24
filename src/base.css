@@ -324,7 +324,7 @@ button {
   border-bottom: 2px solid var(--errata);
 }
 
-.entrada:read-only,
+.entrada:read-only:not(select),
 .entrada:disabled {
   background: transparent;
   border-bottom-color: var(--filete);

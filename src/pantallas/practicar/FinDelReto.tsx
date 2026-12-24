@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { subpruebaDe } from '../../contenido/fichas'
 import { REGLAS, type IdRegla } from '../../contenido/reglas'
 import type { IdSubprueba } from '../../contenido/tipos'
 import { estudio, useEstudio, type RetoHecho } from '../../estudio'
 import { reglasDeComparacion } from '../../estudio/progreso'
+import { siguienteDe } from '../../estudio/simulacro'
 import { describirGrupo, tablaA, type Variable } from '../../motor'
 import { grupoDe, nombrarCodigos, seSumaTalCual } from '../../practica/codigos'
+import { buscarPersona, type PersonaCompleta } from '../../practica/personas'
 import type { Comparacion, DatosDelCaso, Diferencia } from '../../practica/tipos'
 import { Marca } from '../../ui/Marca'
 import { contar, escribirNumero } from '../../ui/textos'
@@ -59,11 +62,11 @@ function agrupar(diferencias: readonly Diferencia[]): [IdRegla, Diferencia[]][] 
   return [...grupos]
 }
 
-function Consecuencias({
+export function Consecuencias({
   caso,
   filas,
 }: {
-  caso: DatosDelCaso
+  caso: Pick<DatosDelCaso, 'persona'>
   filas: readonly FilaDeConsecuencia[]
 }) {
   const grupo = grupoDe(caso.persona)
@@ -139,6 +142,31 @@ function Errores({ lista }: { lista: readonly Diferencia[] }) {
   )
 }
 
+/** En un simulacro no se repite: se pasa a la subprueba que toca. */
+function SeguirElSimulacro({ persona }: { persona: PersonaCompleta }) {
+  const { intentos } = useEstudio()
+  const siguiente = siguienteDe(intentos, persona)
+  const lista = `/practicar/simulacro/${persona.id}`
+  if (!siguiente) {
+    return (
+      <Link className="boton boton-principal" to={lista}>
+        Ver el resultado
+      </Link>
+    )
+  }
+  const { numero, nombre } = subpruebaDe(siguiente)
+  return (
+    <>
+      <Link className="boton boton-principal" to={`/practicar/${siguiente}/${persona.id}/reto`}>
+        Seguir con {numero}. {nombre}
+      </Link>
+      <Link className="boton" to={lista}>
+        Volver al simulacro
+      </Link>
+    </>
+  )
+}
+
 /** Mi registro frente al correcto, error por error y con la regla de cada uno. */
 export function FinDelReto({
   subprueba,
@@ -157,6 +185,7 @@ export function FinDelReto({
 }) {
   const { diferencias, aciertos } = comparacion
   const grupos = agrupar(diferencias)
+  const inventada = buscarPersona(caso.id)
   const bien = (Object.keys(aciertos) as IdRegla[]).filter(
     (una) => !diferencias.some(({ regla, tambien }) => regla === una || tambien?.includes(una)),
   )
@@ -210,12 +239,18 @@ export function FinDelReto({
         </p>
       )}
       <div className="botones">
-        <button type="button" className="boton boton-principal" onClick={alRepetir}>
-          Repetir el reto
-        </button>
-        <Link className="boton" to={`/practicar/${subprueba}`}>
-          Ver los ejemplos
-        </Link>
+        {inventada ? (
+          <SeguirElSimulacro persona={inventada} />
+        ) : (
+          <>
+            <button type="button" className="boton boton-principal" onClick={alRepetir}>
+              Repetir el reto
+            </button>
+            <Link className="boton" to={`/practicar/${subprueba}`}>
+              Ver los ejemplos
+            </Link>
+          </>
+        )}
       </div>
     </div>
   )

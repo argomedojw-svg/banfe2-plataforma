@@ -7,8 +7,6 @@ import { SUBPRUEBAS } from '../../contenido/subpruebas'
 import {
   DATOS,
   LISTA_DE_VARIABLES,
-  type DecisionPendiente,
-  type DecisionTomada,
   type Eleccion,
   type ResultadoConBaremo,
   type ResultadoDeColumna,
@@ -16,50 +14,19 @@ import {
 import { Avisos } from '../../ui/Avisos'
 import { Carga } from '../../ui/Carga'
 import { Cierre } from '../../ui/Cierre'
-import { Decision } from '../../ui/Decision'
 import { Ficha } from '../../ui/Ficha'
 import { Guardado } from '../../ui/Guardado'
 import { Pagina } from '../../ui/Pagina'
 import { resumir } from '../../ui/resumen'
 import { contar, escribirDia } from '../../ui/textos'
+import { ConOrigen } from './ConOrigen'
+import { Decisiones } from './Decisiones'
 import { HojaDeResumen } from './HojaDeResumen'
 import { identificar } from './identificar'
-import { ProveedorDeOrigen, type Seguido } from './origen'
-import { PanelDeOrigen } from './PanelDeOrigen'
 import { Perfil } from './Perfil'
 import { RegistroDetallado } from './RegistroDetallado'
 import { FILAS_DE_TOTALES, Totales } from './Totales'
 import './resultados.css'
-
-function Decisiones({
-  decisiones,
-  pendientes,
-  alElegir,
-}: {
-  decisiones: readonly (DecisionPendiente | DecisionTomada)[]
-  pendientes: number
-  /** `null` si la evaluación está cerrada. */
-  alElegir: ((id: string, eleccion: Eleccion | null) => void) | null
-}) {
-  return (
-    <section className="seccion" aria-labelledby="titulo-decisiones">
-      <h2 id="titulo-decisiones">
-        {pendientes > 0
-          ? `${pendientes === 1 ? 'Falta' : 'Faltan'} ${contar(pendientes, 'decisión tuya', 'decisiones tuyas')}`
-          : 'Lo que decidiste'}
-      </h2>
-      <div className="decisiones">
-        {decisiones.map((decision) => (
-          <Decision
-            key={decision.id}
-            decision={decision}
-            alElegir={alElegir && ((eleccion) => alElegir(decision.id, eleccion))}
-          />
-        ))}
-      </div>
-    </section>
-  )
-}
 
 /** El caso de estudio trae sus propios resultados impresos, y no coinciden del todo. */
 function LoQueImprimeElManual({
@@ -183,8 +150,6 @@ function HojaDeResultado(edicion: Edicion) {
   const { evaluacion, esEjemplo, cambiar } = edicion
   const { id, persona, elecciones, cierre } = evaluacion
   const { resultado, pedidas } = useMemo(() => resumir(evaluacion), [evaluacion])
-  const [seguido, seguir] = useState<Seguido | null>(null)
-  const origen = useMemo(() => ({ seguido, seguir }), [seguido])
   const conBaremo = resultado.tipo === 'con-baremo'
   // Las decisiones no cambian de lugar al tomarlas: quien decide no pierde su sitio.
   const [decisionesPrimero] = useState(conBaremo && resultado.pendientes.length > 0)
@@ -256,43 +221,27 @@ function HojaDeResultado(edicion: Edicion) {
           <Cierre edicion={edicion} resultado={resultado} />
         </>
       ) : (
-        <ProveedorDeOrigen value={origen}>
-          <div
-            className="resultado"
-            data-siguiendo={seguido !== null || undefined}
-            onKeyDown={({ key }) => key === 'Escape' && seguir(null)}
-          >
-            <div className="resultado-cuerpo">
-              <Cierre edicion={edicion} resultado={resultado} />
-              {decisionesPrimero && bloqueDeDecisiones}
-              <section className="seccion" aria-labelledby="titulo-totales">
-                <h2 id="titulo-totales">Puntuaciones totales</h2>
-                <Totales resultado={resultado} />
-              </section>
-              {!decisionesPrimero && bloqueDeDecisiones}
-              {avisos}
-              <RegistroDetallado evaluacion={evaluacion} pedidas={pedidas} />
-              {esEjemplo && <LoQueImprimeElManual evaluacion={evaluacion} resultado={resultado} />}
-              <section className="seccion seccion-resumen" aria-labelledby="titulo-resumen">
-                <h2 id="titulo-resumen">Hoja de resumen</h2>
-                <p className="solo-impresion identificacion">
-                  {identificar(evaluacion, resultado)}
-                </p>
-                <HojaDeResumen resultado={resultado} />
-              </section>
-              <section className="seccion seccion-perfil" aria-labelledby="titulo-perfil">
-                <h2 id="titulo-perfil">Perfil por subprueba</h2>
-                <Perfil evaluacion={evaluacion} resultado={resultado} />
-              </section>
-            </div>
-            <PanelDeOrigen
-              evaluacion={evaluacion}
-              resultado={resultado}
-              seguido={seguido}
-              alCerrar={() => seguir(null)}
-            />
-          </div>
-        </ProveedorDeOrigen>
+        <ConOrigen evaluacion={evaluacion} resultado={resultado}>
+          <Cierre edicion={edicion} resultado={resultado} />
+          {decisionesPrimero && bloqueDeDecisiones}
+          <section className="seccion" aria-labelledby="titulo-totales">
+            <h2 id="titulo-totales">Puntuaciones totales</h2>
+            <Totales resultado={resultado} />
+          </section>
+          {!decisionesPrimero && bloqueDeDecisiones}
+          {avisos}
+          <RegistroDetallado evaluacion={evaluacion} pedidas={pedidas} />
+          {esEjemplo && <LoQueImprimeElManual evaluacion={evaluacion} resultado={resultado} />}
+          <section className="seccion seccion-resumen" aria-labelledby="titulo-resumen">
+            <h2 id="titulo-resumen">Hoja de resumen</h2>
+            <p className="solo-impresion identificacion">{identificar(evaluacion, resultado)}</p>
+            <HojaDeResumen resultado={resultado} />
+          </section>
+          <section className="seccion seccion-perfil" aria-labelledby="titulo-perfil">
+            <h2 id="titulo-perfil">Perfil por subprueba</h2>
+            <Perfil evaluacion={evaluacion} resultado={resultado} />
+          </section>
+        </ConOrigen>
       )}
     </Pagina>
   )

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { Intento } from '../src/estudio'
+import { protocolosDe, sumarMarcadores, type Marcador } from '../src/estudio/laboratorio'
 import { DATOS, type Columna, type ResultadoConBaremo } from '../src/motor'
 import { codigoDe } from '../src/practica/codigos'
 import { buscarPersona, escribirId } from '../src/practica/personas'
@@ -135,7 +137,7 @@ describe('en qué paso está el error', () => {
         .hallazgos[0]!.porque
     const { stroopA_aciertos: a, stroopB_aciertos: b } = bien.naturales
     expect(explicar({ OM: bien.sumas.OM! - a! - b! })).toMatch(/^Sumaste solo los códigos/)
-    expect(explicar({ OM: bien.sumas.OM! - a! })).toMatch(/^Te falta Stroop forma "A"\. Aciertos/)
+    expect(explicar({ OM: bien.sumas.OM! - a! })).toMatch(/^Te falta «Stroop forma "A"\. Aciertos»/)
     const deNormalizadas = (['OM', 'PFA', 'DL'] as const).reduce(
       (suma, area) => suma + bien.normalizadas[area]!,
       0,
@@ -192,6 +194,37 @@ it.each([
   const protocolo = buscarProtocolo(id)!
   expect(protocolo.persona.nombre).toBe(nombre)
   expect(Object.values(naturalesDe(protocolo)).join(' ')).toBe(naturales)
+})
+
+it('el marcador suma los protocolos corregidos; los que no se empezaron no se listan', () => {
+  const uno = (dia: number, grupo: boolean, conteo?: [number, number]): Intento => ({
+    id: `uno-${dia}`,
+    subprueba: null,
+    caso: '6-7.1',
+    nivel: 'laboratorio',
+    fecha: `2026-12-0${dia}T10:00:00.000Z`,
+    terminado: conteo !== undefined,
+    reglas: {},
+    laboratorio: {
+      alcance: 'OM',
+      respuestas: grupo ? { ...SIN_RESPONDER, grupo: '6-7' } : SIN_RESPONDER,
+      ...(conteo && {
+        marcador: Object.fromEntries(
+          PASOS_DE_CALIFICAR.map((paso) => [
+            paso,
+            paso === 'conteo' ? { bien: conteo[0], mal: conteo[1] } : { bien: 1, mal: 0 },
+          ]),
+        ) as unknown as Marcador,
+      }),
+    },
+  })
+  const intentos = [uno(1, true, [4, 1]), uno(2, false), uno(3, true), uno(4, true, [2, 3])]
+  expect(protocolosDe(intentos).map(({ id }) => id)).toEqual(['uno-4', 'uno-3', 'uno-1'])
+  expect(sumarMarcadores(intentos)).toMatchObject({
+    conteo: { bien: 6, mal: 4 },
+    tabla: { bien: 2, mal: 0 },
+  })
+  expect(sumarMarcadores([uno(3, true)])).toBeNull()
 })
 
 it('las personas de un grupo no se parecen todas', () => {
