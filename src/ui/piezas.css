@@ -161,6 +161,22 @@
   margin-top: 1rem;
 }
 
+/* ---------- Modo práctica ---------- */
+
+/* La franja rayada lo distingue de una evaluación por la forma, también impreso. */
+.modo-practica {
+  padding: 0.75rem 1.25rem 0.75rem 2.25rem;
+  border: 2px solid var(--impreso);
+  background:
+    repeating-linear-gradient(135deg, var(--impreso) 0 3px, transparent 3px 8px) left / 1rem 100%
+      no-repeat,
+    var(--casilla);
+}
+
+.modo-practica[role='note'] {
+  margin-bottom: 1rem;
+}
+
 /* ---------- Solo en papel ---------- */
 
 .solo-impresion {

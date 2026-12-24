@@ -11,7 +11,6 @@ import {
   tramosDe,
 } from '../../estudio/simulacro'
 import {
-  DATOS,
   describirGrupo,
   escribirNormalizada,
   ID_REDONDEO,
@@ -33,6 +32,7 @@ import {
 import { columnasDe } from '../../practica/laboratorio/corregir'
 import type { PersonaCompleta } from '../../practica/personas'
 import { Avisos } from '../../ui/Avisos'
+import { ElegirGrupo } from '../../ui/ElegirGrupo'
 import { Marca } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
 import { resumir } from '../../ui/resumen'
@@ -112,23 +112,11 @@ export function Simulacro() {
       <Lista titulo="Sin terminar" personas={aMedias} intentos={intentos} />
       <section className="seccion nuevo-protocolo" aria-labelledby="titulo-nuevo">
         <h2 id="titulo-nuevo">Un simulacro nuevo</h2>
-        <fieldset className="grupos-normativos">
-          <legend>Grupo normativo</legend>
-          {DATOS.grupos.map((uno) => (
-            <label key={uno.id}>
-              <input
-                type="radio"
-                name="grupo"
-                checked={uno.id === grupo}
-                onChange={() => setGrupo(uno.id)}
-              />
-              <span>
-                {describirGrupo(uno)}{' '}
-                <span className="nota">{subpruebasDe(uno.id).length} subpruebas</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <ElegirGrupo
+          elegido={grupo}
+          alElegir={setGrupo}
+          nota={(id) => contar(subpruebasDe(id).length, 'subprueba', 'subpruebas')}
+        />
         <div className="botones">
           <button type="button" className="boton boton-principal" onClick={empezar}>
             Recibir a una persona

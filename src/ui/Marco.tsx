@@ -3,19 +3,17 @@ import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { DIRECCION_DE_PRODUCCION, ENTORNO } from '../entorno'
 import { Marca } from './Marca'
 
-type Modulo = { nombre: string } & ({ ruta: string } | { fase: number })
-
-const MODULOS: readonly Modulo[] = [
+const MODULOS = [
   { nombre: 'Inicio', ruta: '/' },
   { nombre: 'Aprender', ruta: '/aprender' },
   { nombre: 'Practicar', ruta: '/practicar' },
-  { nombre: 'Aplicar', fase: 8 },
+  { nombre: 'Aplicar', ruta: '/aplicar' },
   { nombre: 'Evaluaciones', ruta: '/evaluaciones' },
   { nombre: 'Resultados', ruta: '/resultados' },
   { nombre: 'Ajustes', ruta: '/ajustes' },
-]
+] as const
 
-function EnlaceDeModulo({ nombre, ruta }: { nombre: string; ruta: string }) {
+function EnlaceDeModulo({ nombre, ruta }: (typeof MODULOS)[number]) {
   return (
     <NavLink to={ruta} end={ruta === '/'}>
       {({ isActive }) => <Marca signos={isActive ? ['circulo'] : []}>{nombre}</Marca>}
@@ -56,13 +54,7 @@ export function Marco() {
           <ul>
             {MODULOS.map((modulo) => (
               <li key={modulo.nombre}>
-                {'ruta' in modulo ? (
-                  <EnlaceDeModulo {...modulo} />
-                ) : (
-                  <span className="por-llegar">
-                    {modulo.nombre} <small>fase {modulo.fase}</small>
-                  </span>
-                )}
+                <EnlaceDeModulo {...modulo} />
               </li>
             ))}
           </ul>

@@ -20,8 +20,7 @@
   gap: 0.25rem 1.5rem;
 }
 
-.cabecera nav a,
-.cabecera nav .por-llegar {
+.cabecera nav a {
   display: inline-block;
   padding: 0.375rem 0.25rem;
   color: var(--impreso);
@@ -37,16 +36,6 @@
 .cabecera nav a[aria-current='page'] {
   color: var(--anotado);
   font-weight: 700;
-}
-
-.cabecera nav .por-llegar {
-  color: var(--secundario);
-  font-weight: 400;
-}
-
-.por-llegar small {
-  font-size: 0.6875rem;
-  font-stretch: 88%;
 }
 
 .entorno {
@@ -141,14 +130,9 @@ main:has(> .pagina > .titular[data-compacta]) {
   margin-bottom: 1rem;
 }
 
-/* En el celular solo cabe lo que ya se puede abrir. */
 @media (max-width: 40rem) {
   .cabecera ul {
     gap: 0.25rem 1rem;
-  }
-
-  .cabecera li:has(.por-llegar) {
-    display: none;
   }
 }
 

@@ -2,6 +2,9 @@ import { CASO, crear, expect, guardado, rellenar, test } from './ayudas'
 
 const PANTALLAS = [
   ['/', 'Inicio'],
+  ['/aplicar', 'Aplicar'],
+  ['/aplicar/nueva', 'Nueva evaluación'],
+  ['/aplicar/no-esta', 'No encuentro esa evaluación'],
   ['/evaluaciones', 'Evaluaciones'],
   ['/evaluaciones/nueva', 'Nueva evaluación'],
   ['/evaluaciones/caso-del-manual', 'Caso del manual'],

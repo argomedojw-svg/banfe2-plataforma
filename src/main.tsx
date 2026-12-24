@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
-import { tienda, tiendaDelEjemplo } from './almacen'
+import { TIENDAS } from './almacen'
 // Primero lo común, en este orden. Cada pantalla trae después los suyos y puede ajustarlo.
 import './base.css'
 import './ui/marco.css'
@@ -15,8 +15,7 @@ const raiz = document.getElementById('raiz')
 if (!raiz) throw new Error('Falta el elemento #raiz en index.html')
 
 aplicarTema(leerTema())
-void tienda.iniciar()
-void tiendaDelEjemplo.iniciar()
+for (const tienda of Object.values(TIENDAS)) void tienda.iniciar()
 void estudio.iniciar()
 
 createRoot(raiz).render(

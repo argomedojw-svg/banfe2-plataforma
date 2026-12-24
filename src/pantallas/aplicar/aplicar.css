@@ -1,0 +1,198 @@
+/* ---------- Una subprueba ---------- */
+
+.aplicando {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: 1.5rem 3rem;
+  margin-top: 1.25rem;
+}
+
+.guion-de-aplicacion {
+  gap: 1.25rem;
+}
+
+/* Se lee en voz alta, con la vista yendo de la persona a la pantalla. */
+.guion-de-aplicacion .consigna blockquote {
+  font-size: clamp(1.25rem, 0.9rem + 1.2vw, 1.625rem);
+}
+
+.guion-de-aplicacion .detalle .cita blockquote {
+  max-width: 66ch;
+}
+
+.guion-de-aplicacion > .detalle + .detalle {
+  margin-top: -1.3125rem;
+}
+
+.aplicando .hoja-de-registro {
+  margin-top: 1rem;
+}
+
+.aplicando .campo {
+  max-width: 48rem;
+}
+
+.pasar-subprueba {
+  justify-content: space-between;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1.5px solid var(--impreso);
+}
+
+.pasar-subprueba > :only-child {
+  margin-left: auto;
+}
+
+.en-pausa {
+  margin-top: 1rem;
+}
+
+/* ---------- Cronómetro y material ---------- */
+
+.instrumentos-de-aplicacion {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.instrumentos-de-aplicacion h2 {
+  margin-bottom: 0.375rem;
+  font-size: 1.0625rem;
+}
+
+.medidor {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.125rem;
+  border: 2px solid var(--impreso);
+  background: var(--casilla);
+  color: var(--impreso);
+  font-size: var(--menor);
+}
+
+/*
+ * Límite cumplido: se invierte entero, para que se note de reojo. Sin rojo, que no es un error.
+ * Los tonos van repetidos porque las variables de :root ya llegan resueltas.
+ */
+.medidor[data-cumplido] {
+  --casilla: light-dark(#1a1e21, #e9edee);
+  --impreso: light-dark(#e9edee, #1a1e21);
+  --anotado: light-dark(#a9bcff, #1f3fa8);
+  --secundario: light-dark(#a7b2b7, #536067);
+  --papel: light-dark(#14181b, #f6f8f8);
+  --linea: light-dark(#75828a, #7b878c);
+  --filete: light-dark(#333d42, #d3dadc);
+  --tinte: light-dark(#26304a, #e4eaf8);
+}
+
+.marcador-de-tiempo {
+  font-size: 4rem;
+  font-weight: 700;
+  font-stretch: 84%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.barra-de-limite {
+  height: 0.5rem;
+  border: 1px solid var(--linea);
+}
+
+.barra-de-limite > span {
+  display: block;
+  height: 100%;
+  background: var(--impreso);
+}
+
+.elegir-cronometro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.elegir-cronometro button {
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--linea);
+  background: transparent;
+  color: var(--secundario);
+  font-size: var(--nota);
+  font-stretch: 92%;
+}
+
+.elegir-cronometro button:hover:enabled {
+  background: var(--tinte);
+}
+
+.elegir-cronometro [aria-pressed='true'] {
+  border-color: var(--anotado);
+  background: var(--tinte);
+  color: var(--anotado);
+  font-weight: 600;
+}
+
+.elegir-cronometro small {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.material {
+  font-size: var(--menor);
+  line-height: 1.4;
+}
+
+.material li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--filete);
+}
+
+.espacio-reservado {
+  color: var(--secundario);
+}
+
+.tramos + .nota {
+  margin-top: 0.75rem;
+}
+
+/* En la tableta los instrumentos van encima, y el que corre no se pierde de vista al anotar. */
+@media (max-width: 63.99rem) {
+  .aplicando {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instrumentos-de-aplicacion {
+    display: contents;
+  }
+
+  .medidor {
+    order: -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+
+  .medidor > :not(.marcador-de-tiempo, .botones) {
+    grid-column: 1 / -1;
+  }
+
+  .instrumentos-de-aplicacion > :not(.medidor) {
+    order: -1;
+  }
+
+  .marcador-de-tiempo {
+    font-size: 3rem;
+  }
+
+  .medidor[data-corre] {
+    position: sticky;
+    z-index: 4;
+    top: 0;
+  }
+
+  /* Mientras corre solo queda el rótulo de cuál es: los otros no se pueden usar. */
+  .medidor[data-corre] :is(.cita-plegada, .elegir-cronometro :disabled) {
+    display: none;
+  }
+}

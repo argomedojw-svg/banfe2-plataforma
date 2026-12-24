@@ -12,6 +12,7 @@ import { Ficha } from '../../ui/Ficha'
 import { Guardado } from '../../ui/Guardado'
 import { Marca, type Signo } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
+import { AvisoDePractica } from '../../ui/Practica'
 import { resumir } from '../../ui/resumen'
 import { enumerar } from '../../ui/textos'
 import { Panel } from './Panel'
@@ -119,12 +120,18 @@ function Hoja(edicion: Edicion) {
               </Link>
             )
           )}
+          {clase !== 'ejemplo' && (
+            <Link className="boton" to={`/aplicar/${evaluacion.id}`}>
+              Aplicar
+            </Link>
+          )}
           <Link className="boton boton-principal" to={`/resultados/${evaluacion.id}`}>
             Ver resultados
           </Link>
         </>
       }
     >
+      <AvisoDePractica id={evaluacion.id} />
       <Ficha evaluacion={evaluacion} resultado={resultado} />
       <Guardado {...edicion} />
       {clase === 'ejemplo' && (

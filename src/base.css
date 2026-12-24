@@ -142,7 +142,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -329,6 +330,18 @@ button {
 .entrada:disabled {
   background: transparent;
   border-bottom-color: var(--filete);
+}
+
+/* Un texto de varias líneas: crece con lo que se escribe. */
+.area {
+  display: block;
+  field-sizing: content;
+  min-height: 6rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--linea);
+  font-weight: 500;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 .mensaje-error {

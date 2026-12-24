@@ -15,6 +15,10 @@ const deEstudio = (pantalla: keyof typeof import('./pantallas/estudio')) => ({
   lazy: async () => ({ Component: (await import('./pantallas/estudio'))[pantalla] }),
 })
 
+const deAplicar = (pantalla: keyof typeof import('./pantallas/aplicar')) => ({
+  lazy: async () => ({ Component: (await import('./pantallas/aplicar'))[pantalla] }),
+})
+
 /** Con `#` la misma compilación sirve en Vercel y en local, sin reglas en el servidor. */
 export const rutas = createHashRouter([
   {
@@ -41,6 +45,10 @@ export const rutas = createHashRouter([
           { path: '/practicar/:subprueba', ...deEstudio('PracticaDeSubprueba') },
           { path: '/practicar/:subprueba/mesa', ...deEstudio('PrepararMesa') },
           { path: '/practicar/:subprueba/:caso/:nivel', ...deEstudio('Sesion') },
+          { path: '/aplicar', ...deAplicar('Aplicar') },
+          { path: '/aplicar/nueva', element: <NuevaEvaluacion key="aplicar" para="aplicar" /> },
+          { path: '/aplicar/:id', ...deAplicar('UnaAplicacion') },
+          { path: '/aplicar/:id/:subprueba', ...deAplicar('AplicarSubprueba') },
           { path: '/evaluaciones', element: <Evaluaciones /> },
           { path: '/evaluaciones/nueva', element: <NuevaEvaluacion /> },
           { path: '/evaluaciones/:id', element: <Registro /> },

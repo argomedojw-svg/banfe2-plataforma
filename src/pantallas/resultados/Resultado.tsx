@@ -17,6 +17,7 @@ import { Cierre } from '../../ui/Cierre'
 import { Ficha } from '../../ui/Ficha'
 import { Guardado } from '../../ui/Guardado'
 import { Pagina } from '../../ui/Pagina'
+import { AvisoDePractica } from '../../ui/Practica'
 import { resumir } from '../../ui/resumen'
 import { contar, escribirDia } from '../../ui/textos'
 import { ConOrigen } from './ConOrigen'
@@ -195,14 +196,14 @@ function HojaDeResultado(edicion: Edicion) {
       <p className="solo-impresion borrador">
         Borrador de estudio: requiere revisión de un profesional supervisor
       </p>
+      <AvisoDePractica id={id} />
       <Ficha evaluacion={evaluacion} resultado={resultado} />
       <div className="no-imprimir">
         <Guardado {...edicion} />
-        {clase === 'ejemplo' ? (
+        {clase === 'ejemplo' && (
           <p className="menor">Es el caso de estudio del capítulo 4 del manual.</p>
-        ) : (
-          <Comparables evaluacion={evaluacion} />
         )}
+        {clase === 'real' && <Comparables evaluacion={evaluacion} />}
       </div>
       {!conBaremo ? (
         <>

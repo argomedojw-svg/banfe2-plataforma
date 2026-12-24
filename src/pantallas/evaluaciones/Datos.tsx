@@ -256,7 +256,8 @@ function Formulario({
   )
 }
 
-export function NuevaEvaluacion() {
+/** Al crearla se sigue por donde se vino: registrar una ya aplicada o aplicarla ahora. */
+export function NuevaEvaluacion({ para = 'registrar' }: { para?: 'registrar' | 'aplicar' }) {
   const navegar = useNavigate()
 
   function crear(datos: DatosDePersona): void {
@@ -264,15 +265,16 @@ export function NuevaEvaluacion() {
     tienda.agregar(evaluacion)
     // Pide al navegador que no borre el almacén si le falta espacio.
     void navigator.storage?.persist?.()
-    void navegar(`/evaluaciones/${evaluacion.id}`, { replace: true })
+    const destino = para === 'aplicar' ? '/aplicar' : '/evaluaciones'
+    void navegar(`${destino}/${evaluacion.id}`, { replace: true })
   }
 
   return (
     <Pagina titulo="Nueva evaluación">
       <Formulario
         inicial={{ persona: '', fecha: hoy(), edad: '', nacimiento: '', escolaridad: '' }}
-        accion="Crear y registrar"
-        cancelar="/evaluaciones"
+        accion={para === 'aplicar' ? 'Crear y aplicar' : 'Crear y registrar'}
+        cancelar={para === 'aplicar' ? '/aplicar' : '/evaluaciones'}
         alGuardar={crear}
       />
     </Pagina>
