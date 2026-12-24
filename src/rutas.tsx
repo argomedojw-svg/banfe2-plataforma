@@ -19,6 +19,10 @@ const deAplicar = (pantalla: keyof typeof import('./pantallas/aplicar')) => ({
   lazy: async () => ({ Component: (await import('./pantallas/aplicar'))[pantalla] }),
 })
 
+const deInforme = {
+  lazy: async () => ({ Component: (await import('./pantallas/informe')).Informe }),
+}
+
 /** Con `#` la misma compilación sirve en Vercel y en local, sin reglas en el servidor. */
 export const rutas = createHashRouter([
   {
@@ -55,6 +59,7 @@ export const rutas = createHashRouter([
           { path: '/evaluaciones/:id/datos', element: <DatosDeEvaluacion /> },
           { path: '/resultados', element: <IndiceDeResultados /> },
           { path: '/resultados/:id', element: <Resultado /> },
+          { path: '/resultados/:id/informe', ...deInforme },
           { path: '/resultados/:id/comparar/:otra', element: <Comparacion /> },
           { path: '/ajustes', element: <Ajustes /> },
           { path: '*', element: <NoEncontrada /> },

@@ -8,8 +8,10 @@ import {
   type Nivel,
   type Resultado,
   type ResultadoConBaremo,
+  type ResultadoDeColumna,
   type Variable,
 } from '../motor'
+import { explicarFalta } from '../ui/resumen'
 import { conMinuscula, enumerar } from '../ui/textos'
 
 /** Dónde cae una puntuación en el perfil. `dudosa`: lo impreso la deja a caballo del 6 y el 7. */
@@ -98,6 +100,13 @@ export const lugar = (hechos: Hechos, variable: Variable): Lugar | null =>
 export const estaBien = ({ lugar: suyo }: Puntuacion): boolean => suyo === 'normal' || suyo === 'alta'
 
 export const esBaja = ({ lugar: suyo }: Puntuacion): boolean => suyo === 'baja'
+
+/** Por qué un área o el total no tienen normalizada, dicho para un informe. */
+export function porQueFalta(baremo: ResultadoConBaremo, columna: ResultadoDeColumna): string {
+  if (columna.estado === 'pendiente') return 'Queda una decisión por tomar'
+  if (columna.estado === 'sin-valor') return 'Quien califica la dejó en blanco ante una errata'
+  return explicarFalta(baremo, columna)
+}
 
 /** Junta las puntuaciones de cada subprueba, en el orden del protocolo. */
 export const porSubprueba = (puntuaciones: readonly Puntuacion[]) =>

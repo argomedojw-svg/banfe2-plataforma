@@ -13,6 +13,13 @@ export const ID_EJEMPLO = 'caso-del-manual'
 /** Así empieza el identificador de una aplicación de práctica: nunca se confunde con una real. */
 export const PREFIJO_DE_PRACTICA = 'practica-'
 
+const DEL_SIMULACRO = `${PREFIJO_DE_PRACTICA}simulacro-`
+/** Un simulacro terminado se guarda como práctica: así su informe no se pierde. */
+export const idDelSimulacro = (persona: string): string => `${DEL_SIMULACRO}${persona}`
+/** La persona inventada de un simulacro. `null` si la práctica se hizo con el material. */
+export const simulacroDe = (id: string): string | null =>
+  id.startsWith(DEL_SIMULACRO) ? id.slice(DEL_SIMULACRO.length) : null
+
 const { edad, escolaridad, naturales } = DATOS.caso_manual
 
 /** El caso de estudio del manual, tal como viene impreso. */

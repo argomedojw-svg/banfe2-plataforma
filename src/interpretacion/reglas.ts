@@ -25,11 +25,9 @@ import {
   type Columna,
   type Natural,
   type Nivel,
-  type ResultadoConBaremo,
   type ResultadoDeColumna,
   type Variable,
 } from '../motor'
-import { explicarFalta } from '../ui/resumen'
 import {
   conMayuscula,
   conMinuscula,
@@ -45,6 +43,7 @@ import {
   listar,
   lugar,
   nombrarSuelta,
+  porQueFalta,
   porSubprueba,
   puntuacion,
   type Hechos,
@@ -450,13 +449,6 @@ const VALIDEZ: readonly ReglaDeInterpretacion[] = [
 // ---------------------------------------------------------------------------------------------
 // 2. Total de la batería
 // ---------------------------------------------------------------------------------------------
-
-/** Por qué no hay normalizada, dicho para un informe. */
-function porQueFalta(baremo: ResultadoConBaremo, columna: ResultadoDeColumna): string {
-  if (columna.estado === 'pendiente') return 'Queda una decisión por tomar'
-  if (columna.estado === 'sin-valor') return 'Quien califica la dejó en blanco ante una errata'
-  return explicarFalta(baremo, columna)
-}
 
 const nombrarNiveles = ({ niveles }: Pick<ResultadoDeColumna, 'niveles'>) =>
   niveles.map((nivel) => `«${nivel}»`).join(' o ')

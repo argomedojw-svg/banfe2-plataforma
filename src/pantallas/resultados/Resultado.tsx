@@ -190,6 +190,9 @@ function HojaDeResultado(edicion: Edicion) {
           <button type="button" className="boton" onClick={() => window.print()}>
             Imprimir
           </button>
+          <Link className="boton boton-principal" to={`/resultados/${id}/informe`}>
+            Escribir el informe
+          </Link>
         </>
       }
     >

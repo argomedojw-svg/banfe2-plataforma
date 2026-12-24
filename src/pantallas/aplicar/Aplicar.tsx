@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { tiendaDePractica } from '../../almacen'
+import { simulacroDe, tiendaDePractica } from '../../almacen'
 import type { EvaluacionGuardada } from '../../almacen/evaluacion'
 import { useTienda } from '../../almacen/usar'
 import { crearPractica } from '../../aplicar/practica'
@@ -78,7 +78,9 @@ function ModoPractica() {
     }
   }
 
-  const suyas = [...evaluaciones].sort((a, b) => b.modificada.localeCompare(a.modificada))
+  const suyas = evaluaciones
+    .filter(({ id }) => simulacroDe(id) === null)
+    .sort((a, b) => b.modificada.localeCompare(a.modificada))
   return (
     <section className="seccion modo-practica nuevo-protocolo" aria-labelledby="titulo-practica">
       <h2 id="titulo-practica">Modo práctica</h2>

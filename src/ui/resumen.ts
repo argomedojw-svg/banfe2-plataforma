@@ -1,15 +1,18 @@
 import type { EvaluacionGuardada } from '../almacen/evaluacion'
 import {
   calificar,
+  describirGrupo,
   LISTA_DE_VARIABLES,
   NOMBRE_COLUMNA,
+  tablaA,
+  tablaB,
   variablesDelGrupo,
   type Resultado,
   type ResultadoConBaremo,
   type ResultadoDeColumna,
   type Variable,
 } from '../motor'
-import { contar, enumerar } from './textos'
+import { contar, enumerar, escribirDia } from './textos'
 
 export interface Resumen {
   resultado: Resultado
@@ -47,6 +50,26 @@ export function resumir(evaluacion: EvaluacionGuardada): Resumen {
     return { ...base, situacion: `${pendientes === 1 ? 'Falta' : 'Faltan'} ${contar(pendientes, 'decisión', 'decisiones')}` }
   }
   return { ...base, situacion: 'Lista para cerrar' }
+}
+
+/** Los datos de la cabecera del protocolo, ya escritos. */
+export function datosDe(
+  { fecha, edad, escolaridad }: EvaluacionGuardada,
+  resultado: Resultado,
+): readonly (readonly [rotulo: string, valor: string])[] {
+  const comunes = [
+    ...(fecha ? [['Evaluación', escribirDia(fecha)] as const] : []),
+    ['Edad', contar(edad, 'año', 'años')],
+    ['Escolaridad', escolaridad === null ? 'sin registrar' : contar(escolaridad, 'año', 'años')],
+  ] as const
+  if (resultado.tipo !== 'con-baremo') return [...comunes, ['Grupo normativo', 'sin baremo']]
+  const { grupo } = resultado
+  const tablas = new Set([tablaA(grupo.id), tablaB(grupo.id, 'OM'), tablaB(grupo.id, 'TOTAL')])
+  return [
+    ...comunes,
+    ['Grupo normativo', describirGrupo(grupo)],
+    ['Tablas del manual', enumerar([...tablas])],
+  ]
 }
 
 /** Por qué una columna no tiene normalizada. */

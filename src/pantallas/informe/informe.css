@@ -1,0 +1,114 @@
+/* La marca se ve igual en la pantalla y en el papel. */
+.marca-de-borrador {
+  max-width: none;
+  margin-bottom: 1rem;
+  padding: 0.375rem 0.75rem;
+  border: 1.5px solid var(--impreso);
+  font-weight: 700;
+}
+
+.apartado-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.625rem;
+}
+
+.apartado > :is(.aviso, .campo) {
+  margin-bottom: 0.75rem;
+}
+
+.apartado:not(.seccion) + .apartado {
+  margin-top: 1.75rem;
+}
+
+.texto-de-informe {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.texto-de-informe > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.texto-de-informe ul,
+.reglas ul {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.texto-de-informe li,
+.reglas li {
+  max-width: 66ch;
+  padding-left: 1.25rem;
+  text-indent: -1.25rem;
+}
+
+.texto-de-informe li::before {
+  content: '–';
+  display: inline-block;
+  width: 1.25rem;
+  text-indent: 0;
+}
+
+.reglas ul {
+  margin-top: 0.75rem;
+  font-size: var(--menor);
+}
+
+.tabla-de-informe {
+  width: 100%;
+}
+
+.tabla-de-informe :is(th, td) {
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  border-bottom: 1px solid var(--filete);
+  font-size: var(--menor);
+  vertical-align: baseline;
+}
+
+.tabla-de-informe thead th {
+  border-bottom: 1.5px solid var(--impreso);
+  font-size: var(--nota);
+}
+
+.tabla-de-informe tbody th {
+  font-weight: 500;
+}
+
+.tabla-de-informe + .nota,
+.anexo .tabla-ancha + .nota {
+  margin-top: 0.5rem;
+}
+
+@media print {
+  .apartado-cabeza,
+  .seccion > h2 {
+    break-after: avoid;
+  }
+
+  .seccion {
+    margin-top: 1.75rem;
+  }
+
+  /* Un párrafo no se separa de su fuente, ni una fila de sí misma. */
+  .texto-de-informe > div,
+  .tabla-de-informe tr {
+    break-inside: avoid;
+  }
+
+  .tabla-de-informe :is(th, td) {
+    padding-block: 0.125rem;
+  }
+
+  .anexo {
+    break-before: page;
+  }
+
+  .anexo .tabla-ancha {
+    overflow: visible;
+  }
+}

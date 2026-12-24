@@ -13,19 +13,23 @@ Plataforma web privada para que una sola persona aprenda a aplicar, practicar, c
 | 0. Plan | Aprobada |
 | 1. Repositorio privado y Vercel protegido, con página vacía | Aprobada |
 | 2. Motor y pruebas | Aprobada |
-| 3. Modo rápido, Resultados, copia de seguridad y lanzador de Windows | Aprobada |
+| 3. Modo rápido, Resultados y lanzador de Windows | Aprobada |
 | 4. Aprender y Practicar, muestra: Laberintos y Cartas | Aprobada |
 | 5. Aprender y Practicar: las otras 13, la teoría de los capítulos 1 a 4 y las notas didácticas | Aprobada |
 | 6. Registro detallado en las evaluaciones | Aprobada |
-| 7. Tarjetas, preguntas, laboratorio de calificación y simulacro completo | **En revisión** |
-| 8. Aplicar · 9. Interpretación e informe · 10. Cierre | Pendientes |
+| 7. Tarjetas, preguntas, laboratorio de calificación y simulacro completo | Aprobada |
+| 8. Aplicar | Terminada |
+| 9. Interpretación e informe | Terminada |
+| 10. Cierre | Descartada |
 
-Actualiza esta tabla al cerrar cada fase.
+**El proyecto termina en la fase 9 por decisión del usuario.** No quiso la fase 10 (instalarla para usarla sin internet, guía de una página y repaso final de accesibilidad) ni copia de seguridad. No las propongas de nuevo ni las hagas por tu cuenta.
+
+Las fases 8 y 9 se cerraron sin la última ronda de comprobaciones, también a pedido suyo. **El informe (`src/informe/`, `src/pantallas/informe/`) no tiene pruebas propias y nadie lo ha recorrido en un navegador.** Si vuelves a tocarlo, empieza por ahí. Las reglas de interpretación sí tienen pruebas.
 
 ## Cómo trabajar
 
 - Quien usa la aplicación estudia psicología y es también profesional del diseño gráfico y técnico en informática. Usa Windows. Explicaciones técnicas breves y correcciones francas si pide algo que está mal.
-- Una fase a la vez. Al terminarla: ejecuta las pruebas, explica cómo verla funcionando y **detente** hasta recibir su revisión. Aprobar una fase no aprueba la siguiente.
+- Un cambio a la vez. Al terminarlo, explica cómo verlo funcionando y espera su revisión.
 - **Nunca inventes** un baremo, una regla, una consigna ni una interpretación. Si el material no lo dice, escribe «el manual no lo indica» y pregunta.
 - Una fase está terminada cuando sus pruebas pasan, la abriste en el navegador, la consola no tiene errores, está publicada con la protección comprobada (desde la fase 3) y dijiste con claridad qué falta o qué no pudiste comprobar.
 - No agregues dependencias fuera de las del plan sin preguntar.
@@ -170,9 +174,30 @@ Laberintos y Cartas fueron la muestra. El usuario aprobó el formato y las demá
 - Cada paso se corrige con los números de quien califica: un error se señala donde nació y después solo se dice qué arrastra.
 - Solo propone protocolos que se pueden cerrar sin decisiones pendientes, salvo el 0.5, donde valen las dos lecturas.
 
-**Simulacro** (`src/estudio/simulacro.ts`): la misma persona en todas las subpruebas de su grupo, en orden, con el reto de cada una. No guarda nada propio: se reconstruye con los últimos retos de esa persona. Su evaluación se arma en memoria y nunca entra en `banfe2-evaluaciones`. Las erratas y el 0.5 exacto se deciden, como en una evaluación. Falta el informe, que llega con la fase 9.
+**Simulacro** (`src/estudio/simulacro.ts`): la misma persona en todas las subpruebas de su grupo, en orden, con el reto de cada una. No guarda nada propio: se reconstruye con los últimos retos de esa persona. Las erratas y el 0.5 exacto se deciden, como en una evaluación. Al escribir su informe se guarda en `banfe2-practica` con el identificador de `idDelSimulacro`, y nunca en `banfe2-evaluaciones`.
 
 **Ruta sugerida** (`src/estudio/ruta.ts`): capítulos 1 y 2, las 15 subpruebas, capítulos 3 y 4, lo que haya por repetir, las preguntas, un protocolo y un simulacro.
+
+## Aplicar
+
+`src/aplicar/`, TypeScript puro, con sus pantallas en `src/pantallas/aplicar/`. Acompaña al material físico y no lo reemplaza: ninguna lámina se muestra aquí.
+- `aplicacion.ts`: sesiones, cronómetros, observaciones, incidencias y subpruebas terminadas. Se guardan dentro de la evaluación.
+- Un cronómetro guarda la hora de inicio y resta: sigue exacto en segundo plano o tras recargar. No cuentes segundos.
+- `guion.ts` y `cronometros.ts` sacan la consigna y los límites de las citas y del motor, según el grupo.
+- **Modo práctica** (`practica.ts`): una persona inventada, guardada en `banfe2-practica`. Su identificador empieza por `practica-`, y `claseDe(id)` decide el almacén y los avisos.
+
+## Interpretación e informe
+
+**Reglas** (`src/interpretacion/reglas.ts`), todas en un archivo para poder revisarlas. Cada una lleva `cuando` (cuándo habla), su fuente y `decir`, que devuelve el texto o `null`. Van de lo general a lo particular: validez, total, áreas, perfil, análisis cualitativo e hipótesis.
+- Una regla sin fuente no compila. Un párrafo `{ nota }` se marca como nota didáctica.
+- Una hipótesis pide dos puntuaciones bajas del mismo proceso, y trae siempre a favor, en contra y qué falta saber.
+- `pruebas/interpretacion.test.ts` revisa que ninguna diagnostique, atribuya daño ni recomiende tratamiento, y que cada una hable en algún caso y calle en otro.
+- Las advertencias (normas mexicanas, sin error de medida, sensibilidad de su grupo, no localiza una lesión) no se pueden borrar del informe.
+
+**Informe** (`src/informe/`): `informe.ts` lo compone una sola vez para la pantalla, el papel y la copia como texto.
+- El texto es corriente: una línea en blanco separa párrafos, «– » abre un punto y la fuente cierra entre corchetes (`bloques.ts`).
+- Solo se guarda lo reescrito, junto a la propuesta que había. Si la de hoy es otra, se avisa y no se pisa (`borrador.ts`).
+- El MP100-3 tiene su espacio reservado y vacío.
 
 ## Diseño: dirección A, «Protocolo»
 
@@ -183,7 +208,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 - Los cuatro signos del registro de cartas (`src/ui/Marca.tsx`) significan lo mismo en toda la aplicación.
 - Un código como A-9 o MP100-3 se escribe con `<SinPartir>` para que no se corte entre dos líneas. La letra no trae el guion de no separación.
 - Una barra fija o pegada al borde necesita su `scroll-padding`: sin él, tapa lo que se enfoca con el teclado. Lo comprueba un recorrido.
-- Cada pantalla cabe a lo ancho hasta 320 px. Queda para la fase 10: en celulares estrechos algunos textos se salen unos píxeles de su casilla (el registro, las lecciones «No todo se aplica a todas las edades» y «Cuánto mueve un solo punto», y la hoja de Stroop B). Y el rótulo «Alteración leve-moderada» de la escala de resultados queda cruzado por una línea a 320 px.
+- Cada pantalla cabe a lo ancho hasta 320 px. Sin resolver: en celulares estrechos algunos textos se salen unos píxeles de su casilla (el registro, las lecciones «No todo se aplica a todas las edades» y «Cuánto mueve un solo punto», y la hoja de Stroop B). Y el rótulo «Alteración leve-moderada» de la escala de resultados queda cruzado por una línea a 320 px.
 - La política de seguridad bloquea `data:`, los `<style>` y los guiones en línea. Los dibujos van como SVG dentro de la página o como archivo.
 - El resultado se imprime en cuatro hojas A4, dos verticales y dos apaisadas, cada una con la marca de borrador y con quién es. Lo comprueba un recorrido.
 
@@ -191,10 +216,11 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 
 - Las evaluaciones viven solo en el navegador (IndexedDB). El sitio nunca recibe datos de evaluados: ni base de datos, ni analítica, ni recursos remotos. La cabecera `Content-Security-Policy` de `vercel.json` lo impone; no la relajes.
 - La persona evaluada se identifica con un código, nunca con su nombre.
-- **Desde la fase 3 puede haber evaluaciones reales guardadas.** Se guardan las naturales y las decisiones; el resultado se recalcula siempre y al cerrar queda una foto. Si cambia la forma de una evaluación, sube la versión en `src/almacen/base.ts` y en `src/almacen/copia.ts`, y sigue leyendo las anteriores.
-- El estudio y la práctica van en `banfe2-estudio` (`src/estudio/`), aparte de `banfe2-evaluaciones`. La copia de seguridad no los incluye.
+- **Desde la fase 3 puede haber evaluaciones reales guardadas.** Se guardan las naturales y las decisiones; el resultado se recalcula siempre y al cerrar queda una foto. Si cambia la forma de una evaluación, sube la versión en `src/almacen/base.ts` y sigue leyendo las anteriores.
+- **No hay copia de seguridad**, por decisión del usuario: borrar los datos del sitio borra las evaluaciones, y no hay forma de pasarlas de una dirección a otra. Ajustes lo avisa.
+- Hay tres almacenes separados: `banfe2-evaluaciones`, `banfe2-practica` (aplicaciones de práctica y simulacros) y `banfe2-estudio` (`src/estudio/`).
 - Cada dirección web tiene su propio almacén. Por eso la copia local usa siempre el puerto 22633: con otro, las evaluaciones parecerían perdidas.
-- Los archivos exportados se llaman `copia-banfe2-…` o `evaluacion-banfe2-…`: así los reconocen `.gitignore` y la revisión previa.
+- La aplicación ya no exporta archivos. `.gitignore` y la revisión previa siguen rechazando `copia-banfe2-…` y `evaluacion-banfe2-…`, por si queda alguno antiguo.
 - No hagas una pantalla de contraseña en el navegador: no protege nada.
 
 ## GitHub y Vercel
@@ -203,7 +229,7 @@ El color dice quién puso el dato: negro, impreso en el manual; azul, anotado po
 
 - El repositorio es privado. Nunca lo hagas público, ni el sitio, aunque simplifique algo. No copies nada de aquí a otro repositorio.
 - `material/`, copias, evaluaciones exportadas, `.env*` y la compilación quedan fuera de git. Lo que la aplicación necesita va en `src/`.
-- Un commit claro por avance. El trabajo de cada fase va a la rama `vista-previa` y pasa a `main` tras la revisión del usuario. La rama se llama siempre igual para que su dirección web no cambie.
+- Un commit claro por avance. El trabajo va a la rama `vista-previa` y pasa a `main` tras la revisión del usuario. La rama se llama siempre igual para que su dirección web no cambie.
 - Producción: `https://banfe2-plataforma.vercel.app`. Las evaluaciones se guardan ahí, nunca en la vista previa.
 - Vista previa: `https://banfe2-plataforma-git-vista-previa-brunoargomedo.vercel.app`.
 - No toques otros repositorios ni proyectos de Vercel del usuario: siguen públicos por decisión suya.

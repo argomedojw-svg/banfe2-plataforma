@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { idDelSimulacro, tiendaDePractica } from '../../almacen'
 import { crearEvaluacion } from '../../almacen/evaluacion'
+import { useTienda } from '../../almacen/usar'
 import { subpruebaDe } from '../../contenido/fichas'
 import { nombrarPuntuacion } from '../../contenido/subpruebas'
 import { useEstudio, type Intento } from '../../estudio'
@@ -199,6 +201,8 @@ const distintasDe = ({ hojas }: Protocolo, naturales: Naturales): FilaDeConsecue
     })
     .filter(({ tuyas, correctas }) => tuyas.join() !== correctas.join())
 
+const SIN_ELEGIR: Elecciones = {}
+
 /** De tus registros a la hoja de resumen, junto a la que correspondía. */
 function ResultadoDelSimulacro({
   protocolo,
@@ -208,8 +212,13 @@ function ResultadoDelSimulacro({
   intentos: readonly Intento[]
 }) {
   const { persona } = protocolo
-  // En una evaluación se guardan con ella. Aquí solo sirven para terminar la cuenta.
-  const [elecciones, setElecciones] = useState<Elecciones>({})
+  const navegar = useNavigate()
+  // Se guarda al empezar el informe, con las prácticas y nunca con las evaluaciones.
+  const id = idDelSimulacro(protocolo.id)
+  const { carga, evaluaciones } = useTienda(tiendaDePractica)
+  const guardada = evaluaciones.find((una) => una.id === id)
+  const [recientes, setElecciones] = useState<Elecciones | null>(null)
+  const elecciones = recientes ?? guardada?.elecciones ?? SIN_ELEGIR
   const evaluacion = useMemo(() => {
     const { nombre, edad, escolaridad } = persona
     const datos = { persona: `${nombre}, simulacro`, fecha: hoy(), nacimiento: null }
@@ -217,6 +226,14 @@ function ResultadoDelSimulacro({
     return { ...crearEvaluacion({ ...datos, edad, escolaridad }), naturales, elecciones }
   }, [persona, intentos, protocolo, elecciones])
   const { resultado } = resumir(evaluacion)
+
+  function escribirElInforme(): void {
+    const { naturales } = evaluacion
+    if (guardada) tiendaDePractica.cambiar(id, { naturales, elecciones })
+    else tiendaDePractica.agregar({ ...evaluacion, id })
+    void navegar(`/resultados/${id}/informe`)
+  }
+
   const medio = elecciones[ID_REDONDEO] === 'sube' ? 'sube' : 'baja'
   const correcto = resultadoDe(protocolo, naturalesDe(protocolo, medio))
   if (resultado.tipo !== 'con-baremo' || correcto.tipo !== 'con-baremo') return null
@@ -273,7 +290,23 @@ function ResultadoDelSimulacro({
         <h2 id="titulo-perfil">Tu perfil por subprueba</h2>
         <Perfil evaluacion={evaluacion} resultado={resultado} />
       </section>
-      <p className="nota">El borrador del informe llega en la fase 9, con la interpretación.</p>
+      <section className="seccion" aria-labelledby="titulo-informe">
+        <h2 id="titulo-informe">El informe</h2>
+        <p>
+          Unas reglas proponen el borrador con tus puntuaciones. Lo reescribes y queda guardado con
+          este simulacro, aparte de tus evaluaciones.
+        </p>
+        <div className="botones enlaces">
+          <button
+            type="button"
+            className="boton boton-principal"
+            disabled={carga === 'cargando'}
+            onClick={escribirElInforme}
+          >
+            {guardada ? 'Seguir con el informe' : 'Escribir el informe'}
+          </button>
+        </div>
+      </section>
     </ConOrigen>
   )
 }
