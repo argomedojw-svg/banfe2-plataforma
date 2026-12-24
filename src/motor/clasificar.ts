@@ -40,9 +40,17 @@ export function clasificarTotal(normalizada: Normalizada): Nivel[] {
   return nivelesDelTramo(DATOS.clasificacion_totales, desde, hasta)
 }
 
+/** Los niveles del perfil impreso. */
+export const [PEOR_NIVEL, MEJOR_NIVEL] = [1, 19]
+
 export function clasificarPerfil(nivel: NivelPerfil): Nivel[] {
   const [desde, hasta] = nivel.tipo === 'celda' ? [nivel.desde, nivel.hasta] : tramoFuera(nivel)
-  return nivelesDelTramo(DATOS.clasificacion_perfil, desde, hasta)
+  // Más allá del 1 o del 19 no hay otro tramo: sigue siendo el del extremo.
+  return nivelesDelTramo(
+    DATOS.clasificacion_perfil,
+    desde && Math.min(desde, MEJOR_NIVEL),
+    hasta === null ? null : Math.max(hasta, PEOR_NIVEL),
+  )
 }
 
 export function escribirFuera({ tipo, limite }: FueraDeTabla): string {

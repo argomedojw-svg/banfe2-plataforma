@@ -1,11 +1,6 @@
-import {
-  NOMBRE_COLUMNA,
-  type Columna,
-  type ResultadoConBaremo,
-  type ResultadoDeColumna,
-} from '../../motor'
+import type { Columna, ResultadoConBaremo } from '../../motor'
 import { CifrasDeEscala, Escala, RotulosDeEscala } from '../../ui/Escala'
-import { contar, enumerar } from '../../ui/textos'
+import { explicarFalta } from '../../ui/resumen'
 import { Puntaje } from './origen'
 
 /** Con los nombres y el orden de la hoja de resumen. */
@@ -15,33 +10,6 @@ export const FILAS_DE_TOTALES: readonly { columna: Columna; rotulo: string }[] =
   { columna: 'DL', rotulo: 'Dorsolateral' },
   { columna: 'TOTAL', rotulo: 'Total de la batería' },
 ]
-
-/** Por qué una columna no tiene normalizada. */
-export function explicarFalta(
-  { areas }: ResultadoConBaremo,
-  { columna, estado }: ResultadoDeColumna,
-): string {
-  if (estado === 'pendiente') return 'Falta una decisión tuya'
-  if (estado === 'sin-valor') return 'La dejaste sin normalizada'
-  if (columna === 'TOTAL') {
-    const incompletas = (['OM', 'PFA', 'DL'] as const).filter(
-      (area) => areas[area].estado === 'incompleta',
-    )
-    const nombres = enumerar(incompletas.map((area) => NOMBRE_COLUMNA[area].toLowerCase()))
-    return `Incompleta: ${incompletas.length === 1 ? 'falta el área' : 'faltan las áreas'} ${nombres}`
-  }
-  const { sumandos } = areas[columna]
-  const cuantas = (ausencia: string) => sumandos.filter((s) => s.estado === ausencia).length
-  const motivos = (
-    [
-      [cuantas('sin-registrar'), 'puntuación sin registrar', 'puntuaciones sin registrar'],
-      [cuantas('no-aplicada'), 'puntuación no aplicada', 'puntuaciones no aplicadas'],
-      [cuantas('imposible'), 'valor que no puede ser', 'valores que no pueden ser'],
-      [cuantas('sin-valor'), 'puntuación sin código', 'puntuaciones sin código'],
-    ] as const
-  ).filter(([cantidad]) => cantidad > 0)
-  return `Incompleta: ${enumerar(motivos.map(([cantidad, uno, varios]) => contar(cantidad, uno, varios)))}`
-}
 
 export function Totales({ resultado }: { resultado: ResultadoConBaremo }) {
   return (

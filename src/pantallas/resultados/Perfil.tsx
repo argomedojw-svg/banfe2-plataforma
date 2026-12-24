@@ -9,7 +9,9 @@ import {
   DATOS,
   escribirNivelPerfil,
   esVariable,
+  MEJOR_NIVEL,
   NOMBRE_SECCION,
+  PEOR_NIVEL,
   VARIABLES,
   type FilaDePerfil,
   type ResultadoConBaremo,
@@ -37,7 +39,11 @@ const bandaDe = (nivel: number) =>
 function marcaDe({ nivel }: FilaDePerfil, fila: number): 'exacta' | 'posible' | null {
   if (!nivel) return null
   if (nivel.tipo === 'celda') return fila >= nivel.desde && fila <= nivel.hasta ? 'exacta' : null
-  const deEseLado = nivel.tipo === 'menor' ? fila < nivel.limite : fila > nivel.limite
+  // Más allá del 1 o del 19 no hay más filas: se raya la del extremo.
+  const deEseLado =
+    nivel.tipo === 'menor'
+      ? fila < Math.max(nivel.limite, PEOR_NIVEL + 1)
+      : fila > Math.min(nivel.limite, MEJOR_NIVEL - 1)
   return deEseLado ? 'posible' : null
 }
 

@@ -18,6 +18,8 @@ export {
   clasificarTotal,
   escribirNivelPerfil,
   escribirNormalizada,
+  MEJOR_NIVEL,
+  PEOR_NIVEL,
   type Normalizada,
 } from './clasificar'
 export { comparar, type CambioDePuntuacion, type Comparacion } from './comparar'
@@ -43,6 +45,7 @@ export {
 } from './decisiones'
 export { leerNatural, type Natural, type Naturales } from './entrada'
 export { edadCumplida, elegirGrupo, type SeleccionDeGrupo } from './grupo'
+export { normalizar } from './normalizar'
 export { redondear, type CriterioMedio } from './redondeo'
 export { sensibilidad } from './sensibilidad'
 export {

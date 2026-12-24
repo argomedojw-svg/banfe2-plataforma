@@ -1,6 +1,15 @@
 import type { EvaluacionGuardada } from '../almacen/evaluacion'
-import { calificar, LISTA_DE_VARIABLES, variablesDelGrupo, type Resultado, type Variable } from '../motor'
-import { contar } from './textos'
+import {
+  calificar,
+  LISTA_DE_VARIABLES,
+  NOMBRE_COLUMNA,
+  variablesDelGrupo,
+  type Resultado,
+  type ResultadoConBaremo,
+  type ResultadoDeColumna,
+  type Variable,
+} from '../motor'
+import { contar, enumerar } from './textos'
 
 export interface Resumen {
   resultado: Resultado
@@ -38,4 +47,31 @@ export function resumir(evaluacion: EvaluacionGuardada): Resumen {
     return { ...base, situacion: `${pendientes === 1 ? 'Falta' : 'Faltan'} ${contar(pendientes, 'decisión', 'decisiones')}` }
   }
   return { ...base, situacion: 'Lista para cerrar' }
+}
+
+/** Por qué una columna no tiene normalizada. */
+export function explicarFalta(
+  { areas }: ResultadoConBaremo,
+  { columna, estado }: ResultadoDeColumna,
+): string {
+  if (estado === 'pendiente') return 'Falta una decisión tuya'
+  if (estado === 'sin-valor') return 'La dejaste sin normalizada'
+  if (columna === 'TOTAL') {
+    const incompletas = (['OM', 'PFA', 'DL'] as const).filter(
+      (area) => areas[area].estado === 'incompleta',
+    )
+    const nombres = enumerar(incompletas.map((area) => NOMBRE_COLUMNA[area].toLowerCase()))
+    return `Incompleta: ${incompletas.length === 1 ? 'falta el área' : 'faltan las áreas'} ${nombres}`
+  }
+  const { sumandos } = areas[columna]
+  const cuantas = (ausencia: string) => sumandos.filter((s) => s.estado === ausencia).length
+  const motivos = (
+    [
+      [cuantas('sin-registrar'), 'puntuación sin registrar', 'puntuaciones sin registrar'],
+      [cuantas('no-aplicada'), 'puntuación no aplicada', 'puntuaciones no aplicadas'],
+      [cuantas('imposible'), 'valor que no puede ser', 'valores que no pueden ser'],
+      [cuantas('sin-valor'), 'puntuación sin código', 'puntuaciones sin código'],
+    ] as const
+  ).filter(([cantidad]) => cantidad > 0)
+  return `Incompleta: ${enumerar(motivos.map(([cantidad, uno, varios]) => contar(cantidad, uno, varios)))}`
 }

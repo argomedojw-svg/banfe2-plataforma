@@ -384,3 +384,16 @@ describe('lectura de lo que se escribe', () => {
     expect(leerNatural(variable, escrito).tipo).toBe('error')
   })
 })
+
+describe('más allá de la última celda del perfil', () => {
+  it('sigue siendo el tramo del extremo: la tabla de Hanoi imprime «25» en el nivel 1, no «>25»', () => {
+    const { perfil } = conBaremo({
+      ...casoDelManual(),
+      naturales: { ...casoDelManual().naturales, hanoi3_movimientos: 80 },
+    })
+    expect(perfil.find(({ variable }) => variable === 'hanoi3_movimientos')).toMatchObject({
+      nivel: { tipo: 'menor', limite: 1 },
+      niveles: ['Alteración severa'],
+    })
+  })
+})
