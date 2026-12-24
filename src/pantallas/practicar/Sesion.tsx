@@ -3,11 +3,11 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { esSubprueba, subpruebaDe } from '../../contenido/fichas'
 import { REGLAS, subpruebaDeRegla, type IdRegla } from '../../contenido/reglas'
 import type { IdSubprueba } from '../../contenido/tipos'
-import { estudio, useEstudio, type Intento } from '../../estudio'
+import { estudio, useEstudio } from '../../estudio'
 import { NOMBRE_DE_NIVEL, pendienteDe, porRepetir } from '../../estudio/progreso'
 import { nombrarGrupo } from '../../practica/codigos'
 import { paradasDe, repartir, type Parada } from '../../practica/repaso'
-import { NIVELES, type Modo, type Nivel } from '../../practica/tipos'
+import { NIVELES, type Nivel } from '../../practica/tipos'
 import { Pagina } from '../../ui/Pagina'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
 import type { Montaje } from '../estudio/montaje'
@@ -15,48 +15,9 @@ import { NoEncontrada } from '../Fallo'
 import { montar, TALLERES } from '../subpruebas'
 import { Balance } from './Balance'
 import { Demostracion } from './Demostracion'
-import { Guia, type Resultado, type Tramo } from './Guia'
+import { Guia, type Tramo } from './Guia'
+import { empezar, useIntento } from './intento'
 import './practicar.css'
-
-type Datos = Pick<Intento, 'subprueba' | 'caso'> & { nivel: Modo }
-
-const empezar = (datos: Datos): Intento => ({
-  id: crypto.randomUUID(),
-  fecha: new Date().toISOString(),
-  terminado: false,
-  reglas: {},
-  ...datos,
-})
-
-/** Va guardando un intento a medida que se contesta. La copia al día es la de la tienda. */
-function useIntento(crear: () => Intento) {
-  const [inicial] = useState(crear)
-  const suyo = (intentos: readonly Intento[]) =>
-    intentos.find(({ id }) => id === inicial.id) ?? inicial
-  const intento = suyo(useEstudio().intentos)
-
-  const guardar = (cambio: (antes: Intento) => Partial<Intento>) => {
-    const antes = suyo(estudio.leer().intentos)
-    estudio.anotar({ ...antes, ...cambio(antes) })
-  }
-
-  return {
-    intento,
-    guardar,
-    contestar({ bien, mal }: Resultado) {
-      guardar((antes) => {
-        const reglas = { ...antes.reglas }
-        const sumar = (regla: IdRegla, bienes: number, males: number) => {
-          const { bien: b, mal: m } = reglas[regla] ?? { bien: 0, mal: 0 }
-          reglas[regla] = { bien: b + bienes, mal: m + males }
-        }
-        bien.forEach((regla) => sumar(regla, 1, 0))
-        mal.forEach((regla) => sumar(regla, 0, 1))
-        return { reglas }
-      })
-    },
-  }
-}
 
 const AL_EMPEZAR = { paso: 0, elegidas: {} }
 

@@ -95,6 +95,12 @@ export function FichaDeSubprueba() {
               {siguiente ? `Leída. Sigue: ${siguiente.titulo}` : 'Leída. Ir a practicar'}
             </button>
           </div>
+          {!siguiente && (
+            <p className="menor">
+              Comprueba lo leído con <Link to={`/aprender/tarjetas?de=${subprueba}`}>sus tarjetas</Link>{' '}
+              o <Link to={`/aprender/preguntas?de=${subprueba}`}>sus preguntas</Link>.
+            </p>
+          )}
         </article>
       </div>
     </Pagina>

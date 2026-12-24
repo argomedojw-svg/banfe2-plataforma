@@ -9,14 +9,15 @@ import {
   type Respuesta,
 } from '../../practica/cartas/marcas'
 import { reglasDeDecision, type Decision, type Elegidas, type Opcion } from '../../practica/tipos'
-import { Marca } from '../../ui/Marca'
 import { esLaMismaCifra } from '../../ui/textos'
 import { CitaPlegada } from '../estudio/Citas'
 import type { Montaje } from '../estudio/montaje'
 import { Carriles } from './Carriles'
 import { Escenario } from './Escenario'
 import { Marcador } from './Marcador'
+import type { Resultado } from './intento'
 import { leerNumero, tecladoPara } from './numeros'
+import { Opciones } from './Opciones'
 import { ReglaDePasos } from './ReglaDePasos'
 
 /** Un paso que se resuelve, con las decisiones que se preguntan en él. */
@@ -24,12 +25,6 @@ export interface Tramo {
   montaje: Montaje
   paso: number
   decisiones: readonly Decision[]
-}
-
-/** Lo que se contesta de una vez: qué reglas salieron bien y cuáles mal, a la primera. */
-export interface Resultado {
-  bien: readonly IdRegla[]
-  mal: readonly IdRegla[]
 }
 
 interface Correccion {
@@ -57,52 +52,6 @@ const alEmpezar = (tramo: number): Estado => ({
   acertada: null,
   correccion: null,
 })
-
-const LETRAS_DE_OPCION = ['a', 'b', 'c', 'd', 'e']
-
-function Opciones({
-  decision,
-  fallidas,
-  resuelta,
-  alElegir,
-}: {
-  decision: Extract<Decision, { tipo: 'opcion' }>
-  fallidas: readonly string[]
-  /** Texto de la opción acertada, si ya se contestó bien. */
-  resuelta: string | null
-  alElegir: (opcion: Opcion) => void
-}) {
-  return (
-    <ul className="respuestas-posibles">
-      {decision.opciones.map((opcion, i) => {
-        const { texto } = opcion
-        const mal = fallidas.includes(texto)
-        const bien = resuelta === texto
-        const cerrada = mal || resuelta !== null
-        return (
-          <li key={texto}>
-            <button
-              type="button"
-              // No se desactiva: perdería el foco quien usa el teclado.
-              aria-disabled={cerrada}
-              data-estado={mal ? 'mal' : bien ? 'bien' : undefined}
-              onClick={() => !cerrada && alElegir(opcion)}
-            >
-              <Marca signos={mal ? ['equis'] : bien ? ['diagonal'] : []}>
-                {LETRAS_DE_OPCION[i]}
-              </Marca>
-              <span>
-                {texto}
-                {mal && <span className="solo-lector">, incorrecta</span>}
-                {bien && <span className="solo-lector">, correcta</span>}
-              </span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
 
 function Cifra({
   resuelta,
@@ -174,7 +123,6 @@ function Corregido({ correccion: { bien, puntos } }: { correccion: Correccion })
     </div>
   )
 }
-
 
 function corregirCifra(
   { correcto, tambien = [], porque, trampas, regla }: Extract<Decision, { tipo: 'numero' }>,
@@ -336,7 +284,7 @@ export function Guia({
               </h2>
               {decision.tipo === 'opcion' && (
                 <Opciones
-                  decision={decision}
+                  opciones={decision.opciones}
                   fallidas={fallidas}
                   resuelta={acertada}
                   alElegir={elegir}

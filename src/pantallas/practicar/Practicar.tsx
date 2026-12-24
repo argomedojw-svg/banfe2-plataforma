@@ -17,7 +17,9 @@ export function Practicar() {
   const estado = useEstudio()
   const [borrando, setBorrando] = useState(false)
   const pendientes = porRepetir(estado)
-  const hayAlgo = estado.intentos.length > 0 || Object.keys(estado.vistas).length > 0
+  const hayAlgo = [estado.intentos, Object.keys(estado.vistas), Object.keys(estado.tarjetas)].some(
+    ({ length }) => length > 0,
+  )
 
   return (
     <Pagina titulo="Practicar">
@@ -73,7 +75,7 @@ export function Practicar() {
       {hayAlgo && (
         <section className="seccion" aria-labelledby="titulo-borrar">
           <h2 id="titulo-borrar">Empezar de cero</h2>
-          <p>Borra lo leído y lo practicado. No toca las evaluaciones.</p>
+          <p>Borra lo leído, lo practicado y lo repasado. No toca las evaluaciones.</p>
           <p className="botones enlaces">
             <button
               type="button"
@@ -94,8 +96,8 @@ export function Practicar() {
             alCancelar={() => setBorrando(false)}
           >
             <p>
-              Se borran las pantallas leídas, los intentos y los errores por repetir. No se puede
-              deshacer.
+              Se borran las pantallas leídas, los intentos, los errores por repetir y el calendario de
+              las tarjetas. No se puede deshacer.
             </p>
           </Confirmacion>
         </section>

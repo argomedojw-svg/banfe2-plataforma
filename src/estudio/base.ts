@@ -5,6 +5,8 @@ import type { RegistroDelReto as RegistroDeCartas } from '../practica/cartas/com
 import type { RegistroDelReto as RegistroDeLaberintos } from '../practica/laberintos/comparar'
 import type { HojaConTotales, RegistroEnVivo } from '../practica/reto'
 import type { Elegidas, Modo } from '../practica/tipos'
+import type { RespuestaDada } from './preguntas'
+import type { Repaso } from './tarjetas'
 
 /** Lo registrado en un reto, con lo que hace falta para volver a compararlo. */
 export type RetoHecho =
@@ -35,21 +37,26 @@ export interface Intento {
   /** Por dónde va una práctica guiada sin terminar. */
   pausa?: { paso: number; elegidas: Elegidas }
   reto?: RetoHecho
+  /** En una sesión de preguntas, lo que se contestó a cada una, por su `id`. */
+  preguntas?: Readonly<Record<string, RespuestaDada>>
 }
 
 export interface Estudio {
   /** `subprueba/pantalla` → cuándo se dio por leída. */
   vistas: Readonly<Record<string, string>>
   intentos: readonly Intento[]
+  /** Cómo va cada tarjeta de repaso que ya se vio, por su `id`. */
+  tarjetas: Readonly<Record<string, Repaso>>
 }
 
-export const SIN_ESTUDIAR: Estudio = { vistas: {}, intentos: [] }
+export const SIN_ESTUDIAR: Estudio = { vistas: {}, intentos: [], tarjetas: {} }
 
 /** Lo que la tienda de estudio necesita para guardar. Las pruebas usan una en memoria. */
 export interface BaseDeEstudio {
   leer(): Promise<Estudio>
   marcarVista(pantalla: string, fecha: string): Promise<void>
   guardarIntento(intento: Intento): Promise<void>
+  guardarTarjeta(id: string, repaso: Repaso): Promise<void>
   vaciar(): Promise<void>
   alCambiar(avisar: () => void): void
 }
@@ -60,9 +67,10 @@ const NOMBRE = 'banfe2-estudio'
 interface Esquema extends DBSchema {
   vistas: { key: string; value: string }
   intentos: { key: string; value: Intento }
+  tarjetas: { key: string; value: Repaso }
 }
 
-const ALMACENES = ['vistas', 'intentos'] as const
+const ALMACENES = ['vistas', 'intentos', 'tarjetas'] as const
 
 type Escritura = IDBPTransaction<Esquema, typeof ALMACENES, 'readwrite'>
 
@@ -74,7 +82,7 @@ function soltar(): void {
 }
 
 function abrir(): Promise<IDBPDatabase<Esquema>> {
-  conexion ??= openDB<Esquema>(NOMBRE, 2, {
+  conexion ??= openDB<Esquema>(NOMBRE, 3, {
     upgrade(base, anterior) {
       if (anterior < 1) {
         base.createObjectStore('vistas')
@@ -82,6 +90,7 @@ function abrir(): Promise<IDBPDatabase<Esquema>> {
       }
       // La versión 1 guardaba qué notas didácticas se pedían. Ya están todas escritas.
       if (anterior === 1) (base as IDBPDatabase<unknown>).deleteObjectStore('pedidas')
+      if (anterior < 3) base.createObjectStore('tarjetas')
     },
     blocking: soltar,
     terminated: soltar,
@@ -110,14 +119,18 @@ export function abrirBaseDeEstudio(): BaseDeEstudio {
     async leer() {
       const lectura = (await abrir()).transaction(ALMACENES)
       const vistas = lectura.objectStore('vistas')
-      const [pantallas, fechas, intentos] = await Promise.all([
+      const tarjetas = lectura.objectStore('tarjetas')
+      const [pantallas, fechas, intentos, ids, repasos] = await Promise.all([
         vistas.getAllKeys(),
         vistas.getAll(),
         lectura.objectStore('intentos').getAll(),
+        tarjetas.getAllKeys(),
+        tarjetas.getAll(),
       ])
       return {
         vistas: Object.fromEntries(pantallas.map((pantalla, i) => [pantalla, fechas[i]!])),
         intentos,
+        tarjetas: Object.fromEntries(ids.map((id, i) => [id, repasos[i]!])),
       }
     },
 
@@ -125,6 +138,8 @@ export function abrirBaseDeEstudio(): BaseDeEstudio {
       escribir((almacen) => almacen('vistas').put(fecha, pantalla)),
 
     guardarIntento: (intento) => escribir((almacen) => almacen('intentos').put(intento)),
+
+    guardarTarjeta: (id, repaso) => escribir((almacen) => almacen('tarjetas').put(repaso, id)),
 
     vaciar: () =>
       escribir((almacen) => Promise.all(ALMACENES.map((nombre) => almacen(nombre).clear()))),

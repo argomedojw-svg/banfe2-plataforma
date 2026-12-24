@@ -197,6 +197,9 @@ describe('tienda de estudio', () => {
           intentos: [...guardado.intentos.filter(({ id }) => id !== uno.id), uno],
         }
       },
+      guardarTarjeta: async (id, repaso) => {
+        guardado = { ...guardado, tarjetas: { ...guardado.tarjetas, [id]: repaso } }
+      },
       vaciar: async () => {
         guardado = SIN_ESTUDIAR
       },

@@ -262,6 +262,11 @@ html:has(.mandos) {
   cursor: default;
 }
 
+.respuestas-posibles button[data-estado='elegida'] {
+  border-color: var(--anotado);
+  box-shadow: inset 0 0 0 1px var(--anotado);
+}
+
 .respuestas-posibles button[data-estado='bien'] {
   border: 2px solid var(--impreso);
   background: var(--casilla);

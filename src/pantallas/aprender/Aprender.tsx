@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import { CON_FICHA, FICHAS, NOMBRE_DE_PARTE, subpruebaDe } from '../../contenido/fichas'
+import { TARJETAS } from '../../contenido/tarjetas'
 import { CAPITULOS, rutaDeLeccion } from '../../contenido/teoria'
 import { useEstudio } from '../../estudio'
+import { misErrores, ultimasRespuestas } from '../../estudio/preguntas'
 import {
   claveDeLeccion,
   PARTES,
@@ -10,11 +12,15 @@ import {
   type Avance,
   type Progreso,
 } from '../../estudio/progreso'
+import { sesionDeHoy } from '../../estudio/tarjetas'
+import { PREGUNTAS } from '../../practica/preguntas'
 import { Marca } from '../../ui/Marca'
 import { Pagina } from '../../ui/Pagina'
+import { contar, enumerar, hoy } from '../../ui/textos'
 import { AvisoDeEstudio } from '../estudio/AvisoDeEstudio'
 import { RutaSugerida } from '../estudio/RutaSugerida'
 import './aprender.css'
+import './repaso.css'
 import './teoria.css'
 
 const COLUMNAS: readonly { clave: keyof Progreso; nombre: string }[] = [
@@ -60,12 +66,62 @@ function Teoria() {
   )
 }
 
+const TODAS_LAS_TARJETAS = TARJETAS.map(({ id }) => id)
+const TODAS_LAS_PREGUNTAS = PREGUNTAS.map(({ id }) => id)
+
+/** Dos formas de comprobar lo leído, con lo que espera en cada una. */
+function Repasar() {
+  const { tarjetas, intentos } = useEstudio()
+  const { vuelven, nuevas } = sesionDeHoy(TODAS_LAS_TARJETAS, tarjetas, hoy())
+  const contestadas = ultimasRespuestas(intentos)
+  const sinVer = TODAS_LAS_PREGUNTAS.filter((id) => !contestadas[id]).length
+  const errores = misErrores(TODAS_LAS_PREGUNTAS, intentos).length
+  const tarjetasDeHoy = [
+    ...(vuelven.length > 0 ? [contar(vuelven.length, 'que vuelve', 'que vuelven')] : []),
+    ...(nuevas.length > 0 ? [contar(nuevas.length, 'nueva', 'nuevas')] : []),
+  ]
+  const enPreguntas = [
+    ...(errores > 0 ? [contar(errores, 'error por corregir', 'errores por corregir')] : []),
+    ...(sinVer > 0 ? [`${sinVer} sin contestar`] : []),
+  ]
+  return (
+    <ul className="formas-de-repasar">
+      <li>
+        <h3>
+          <Link to="/aprender/tarjetas">Tarjetas de repaso</Link>
+        </h3>
+        <p className="menor secundario">
+          Consignas, tiempos, edades y criterios, de memoria. Vuelven cuando empiezas a olvidarlas.
+        </p>
+        <p className="menor">
+          {tarjetasDeHoy.length > 0 ? `Hoy: ${enumerar(tarjetasDeHoy)}` : 'Hoy no queda ninguna'}
+        </p>
+      </li>
+      <li>
+        <h3>
+          <Link to="/aprender/preguntas">Preguntas</Link>
+        </h3>
+        <p className="menor secundario">
+          Situaciones cortas para decidir. Cada respuesta equivocada explica por qué lo es.
+        </p>
+        <p className="menor">
+          {enPreguntas.length > 0 ? enumerar(enPreguntas) : 'Contestadas todas'}
+        </p>
+      </li>
+    </ul>
+  )
+}
+
 export function Aprender() {
   const estado = useEstudio()
   return (
     <Pagina titulo="Aprender">
       <AvisoDeEstudio />
       <RutaSugerida />
+      <section className="seccion" aria-labelledby="titulo-repasar">
+        <h2 id="titulo-repasar">Repasar</h2>
+        <Repasar />
+      </section>
       <section className="seccion" aria-labelledby="titulo-teoria">
         <h2 id="titulo-teoria">Teoría</h2>
         <Teoria />

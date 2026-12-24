@@ -7,8 +7,11 @@ export type Nivel = 'demostracion' | 'guiada' | 'reto'
 
 export const NIVELES: readonly Nivel[] = ['demostracion', 'guiada', 'reto']
 
-/** Lo que se puede practicar: un caso en un nivel, la mesa o las reglas que fallaron. */
-export type Modo = Nivel | 'mesa' | 'repaso'
+/**
+ * Lo que se puede practicar: un caso en un nivel, la mesa, las reglas que fallaron, preguntas
+ * sueltas o la calificación de un protocolo ya respondido.
+ */
+export type Modo = Nivel | 'mesa' | 'repaso' | 'preguntas' | 'laboratorio'
 
 export type Dificultad = 'Sin complicaciones' | 'Errores típicos' | 'Decisión difícil'
 

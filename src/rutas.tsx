@@ -28,6 +28,8 @@ export const rutas = createHashRouter([
           { path: '/', element: <Inicio /> },
           { path: '/aprender', ...deEstudio('Aprender') },
           { path: '/aprender/huecos', ...deEstudio('Huecos') },
+          { path: '/aprender/tarjetas', ...deEstudio('Tarjetas') },
+          { path: '/aprender/preguntas', ...deEstudio('Preguntas') },
           { path: '/aprender/teoria/:leccion', ...deEstudio('LeccionDeTeoria') },
           { path: '/aprender/:subprueba/:pantalla', ...deEstudio('FichaDeSubprueba') },
           { path: '/practicar', ...deEstudio('Practicar') },

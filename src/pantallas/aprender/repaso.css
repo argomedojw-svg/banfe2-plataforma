@@ -1,0 +1,129 @@
+/* ---------- Tarjetas de repaso ---------- */
+
+.elegir-tarjetas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 1.25rem 0;
+}
+
+.elegir-tarjetas .campo {
+  flex: 0 1 18rem;
+}
+
+.avance-de-sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.avance-de-sesion progress {
+  flex: 1 1 8rem;
+  height: 0.5rem;
+  accent-color: var(--anotado);
+}
+
+/* Una sola tarjeta en la mesa: la pregunta grande y la respuesta debajo, sin nada más. */
+.tarjeta-de-repaso {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+  min-height: 22rem;
+  padding: 1.5rem clamp(1rem, 4vw, 2rem) 1.25rem;
+  border: 2px solid var(--impreso);
+  background: var(--casilla);
+}
+
+.tarjeta-de-repaso h2 {
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem);
+  line-height: 1.2;
+}
+
+.tarjeta-de-repaso :is(h2, .respuesta-de-tarjeta):focus {
+  outline: none;
+}
+
+.tarjeta-de-repaso > .boton-principal {
+  margin-top: 0.5rem;
+}
+
+.respuesta-de-tarjeta {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding-top: 1rem;
+  border-top: 1px solid var(--filete);
+}
+
+.respuesta-de-tarjeta .reves {
+  max-width: 46ch;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.respuesta-de-tarjeta blockquote {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.nota-de-tarjeta .etiqueta {
+  margin-right: 0.375rem;
+}
+
+.recuerdos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  width: 100%;
+}
+
+.recuerdos .boton {
+  flex-direction: column;
+  gap: 0;
+  padding-block: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  .recuerdos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recuerdos .boton {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.seguridad {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.seccion > :is(h2, h3) + .por-repetir,
+.seccion > p + :is(h3, .por-repetir) {
+  margin-top: 1rem;
+}
+
+.formas-de-repasar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.formas-de-repasar li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+.tabla-progreso + p:not(.nota) {
+  margin-top: 1rem;
+}

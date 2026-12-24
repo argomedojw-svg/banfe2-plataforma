@@ -1,4 +1,6 @@
+import { hoy } from '../ui/textos'
 import { SIN_ESTUDIAR, type BaseDeEstudio, type Estudio, type Intento } from './base'
+import { repasar, type Recuerdo, type Repaso } from './tarjetas'
 
 export interface EstadoDeEstudio extends Estudio {
   cargado: boolean
@@ -69,6 +71,15 @@ export function crearTiendaDeEstudio(base: BaseDeEstudio) {
     anotar(intento: Intento): void {
       const otros = estado.intentos.filter(({ id }) => id !== intento.id)
       escribir({ intentos: [...otros, intento] }, () => base.guardarIntento(intento))
+    },
+
+    /** Anota cómo se recordó una tarjeta y devuelve cuándo vuelve. */
+    repasarTarjeta(id: string, recuerdo: Recuerdo): Repaso {
+      const repaso = repasar(estado.tarjetas[id], recuerdo, hoy())
+      escribir({ tarjetas: { ...estado.tarjetas, [id]: repaso } }, () =>
+        base.guardarTarjeta(id, repaso),
+      )
+      return repaso
     },
 
     vaciar(): void {
