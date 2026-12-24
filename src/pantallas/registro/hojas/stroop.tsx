@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { marcasDeStroop } from '../../../detalle/calcular'
 import { leyoHasta } from '../../../detalle/cambios'
-import { conCasilla } from '../../../detalle/formas'
+import { conCasilla } from '../../../detalle/casillas'
 import type { Hojas } from '../../../detalle/hojas'
 import { calificarStroop, MAXIMO_STROOP, type FormaStroop } from '../../../motor'
 import { PieDeHoja } from '../../subpruebas/PieDeHoja'

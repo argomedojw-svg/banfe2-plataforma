@@ -149,21 +149,6 @@
 
 /* ---------- Avisos que se repiten en varias pantallas ---------- */
 
-.recordatorio {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem 2rem;
-  margin-bottom: 1.5rem;
-}
-
-.recordatorio > p {
-  max-width: none;
-}
-
-.recordatorio > .botones {
-  margin: 0;
-}
-
 .sin-baremo {
   margin: 1.5rem 0;
 }
@@ -174,12 +159,6 @@
 
 .enlaces {
   margin-top: 1rem;
-}
-
-@media (max-width: 40rem) {
-  .recordatorio {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---------- Solo en papel ---------- */

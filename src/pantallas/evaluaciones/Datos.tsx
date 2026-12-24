@@ -284,17 +284,19 @@ export function DatosDeEvaluacion() {
   const navegar = useNavigate()
   const edicion = useEvaluacion(id)
   if (typeof edicion === 'string' || 'fallo' in edicion) return <Carga carga={edicion} />
-  const { evaluacion, esEjemplo, cambiar } = edicion
+  const { evaluacion, clase, cambiar } = edicion
   const { persona, fecha, nacimiento, edad, escolaridad, cierre } = evaluacion
   const volver = `/evaluaciones/${id}`
 
-  if (cierre || esEjemplo) {
+  if (cierre || clase !== 'real') {
     return (
       <Pagina titulo={`Datos de ${persona}`}>
         <p>
-          {esEjemplo
-            ? 'Los datos del caso del manual no se cambian.'
-            : 'La evaluación está cerrada. Reábrela para cambiar sus datos.'}
+          {clase === 'real'
+            ? 'La evaluación está cerrada. Reábrela para cambiar sus datos.'
+            : clase === 'ejemplo'
+              ? 'Los datos del caso del manual no se cambian.'
+              : 'Los datos de una persona ficticia no se cambian.'}
         </p>
         <p className="botones enlaces">
           <Link className="boton" to={volver}>

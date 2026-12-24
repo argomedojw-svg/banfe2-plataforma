@@ -1,5 +1,5 @@
 import { tiempoAlCortar } from '../../../detalle/cambios'
-import { conCasilla } from '../../../detalle/formas'
+import { conCasilla } from '../../../detalle/casillas'
 import { TORRE_EN_BLANCO, type TareaDeHanoiAnotada } from '../../../detalle/hojas'
 import { limiteDeTiempo, type DiscosDeHanoi } from '../../../motor'
 import { FILAS_DE_RAYAS } from '../../../practica/hanoi/hoja'

@@ -35,8 +35,8 @@ function AvisoDeEntorno() {
         </p>
       ) : (
         <p>
-          <strong>Copia local.</strong> Tiene su propio almacén. Para pasar evaluaciones a otra
-          dirección, usa una copia de seguridad.
+          <strong>Copia local.</strong> Tiene su propio almacén: lo que guardes aquí no aparece en
+          el sitio publicado, ni al revés.
         </p>
       )}
     </aside>

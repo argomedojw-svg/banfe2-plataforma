@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ensayosDeCartas } from '../../../detalle/calcular'
 import { conCartas } from '../../../detalle/cambios'
-import { conCasilla } from '../../../detalle/formas'
+import { conCasilla } from '../../../detalle/casillas'
 import { CLASES_DE_ERROR } from '../../../detalle/hojas'
 import {
   ACIERTOS_POR_SERIE,

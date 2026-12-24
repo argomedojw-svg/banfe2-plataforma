@@ -1,54 +1,18 @@
 import type { IdSubprueba } from '../contenido/tipos'
 import {
-  BLOQUES,
-  CARTAS_POR_BLOQUE,
-  CASILLAS_DEL_JUEGO,
-  LAMINA_1,
-  LETRAS,
-  MAXIMO_STROOP,
   REFRANES,
-  SERIES,
-  TARJETAS,
   TIPOS_DE_CATEGORIA,
+  type BloqueDePuntos,
   type ClaseDeError,
   type ClaseDeVerbo,
+  type Criterio,
+  type DiscosDeHanoi,
+  type Figura,
   type FormaStroop,
+  type Letra,
+  type Serie,
 } from '../motor'
-import { claveDe } from './ensayos'
-import {
-  casillas,
-  entero,
-  esObjeto,
-  exigir,
-  ficha,
-  lista,
-  oNada,
-  segundos,
-  siONo,
-  texto,
-  unoDe,
-  type DeForma,
-  type Forma,
-} from './formas'
-
-/** Un conteo cualquiera: errores, movimientos, predicciones. */
-const conteo = entero(999)
-const tiempo = oNada(segundos)
-const figura = unoDe(LAMINA_1.flat())
-
-/** Si una tarea se cortó por tiempo, qué se hace con ella: el manual no lo indica. */
-const corte = oNada(unoDe(['por-decidir', 'logrado', 'sin-dato']))
-
-const hasta = (cuantos: number) => Array.from({ length: cuantos }, (_, i) => i + 1)
-
-/** Las claves de los ensayos: «1-1», «1-2»… Con claves libres se colaría cualquier cosa. */
-const ensayos = <T extends string>(grupos: number, porGrupo: number, dicho: Forma<T>) =>
-  casillas(
-    hasta(grupos).flatMap((grupo) => hasta(porGrupo).map((ensayo) => claveDe(grupo, ensayo))),
-    lista(dicho, 60),
-  )
-
-const palabra = texto(40)
+import type { Ensayos } from './ensayos'
 
 export const CLASES_DE_ERROR = [
   'error',
@@ -67,126 +31,106 @@ export const CLASES_DE_VERBO = [
 /** «Los que me gustan»: no describe a los animales, así que no es de ningún tipo. */
 export const TIPOS_ANOTABLES = [...TIPOS_DE_CATEGORIA, 'ninguno'] as const
 
-const serie = <const S extends 'resta40' | 'resta100' | 'suma'>(series: readonly S[]) => {
-  const maximo = Math.max(...series.map((una) => SERIES[una].maximo))
-  return ficha({
-    /** Lo que dijo, casilla por casilla. `null`: quedó un hueco. */
-    anotadas: casillas(series, lista(oNada(conteo), maximo)),
-    tiempos: casillas(series, segundos),
-  })
+/** Una casilla por clave. La que no está es la que sigue sin anotar. */
+type Casillas<K extends string | number, T> = { readonly [C in K]?: T }
+
+/** Si una tarea se cortó por tiempo, qué se hace con ella: el manual no lo indica. */
+export type Corte = 'por-decidir' | 'logrado' | 'sin-dato' | null
+
+export interface FilaDeLaberintoAnotada {
+  readonly toca: number
+  readonly atraviesa: number
+  readonly sinSalida: number
+  readonly segundos: number | null
+  readonly suspendido: boolean
 }
 
-const stroop = ficha({
+export interface TareaDeHanoiAnotada {
+  readonly movimientos: number
+  readonly tipo1: number
+  readonly tipo2: number
+  readonly corte: Corte
+  readonly tiempo: number | null
+}
+
+export interface GrupoAnotado {
+  readonly criterio: string
+  readonly animales: readonly string[]
+  /** No cuentan: no corresponden a la categoría o no están en la lámina. */
+  readonly tachados: readonly string[]
+  readonly tipo: (typeof TIPOS_ANOTABLES)[number] | null
+  /** Lugar del grupo con el que se junta. */
+  readonly repite: number | null
+}
+
+export interface LineaAnotada {
+  readonly palabra: string
+  readonly clase: ClaseDeVerbo | null
+}
+
+interface HojaDeSerieAnotada<S extends Serie> {
+  /** Lo que dijo, casilla por casilla. `null`: quedó un hueco. */
+  readonly anotadas: Casillas<S, readonly (number | null)[]>
+  readonly tiempos: Casillas<S, number>
+}
+
+interface HojaDeStroopAnotada {
   /** Por el número de cada palabra, desde 0. Sin marca, la dijo bien. */
-  marcas: casillas(
-    hasta(MAXIMO_STROOP).map((numero) => numero - 1),
-    unoDe(['error', 'omitida']),
-  ),
+  readonly marcas: Readonly<Record<number, 'error' | 'omitida'>>
   /** Cuántas palabras alcanzó a leer. `null`: todavía no se ha dicho. */
-  leidas: oNada(entero(MAXIMO_STROOP)),
-  tiempo,
-})
+  readonly leidas: number | null
+  readonly tiempo: number | null
+}
 
-const juego = ficha({
-  casillas: lista(
-    ficha({
-      bloque: unoDe(BLOQUES),
-      /** `null`: el que toca en la secuencia. Si no, corregido a mano. */
-      castigo: oNada(siONo),
-    }),
-    CASILLAS_DEL_JUEGO,
-  ),
-  /** Lo que dice la carta 18 del bloque 4: es dudosa en los datos. */
-  ultimaDelCuatro: unoDe([0, 8]),
-  respuestas: lista(texto(300), 4),
-})
-
-/** Una letra por refrán. */
-const letrasDeRefranes = lista(
-  oNada(unoDe(['a', 'b', 'c'])),
-  REFRANES.length,
-  REFRANES.length,
-)
-
-const FORMAS = {
-  laberintos: ficha({
-    filas: casillas(
-      [1, 2, 3, 4, 5],
-      ficha({ toca: conteo, atraviesa: conteo, sinSalida: conteo, segundos: tiempo, suspendido: siONo }),
-    ),
-  }),
-  senalamiento: ficha({ senaladas: lista(figura, 200), tiempo }),
-  ordenamiento: ficha({ ensayos: ensayos(3, 5, palabra) }),
-  resta: serie(['resta40', 'resta100']),
-  suma: serie(['suma']),
-  cartas: ficha({
-    /** Las letras marcadas en cada carta. */
-    anotadas: lista(lista(unoDe(LETRAS), 3), TARJETAS.length),
-    /** El criterio que sigue al completar las seis categorías: el manual no lo indica. */
-    trasLaSexta: oNada(unoDe(['C', 'F', 'N'])),
-    /** La clase que eligió quien califica, por número de carta. */
-    clases: casillas(hasta(TARJETAS.length), unoDe(CLASES_DE_ERROR)),
-    tiempo,
-  }),
-  semanticas: ficha({
-    grupos: lista(
-      ficha({
-        criterio: texto(120),
-        animales: lista(palabra, 40),
-        /** No cuentan: no corresponden a la categoría o no están en la lámina. */
-        tachados: lista(palabra, 40),
-        tipo: oNada(unoDe(TIPOS_ANOTABLES)),
-        /** Lugar del grupo con el que se junta. */
-        repite: oNada(entero(29)),
-      }),
-      30,
-    ),
-  }),
-  'stroop-a': stroop,
-  fluidez: ficha({
-    lineas: lista(ficha({ palabra: texto(80), clase: oNada(unoDe(CLASES_DE_VERBO)) }), 120),
-  }),
-  juego: ((dato) => {
-    const hoja = juego(dato)
-    exigir(
-      BLOQUES.every(
-        (bloque) => hoja.casillas.filter((una) => una.bloque === bloque).length <= CARTAS_POR_BLOQUE,
-      ),
-    )
-    return hoja
-  }) satisfies typeof juego,
-  refranes: ficha({
-    elegidas: letrasDeRefranes,
-    /** La que dijo primero, si cambió: se tacha y se deja legible. */
-    tachadas: letrasDeRefranes,
-    corte,
-    tiempo,
-  }),
-  hanoi: ficha({
-    tareas: casillas([3, 4], ficha({ movimientos: conteo, tipo1: conteo, tipo2: conteo, corte, tiempo })),
-  }),
-  metamemoria: ficha({
-    predicciones: casillas(
-      hasta(5).map((ensayo) => claveDe(1, ensayo)),
-      conteo,
-    ),
-    ensayos: ensayos(1, 5, palabra),
-  }),
-  visoespacial: ficha({ ensayos: ensayos(4, 2, figura) }),
-  'stroop-b': stroop,
-} satisfies Record<IdSubprueba, Forma<unknown>>
+type LetrasDeRefranes = readonly ('a' | 'b' | 'c' | null)[]
 
 /** La hoja detallada de cada subprueba: solo lo que se registró, nunca lo que se calcula. */
-export type Hojas = { readonly [K in IdSubprueba]: DeForma<(typeof FORMAS)[K]> }
+export interface Hojas {
+  readonly laberintos: { readonly filas: Casillas<1 | 2 | 3 | 4 | 5, FilaDeLaberintoAnotada> }
+  readonly senalamiento: { readonly senaladas: readonly Figura[]; readonly tiempo: number | null }
+  readonly ordenamiento: { readonly ensayos: Ensayos }
+  readonly resta: HojaDeSerieAnotada<'resta40' | 'resta100'>
+  readonly suma: HojaDeSerieAnotada<'suma'>
+  readonly cartas: {
+    /** Las letras marcadas en cada carta. */
+    readonly anotadas: readonly (readonly Letra[])[]
+    /** El criterio que sigue al completar las seis categorías: el manual no lo indica. */
+    readonly trasLaSexta: Criterio | null
+    /** La clase que eligió quien califica, por número de carta. */
+    readonly clases: Readonly<Record<number, ClaseDeError>>
+    readonly tiempo: number | null
+  }
+  readonly semanticas: { readonly grupos: readonly GrupoAnotado[] }
+  readonly 'stroop-a': HojaDeStroopAnotada
+  readonly fluidez: { readonly lineas: readonly LineaAnotada[] }
+  readonly juego: {
+    readonly casillas: readonly {
+      readonly bloque: BloqueDePuntos
+      /** `null`: el que toca en la secuencia. Si no, corregido a mano. */
+      readonly castigo: boolean | null
+    }[]
+    /** Lo que dice la carta 18 del bloque 4: es dudosa en los datos. */
+    readonly ultimaDelCuatro: 0 | 8
+    readonly respuestas: readonly string[]
+  }
+  readonly refranes: {
+    readonly elegidas: LetrasDeRefranes
+    /** La que dijo primero, si cambió: se tacha y se deja legible. */
+    readonly tachadas: LetrasDeRefranes
+    readonly corte: Corte
+    readonly tiempo: number | null
+  }
+  readonly hanoi: { readonly tareas: Casillas<DiscosDeHanoi, TareaDeHanoiAnotada> }
+  readonly metamemoria: {
+    readonly predicciones: Readonly<Record<string, number>>
+    readonly ensayos: Ensayos
+  }
+  readonly visoespacial: { readonly ensayos: Ensayos<Figura> }
+  readonly 'stroop-b': HojaDeStroopAnotada
+}
 
 /** Las hojas de una evaluación. La que falta es que esa subprueba se registró en modo rápido. */
 export type Detalle = { readonly [K in IdSubprueba]?: Hojas[K] }
-
-export type Corte = DeForma<typeof corte>
-export type FilaDeLaberintoAnotada = NonNullable<Hojas['laberintos']['filas'][1]>
-export type TareaDeHanoiAnotada = NonNullable<Hojas['hanoi']['tareas'][3]>
-export type GrupoAnotado = Hojas['semanticas']['grupos'][number]
-export type LineaAnotada = Hojas['fluidez']['lineas'][number]
 
 export const LABERINTO_EN_BLANCO: FilaDeLaberintoAnotada = {
   toca: 0,
@@ -232,21 +176,4 @@ export const HOJAS_EN_BLANCO: Hojas = {
 export const HOJAS_DE_STROOP: Record<FormaStroop, 'stroop-a' | 'stroop-b'> = {
   A: 'stroop-a',
   B: 'stroop-b',
-}
-
-const esHoja = (id: string): id is IdSubprueba => Object.hasOwn(FORMAS, id)
-
-/** Comprueba las hojas que vienen de un archivo. Antes de la fase 6 las evaluaciones no traían. */
-export function leerDetalle(dato: unknown): Detalle {
-  if (dato === undefined) return {}
-  if (!esObjeto(dato)) throw new TypeError('las hojas detalladas no se entienden')
-  const leidas = Object.entries(dato).map(([id, hoja]) => {
-    if (!esHoja(id)) throw new TypeError(`no existe la hoja «${id}»`)
-    try {
-      return [id, FORMAS[id](hoja)]
-    } catch {
-      throw new TypeError(`la hoja «${id}» no se entiende`)
-    }
-  })
-  return Object.fromEntries(leidas) as Detalle
 }

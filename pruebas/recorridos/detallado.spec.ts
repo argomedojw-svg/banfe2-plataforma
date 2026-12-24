@@ -178,4 +178,15 @@ test('una evaluación guardada antes de las hojas se abre igual', async ({ page 
   await juego.getByRole('button', { name: '1', exact: true }).click()
   await expect(juego).toContainText('La hoja da 1. Cuenta lo que escribiste.')
   await guardado(page)
+  // El registro de copias de seguridad ya no existe: se quita al actualizar.
+  const almacenes = await page.evaluate(async () => {
+    const base = await new Promise<IDBDatabase>((resolver) => {
+      const abrir = indexedDB.open('banfe2-evaluaciones')
+      abrir.onsuccess = () => resolver(abrir.result)
+    })
+    const nombres = [...base.objectStoreNames]
+    base.close()
+    return nombres
+  })
+  expect(almacenes).toEqual(['evaluaciones'])
 })

@@ -19,9 +19,7 @@ import {
 } from '../src/detalle/cambios'
 import {
   HOJAS_EN_BLANCO,
-  leerDetalle,
   TORRE_EN_BLANCO,
-  type Detalle,
   type FilaDeLaberintoAnotada,
   type GrupoAnotado,
   type Hojas,
@@ -31,7 +29,6 @@ import {
   correccionesDe,
   escribirNaturales,
   faltasDe,
-  leerCorregidas,
   quitarHoja,
   saleDeLaHoja,
   SIN_DETALLE,
@@ -40,7 +37,6 @@ import {
 import {
   calificarLaberintos,
   FIGURAS_MINIMAS,
-  LISTA_DE_VARIABLES,
   LISTAS,
   ordenar,
   type Figura,
@@ -238,14 +234,6 @@ describe('las hojas de los 45 casos de práctica', () => {
     // Las tareas que no le corresponden por edad se quedan sin calcular, no en cero.
     expect(naturalesDe(calcular<IdSubprueba>(id, hoja))).toEqual(clave)
   })
-
-  it.each(EJEMPLOS.map((uno) => [uno.nombre, uno] as const))(
-    '%s se lee igual que se guardó',
-    (_, { id, hoja }) => {
-      const detalle = { [id]: hoja } as Detalle
-      expect(leerDetalle(JSON.parse(JSON.stringify(detalle)))).toEqual(detalle)
-    },
-  )
 })
 
 describe('una hoja en blanco', () => {
@@ -656,38 +644,5 @@ describe('cambios que mueven otras partes de la hoja', () => {
       queSigueEnMetamemoria({ predicciones: {}, ensayos })
     expect(recuerda({ '1-1': [], '1-3': [] })).toBe('1-2')
     expect(recuerda({ '1-1': [], '1-2': [], '1-3': [], '1-4': [], '1-5': [] })).toBeNull()
-  })
-})
-
-describe('las hojas que llegan de un archivo', () => {
-  it.each([
-    ['una subprueba que no existe', { memoria: {} }, 'no existe la hoja «memoria»'],
-    ['una figura que no está en la lámina', { senalamiento: { senaladas: ['perro'], tiempo: 3 } }, '«senalamiento»'],
-    ['un tiempo de cero', { senalamiento: { senaladas: [], tiempo: 0 } }, '«senalamiento»'],
-    ['un campo de menos', { suma: { anotadas: {} } }, '«suma»'],
-    ['más cartas de las que tiene un bloque', {
-      juego: {
-        casillas: Array.from({ length: 19 }, () => ({ bloque: 1, castigo: null })),
-        ultimaDelCuatro: 0,
-        respuestas: [],
-      },
-    }, '«juego»'],
-    ['un ensayo de más', { ordenamiento: { ensayos: { '1-6': [] } } }, '«ordenamiento»'],
-    ['una letra que no está en el protocolo', { cartas: { ...HOJAS_EN_BLANCO.cartas, anotadas: [['X']] } }, '«cartas»'],
-    ['nada que se parezca', 'texto', 'las hojas detalladas no se entienden'],
-  ])('no acepta %s', (_, dato, motivo) => {
-    expect(() => leerDetalle(dato)).toThrow(motivo)
-  })
-
-  it('descarta lo que no conoce y acepta que falten', () => {
-    expect(leerDetalle(undefined)).toEqual({})
-    const conSobras = { suma: { ...HOJAS_EN_BLANCO.suma, nombre: 'algo que no debería estar' } }
-    expect(leerDetalle(conSobras)).toEqual({ suma: HOJAS_EN_BLANCO.suma })
-  })
-
-  it('solo admite corregir puntuaciones que existen', () => {
-    expect(leerCorregidas(undefined)).toEqual([])
-    expect(leerCorregidas(LISTA_DE_VARIABLES)).toEqual(LISTA_DE_VARIABLES)
-    expect(() => leerCorregidas(['memoria'])).toThrow(/correcciones/)
   })
 })

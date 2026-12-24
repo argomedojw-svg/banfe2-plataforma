@@ -1,4 +1,4 @@
-import { conCasilla } from '../../../detalle/formas'
+import { conCasilla } from '../../../detalle/casillas'
 import { calificarSerie, type Serie } from '../../../motor'
 import { PieDeHoja } from '../../subpruebas/PieDeHoja'
 import { CasillasDeSerie, TITULO_DE_SERIE } from '../../subpruebas/series'

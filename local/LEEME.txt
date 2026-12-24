@@ -12,7 +12,7 @@ No instala nada y funciona sin internet.
 TUS EVALUACIONES
 Se guardan en el navegador, no en esta carpeta, y aparte de las del sitio publicado.
 Usa siempre el mismo navegador.
-Para pasarlas de un lugar a otro: Ajustes, Copia de seguridad.
+No hay forma de pasarlas de un lugar a otro: lo que quieras conservar, imprímelo o guárdalo en PDF.
 
 ACTUALIZAR
 Apaga la aplicación y reemplaza la carpeta por la nueva. Las evaluaciones se conservan.

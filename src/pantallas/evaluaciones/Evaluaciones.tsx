@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ID_EJEMPLO, tienda } from '../../almacen'
-import type { UltimaCopia } from '../../almacen/base'
 import type { EvaluacionGuardada } from '../../almacen/evaluacion'
 import { useTienda } from '../../almacen/usar'
 import { describirGrupo } from '../../motor'
 import { Carga } from '../../ui/Carga'
 import { Confirmacion } from '../../ui/Confirmacion'
 import { Pagina } from '../../ui/Pagina'
-import { RecordatorioDeCopia } from '../../ui/Recordatorio'
 import { resumir } from '../../ui/resumen'
 import { escribirDia } from '../../ui/textos'
 import './evaluaciones.css'
@@ -45,19 +43,8 @@ function Fila({
   )
 }
 
-/** Qué se podría recuperar de una evaluación borrada. */
-function describirRespaldo(
-  { id, modificada }: EvaluacionGuardada,
-  { copiadas }: UltimaCopia,
-): string {
-  if (copiadas[id] === modificada) return 'Tu última copia de seguridad la incluye.'
-  return copiadas[id]
-    ? 'Tu copia de seguridad trae una versión anterior: lo que cambiaste después se pierde.'
-    : 'No tiene copia de seguridad: no se podrá recuperar.'
-}
-
 export function Evaluaciones() {
-  const { carga, evaluaciones, copia } = useTienda()
+  const { carga, evaluaciones } = useTienda()
   const [porBorrar, setPorBorrar] = useState<EvaluacionGuardada | null>(null)
   const [fallo, setFallo] = useState<string | null>(null)
   if (carga !== 'lista') return <Carga carga={carga} />
@@ -86,7 +73,6 @@ export function Evaluaciones() {
         </Link>
       }
     >
-      <RecordatorioDeCopia />
       {fallo && (
         <p className="aviso aviso-fuerte" role="alert">
           No se pudo borrar. El navegador respondió «{fallo}».
@@ -136,8 +122,8 @@ export function Evaluaciones() {
       >
         {porBorrar && (
           <p>
-            Se borra de este navegador la del {escribirDia(porBorrar.fecha)}, con sus puntuaciones y
-            decisiones. {describirRespaldo(porBorrar, copia)}
+            Se borra de este navegador la del {escribirDia(porBorrar.fecha)}, con sus puntuaciones,
+            sus observaciones y su informe. No se puede deshacer.
           </p>
         )}
       </Confirmacion>

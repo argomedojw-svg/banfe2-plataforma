@@ -1,7 +1,7 @@
 import type { IdSubprueba } from '../contenido/tipos'
 import type { DiscosDeHanoi, Natural, Naturales, Variable } from '../motor'
 import { calcular, type Calculada } from './calcular'
-import { conCasilla } from './formas'
+import { conCasilla } from './casillas'
 import { HOJAS_EN_BLANCO, TORRE_EN_BLANCO, type Detalle, type Hojas } from './hojas'
 
 /** Lo que cambia al registrar. `naturales` es lo único que entra en el cálculo del resultado. */
@@ -209,13 +209,4 @@ export function correccionesDe(registro: Pick<Registro, 'naturales' | 'detalle'>
       return escrita === valorDe(calculada) ? [] : [{ variable, escrita: escrita ?? null, hoja: calculada }]
     })
   })
-}
-
-/** Comprueba la lista de correcciones que viene de un archivo. */
-export function leerCorregidas(dato: unknown): readonly Variable[] {
-  if (dato === undefined) return []
-  if (!Array.isArray(dato) || !dato.every((una) => HOJA_DE.has(una as Variable))) {
-    throw new TypeError('las correcciones a mano no se entienden')
-  }
-  return dato as Variable[]
 }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { SIN_COPIA, type Base, type UltimaCopia } from '../src/almacen/base'
+import type { Base } from '../src/almacen/base'
 import { crearEvaluacion, type EvaluacionGuardada } from '../src/almacen/evaluacion'
-import { crearTienda, sinCopiar, type Tienda } from '../src/almacen/tienda'
+import { crearTienda, type Tienda } from '../src/almacen/tienda'
 
 const nueva = (persona = 'P-001') =>
   crearEvaluacion({ persona, fecha: '2026-12-22', nacimiento: null, edad: 30, escolaridad: 12 })
@@ -9,7 +9,6 @@ const nueva = (persona = 'P-001') =>
 /** Una base en memoria que comparten varias pestañas. `freno` retiene las escrituras. */
 class Disco {
   readonly evaluaciones = new Map<string, EvaluacionGuardada>()
-  copia: UltimaCopia = SIN_COPIA
   escrituras = 0
   freno: Promise<void> = Promise.resolve()
   fallo: Error | null = null
@@ -32,23 +31,16 @@ class Disco {
         anunciar()
         return revision
       },
-      imponer: async (lista) => {
-        for (const evaluacion of lista) {
-          const guardada = this.evaluaciones.get(evaluacion.id)
-          const revision = Math.max(guardada?.revision ?? 0, evaluacion.revision) + 1
-          this.evaluaciones.set(evaluacion.id, { ...evaluacion, revision })
-        }
+      imponer: async (evaluacion) => {
+        const guardada = this.evaluaciones.get(evaluacion.id)
+        const revision = Math.max(guardada?.revision ?? 0, evaluacion.revision) + 1
+        this.evaluaciones.set(evaluacion.id, { ...evaluacion, revision })
         anunciar()
       },
       borrar: async (id) => {
         await this.freno
         if (this.fallo) throw this.fallo
         this.evaluaciones.delete(id)
-        anunciar()
-      },
-      leerCopia: async () => this.copia,
-      anotarCopia: async (copia) => {
-        this.copia = copia
         anunciar()
       },
       alCambiar: (avisar) => void this.pestanas.set(base, avisar),
@@ -209,11 +201,9 @@ describe('borrar', () => {
   it('mientras se borra, una relectura no la trae de vuelta', async () => {
     tienda.agregar(nueva('P-001'))
     await reposo()
-    const otra = await abrirTienda()
     const soltar = disco.frenar()
     const borrado = tienda.borrar(unica()?.id ?? '')
-    const enCopia = [nueva('P-002')]
-    await otra.importar(enCopia, { creada: '2026-12-20T00:00:00.000Z', contenido: enCopia })
+    await disco.abrir().imponer(nueva('P-002'))
     await reposo()
     expect(personas(tienda)).toEqual(['P-002'])
     soltar()
@@ -250,14 +240,14 @@ describe('borrar', () => {
   })
 
   it('si otra pestaña la recupera, vuelve a aparecer', async () => {
-    const enCopia = [nueva()]
-    tienda.agregar(enCopia[0] as EvaluacionGuardada)
+    const una = nueva()
+    tienda.agregar(una)
     await reposo()
     const otra = await abrirTienda()
-    await tienda.borrar(unica()?.id ?? '')
+    await tienda.borrar(una.id)
     await reposo()
     expect(personas(otra)).toEqual([])
-    await otra.importar(enCopia, { creada: '2026-12-20T00:00:00.000Z', contenido: enCopia })
+    await disco.abrir().imponer(una)
     await reposo()
     expect(personas(tienda)).toEqual(['P-001'])
   })
@@ -267,41 +257,6 @@ describe('borrar', () => {
     await reposo()
     disco.fallo = new Error('Bloqueada')
     await expect(tienda.borrar(unica()?.id ?? '')).rejects.toThrow('Bloqueada')
-    expect(tienda.leer().evaluaciones).toHaveLength(1)
-  })
-})
-
-describe('recordatorio de copia', () => {
-  it('cuenta solo lo que cambió desde la última copia', async () => {
-    tienda.agregar(nueva('P-001'))
-    tienda.agregar(nueva('P-002'))
-    await reposo()
-    expect(sinCopiar(tienda.leer())).toHaveLength(2)
-
-    await tienda.anotarCopia('2026-12-22T10:00:00.000Z', tienda.leer().evaluaciones)
-    expect(sinCopiar(tienda.leer())).toEqual([])
-
-    await reposo()
-    tienda.cambiar(unica()?.id ?? '', { edad: 41 })
-    await reposo()
-    expect(sinCopiar(tienda.leer())).toHaveLength(1)
-  })
-
-  it('lo que llega de una copia no pide otra', async () => {
-    const enCopia = [nueva('P-001'), nueva('P-002')]
-    await tienda.importar(enCopia, { creada: '2026-12-20T00:00:00.000Z', contenido: enCopia })
-    expect(tienda.leer().evaluaciones).toHaveLength(2)
-    expect(sinCopiar(tienda.leer())).toEqual([])
-    expect(tienda.leer().copia.fecha).toBe('2026-12-20T00:00:00.000Z')
-  })
-
-  it('una evaluación borrada se puede recuperar de la copia', async () => {
-    const enCopia = [nueva()]
-    const copia = { creada: '2026-12-20T00:00:00.000Z', contenido: enCopia }
-    await tienda.importar(enCopia, copia)
-    await tienda.borrar(enCopia[0]?.id ?? '')
-    expect(tienda.leer().evaluaciones).toEqual([])
-    await tienda.importar(enCopia, copia)
     expect(tienda.leer().evaluaciones).toHaveLength(1)
   })
 })

@@ -5,14 +5,14 @@ import { enumerar, escribirMomento } from './textos'
 
 /** Cerrar protege la evaluación de cambios sin querer y conserva lo que se leía ese día. */
 export function Cierre({
-  edicion: { evaluacion, esEjemplo, cambiar },
+  edicion: { evaluacion, clase, cambiar },
   resultado,
 }: {
   edicion: Edicion
   resultado: Resultado
 }) {
   const { cierre } = evaluacion
-  if (esEjemplo) return null
+  if (clase === 'ejemplo') return null
   if (cierre) {
     const cambios = cambiosDesdeElCierre(cierre, resultado)
     return (

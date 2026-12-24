@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { tienda } from '../almacen'
 import type { Edicion } from '../almacen/usar'
 
 const DEMORA_MS = 400
 
 /** Dice si lo escrito está guardado y ofrece salida cuando no se pudo. */
-export function Guardado({ evaluacion: { id }, esEjemplo, escritura }: Edicion) {
+export function Guardado({ evaluacion: { id }, clase, tienda, escritura }: Edicion) {
   // Cada tecla se guarda en milésimas: «Guardando…» solo aparece si de verdad tarda.
   const [tarda, setTarda] = useState(false)
   useEffect(() => {
@@ -14,7 +13,7 @@ export function Guardado({ evaluacion: { id }, esEjemplo, escritura }: Edicion) 
     return () => clearTimeout(espera)
   }, [escritura])
 
-  if (esEjemplo) return null
+  if (clase === 'ejemplo') return null
   if (escritura === 'conflicto') {
     return (
       <div className="aviso aviso-fuerte" role="alert">

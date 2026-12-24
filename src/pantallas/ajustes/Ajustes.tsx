@@ -1,10 +1,7 @@
 import { useState } from 'react'
-import { useTienda } from '../../almacen/usar'
 import { ENTORNO, NOMBRE_ENTORNO } from '../../entorno'
-import { FalloDeCarga } from '../../ui/Carga'
 import { Pagina } from '../../ui/Pagina'
 import { guardarTema, leerTema, type Tema } from '../../ui/tema'
-import { HacerCopia, RestaurarCopia } from './Copia'
 import './ajustes.css'
 
 const TEMAS: readonly { tema: Tema; rotulo: string }[] = [
@@ -43,21 +40,9 @@ const DONDE: Record<typeof ENTORNO, string> = {
 }
 
 export function Ajustes() {
-  const { carga } = useTienda()
   return (
     <Pagina titulo="Ajustes">
-      <section aria-labelledby="titulo-copia">
-        <h2 id="titulo-copia">Copia de seguridad</h2>
-        {typeof carga === 'object' ? (
-          <FalloDeCarga fallo={carga.fallo} />
-        ) : (
-          <div className="copias">
-            <HacerCopia />
-            <RestaurarCopia />
-          </div>
-        )}
-      </section>
-      <section className="seccion" aria-labelledby="titulo-apariencia">
+      <section aria-labelledby="titulo-apariencia">
         <h2 id="titulo-apariencia">Apariencia</h2>
         <Apariencia />
       </section>
@@ -69,12 +54,15 @@ export function Ajustes() {
             nunca recibe datos de nadie: no hay base de datos ni analítica.
           </p>
           <p>
-            No se sincronizan entre equipos, entre navegadores ni entre direcciones web distintas. La
-            copia de seguridad es la única forma de llevarlas de un sitio a otro.
+            No se sincronizan entre equipos, entre navegadores ni entre direcciones web distintas.
+          </p>
+          <p>
+            <strong>No hay copia de seguridad.</strong> Si borras los datos de este sitio en el
+            navegador, o si el equipo se daña, las evaluaciones se pierden. Lo que quieras conservar,
+            imprímelo o guárdalo en PDF desde Resultados y desde el informe.
           </p>
           <p>
             Tu progreso en Aprender y Practicar también se queda en este navegador, en otro almacén.
-            No entra en la copia de seguridad.
           </p>
           <p>{DONDE[ENTORNO]}</p>
           <p className="nota">

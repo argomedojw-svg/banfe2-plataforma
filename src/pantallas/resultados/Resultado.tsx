@@ -147,7 +147,7 @@ function Comparables({ evaluacion }: { evaluacion: EvaluacionGuardada }) {
 }
 
 function HojaDeResultado(edicion: Edicion) {
-  const { evaluacion, esEjemplo, cambiar } = edicion
+  const { evaluacion, clase, cambiar } = edicion
   const { id, persona, elecciones, cierre } = evaluacion
   const { resultado, pedidas } = useMemo(() => resumir(evaluacion), [evaluacion])
   const conBaremo = resultado.tipo === 'con-baremo'
@@ -198,7 +198,7 @@ function HojaDeResultado(edicion: Edicion) {
       <Ficha evaluacion={evaluacion} resultado={resultado} />
       <div className="no-imprimir">
         <Guardado {...edicion} />
-        {esEjemplo ? (
+        {clase === 'ejemplo' ? (
           <p className="menor">Es el caso de estudio del capítulo 4 del manual.</p>
         ) : (
           <Comparables evaluacion={evaluacion} />
@@ -231,7 +231,7 @@ function HojaDeResultado(edicion: Edicion) {
           {!decisionesPrimero && bloqueDeDecisiones}
           {avisos}
           <RegistroDetallado evaluacion={evaluacion} pedidas={pedidas} />
-          {esEjemplo && <LoQueImprimeElManual evaluacion={evaluacion} resultado={resultado} />}
+          {clase === 'ejemplo' && <LoQueImprimeElManual evaluacion={evaluacion} resultado={resultado} />}
           <section className="seccion seccion-resumen" aria-labelledby="titulo-resumen">
             <h2 id="titulo-resumen">Hoja de resumen</h2>
             <p className="solo-impresion identificacion">{identificar(evaluacion, resultado)}</p>

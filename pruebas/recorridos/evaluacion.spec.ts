@@ -203,3 +203,22 @@ test('cambiar los datos cambia el grupo sin borrar lo registrado', async ({ page
   await expect(page.getByText('56 a 65 años, escolaridad 10 a 24')).toBeVisible()
   await expect(casilla(page, 'fluidez_aciertos')).toHaveValue('10')
 })
+
+test('borrar pide confirmación y avisa de que no se recupera', async ({ page }) => {
+  await crear(page, { persona: 'P-006', edad: 30, escolaridad: 12 })
+  await guardado(page)
+  await page.goto('/#/evaluaciones')
+  const borrar = page.getByRole('button', { name: 'Borrar P-006' })
+  await borrar.click()
+  const dialogo = page.getByRole('dialog', { name: 'Borrar la evaluación de P-006' })
+  await expect(dialogo).toContainText('No se puede deshacer')
+  await dialogo.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(dialogo).toBeHidden()
+  await expect(borrar).toBeFocused()
+
+  await borrar.click()
+  await dialogo.getByRole('button', { name: 'Borrar' }).click()
+  await expect(page.getByText('Todavía no hay evaluaciones')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Todavía no hay evaluaciones')).toBeVisible()
+})

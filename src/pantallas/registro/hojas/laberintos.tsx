@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NUMEROS_DE_LABERINTO, type NumeroDeLaberinto } from '../../../contenido/laminas/laberintos'
-import { conCasilla } from '../../../detalle/formas'
+import { conCasilla } from '../../../detalle/casillas'
 import { LABERINTO_EN_BLANCO, type FilaDeLaberintoAnotada } from '../../../detalle/hojas'
 import { leerNatural } from '../../../motor'
 import { COLUMNAS, NOMBRE_DE_COLUMNA } from '../../../practica/laberintos/guion'

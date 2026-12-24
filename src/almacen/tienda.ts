@@ -1,4 +1,4 @@
-import { SIN_COPIA, type Base, type UltimaCopia } from './base'
+import type { Base } from './base'
 import type { EvaluacionGuardada } from './evaluacion'
 
 /** Una evaluación que tiene algo sin escribir, o que no se pudo escribir. */
@@ -7,7 +7,6 @@ export type Escritura = 'guardando' | 'conflicto' | { fallo: string }
 export interface Estado {
   carga: 'cargando' | 'lista' | { fallo: string }
   evaluaciones: readonly EvaluacionGuardada[]
-  copia: UltimaCopia
   /** Solo figuran las que no están guardadas. */
   escrituras: Readonly<Record<string, Escritura>>
 }
@@ -25,12 +24,7 @@ function sinClave<T>(registro: Readonly<Record<string, T>>, clave: string): Reco
  * leen de aquí, así que nunca ven una versión anterior a la que se está editando.
  */
 export function crearTienda(base: Base) {
-  let estado: Estado = {
-    carga: 'cargando',
-    evaluaciones: [],
-    copia: SIN_COPIA,
-    escrituras: {},
-  }
+  let estado: Estado = { carga: 'cargando', evaluaciones: [], escrituras: {} }
   const oyentes = new Set<() => void>()
   const enVuelo = new Set<string>()
   const enBorrado = new Set<string>()
@@ -92,17 +86,15 @@ export function crearTienda(base: Base) {
   /** Vuelve a leer todo, sin pisar lo que aquí está por escribir. */
   async function releer(): Promise<void> {
     let leidas: EvaluacionGuardada[]
-    let copia: UltimaCopia
     let hechas: number
     do {
       // Si algo se escribe durante la lectura, lo leído puede ser anterior.
       hechas = cambiosEnDisco
-      ;[leidas, copia] = await Promise.all([base.listar(), base.leerCopia()])
+      leidas = await base.listar()
     } while (hechas !== cambiosEnDisco)
     const { evaluaciones, escrituras } = estado
     publicar({
       carga: 'lista',
-      copia,
       evaluaciones: [
         ...leidas.filter(({ id }) => !(id in escrituras) && !enBorrado.has(id)),
         ...evaluaciones.filter(({ id }) => id in escrituras),
@@ -148,7 +140,7 @@ export function crearTienda(base: Base) {
     /** Resuelve un conflicto quedándose con lo que hay en esta pestaña o con lo guardado. */
     async resolverConflicto(id: string, quedarse: 'esta' | 'guardada'): Promise<void> {
       const mia = buscar(id)
-      if (quedarse === 'esta' && mia) await base.imponer([mia])
+      if (quedarse === 'esta' && mia) await base.imponer(mia)
       marcar(id, null)
       await releer()
     },
@@ -170,41 +162,7 @@ export function crearTienda(base: Base) {
         enBorrado.delete(id)
       }
     },
-
-    /** Agrega o reemplaza las evaluaciones que llegan de una copia de seguridad. */
-    async importar(
-      evaluaciones: readonly EvaluacionGuardada[],
-      copia: { creada: string; contenido: readonly EvaluacionGuardada[] },
-    ): Promise<void> {
-      await base.imponer(evaluaciones)
-      await releer()
-      const { fecha, copiadas } = estado.copia
-      const iguales = copia.contenido.filter(
-        ({ id, modificada }) => buscar(id)?.modificada === modificada,
-      )
-      const ultima = {
-        fecha: fecha !== null && fecha > copia.creada ? fecha : copia.creada,
-        copiadas: { ...copiadas, ...anotar(iguales) },
-      }
-      await base.anotarCopia(ultima)
-      publicar({ copia: ultima })
-    },
-
-    /** Deja constancia de que estas versiones están ya en una copia de seguridad. */
-    async anotarCopia(fecha: string, evaluaciones: readonly EvaluacionGuardada[]): Promise<void> {
-      const copia = { fecha, copiadas: anotar(evaluaciones) }
-      await base.anotarCopia(copia)
-      publicar({ copia })
-    },
   }
 }
 
 export type Tienda = ReturnType<typeof crearTienda>
-
-const anotar = (evaluaciones: readonly EvaluacionGuardada[]): Record<string, string> =>
-  Object.fromEntries(evaluaciones.map(({ id, modificada }) => [id, modificada]))
-
-/** Evaluaciones cuya versión actual no está en ninguna copia de seguridad. */
-export function sinCopiar({ evaluaciones, copia }: Estado): EvaluacionGuardada[] {
-  return evaluaciones.filter(({ id, modificada }) => copia.copiadas[id] !== modificada)
-}

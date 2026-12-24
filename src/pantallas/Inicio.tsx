@@ -3,7 +3,6 @@ import { ID_EJEMPLO } from '../almacen'
 import { useTienda } from '../almacen/usar'
 import { Carga } from '../ui/Carga'
 import { Pagina } from '../ui/Pagina'
-import { RecordatorioDeCopia } from '../ui/Recordatorio'
 import { resumir } from '../ui/resumen'
 import { escribirDia } from '../ui/textos'
 import './inicio.css'
@@ -27,7 +26,6 @@ export function Inicio() {
         </Link>
       }
     >
-      <RecordatorioDeCopia />
       <section aria-labelledby="titulo-abiertas">
         <h2 id="titulo-abiertas">Evaluaciones abiertas</h2>
         {abiertas.length === 0 ? (

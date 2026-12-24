@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { esLaMisma, queSigueEnVisoespacial } from '../../../detalle/calcular'
 import { queSigueEnMetamemoria, queSigueEnOrdenamiento } from '../../../detalle/cambios'
 import { claveDe, ensayosDe, leerClave, type Ensayos } from '../../../detalle/ensayos'
-import { conCasilla } from '../../../detalle/formas'
+import { conCasilla } from '../../../detalle/casillas'
 import {
   calificarLista,
   calificarRecuerdo,
